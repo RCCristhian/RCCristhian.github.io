@@ -32,7 +32,7 @@
 
         --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
         --font-num: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
-        --font-display: "Syne", "Plus Jakarta Sans", sans-serif;
+        --font-display: "Plus Jakarta Sans", "Space Grotesk", sans-serif;
         --ease: cubic-bezier(0.22, 1, 0.36, 1);
       }
 
@@ -56,7 +56,7 @@
         position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
       }
       .orb {
-        position: absolute; border-radius: 50%; filter: blur(95px); opacity: 0.22;
+        position: absolute; border-radius: 50%; filter: blur(115px); opacity: 0.16;
         will-change: transform;
       }
       .orb-1 {
@@ -78,18 +78,13 @@
         position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none;
       }
 
-      @keyframes drift1 { to { transform: translate(90px, 70px) scale(1.12); } }
-      @keyframes drift2 { to { transform: translate(-80px, 90px) scale(1.08); } }
-      @keyframes drift3 { to { transform: translate(70px, -80px) scale(1.15); } }
-      @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-9px); } }
+      @keyframes drift1 { to { transform: translate(60px, 45px) scale(1.06); } }
+      @keyframes drift2 { to { transform: translate(-55px, 60px) scale(1.05); } }
+      @keyframes drift3 { to { transform: translate(45px, -55px) scale(1.07); } }
       @keyframes spinSlow { to { transform: rotate(360deg); } }
       @keyframes spinRev { to { transform: rotate(-360deg); } }
-      @keyframes pulseRing { 0% { transform: scale(0.92); opacity: 0.7; } 100% { transform: scale(2.15); opacity: 0; } }
-      @keyframes pulseSoft { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.86); } }
-      @keyframes riseIn { from { opacity: 0; transform: translateY(22px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      @keyframes riseIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
       @keyframes sheenPass { 0% { transform: translateX(-150%) skewX(-22deg); } 100% { transform: translateX(260%) skewX(-22deg); } }
-      @keyframes barWave { 0%, 100% { transform: scaleY(0.65); } 50% { transform: scaleY(1); } }
-      @keyframes waveShift { 0% { transform: translateX(0); } 100% { transform: translateX(-28px); } }
       @keyframes spinBtn { to { transform: rotate(360deg); } }
 
       /* =====================================================================
@@ -120,7 +115,7 @@
       .loader-orb::before {
         content: ""; position: absolute; inset: -14px; border-radius: 50%;
         background: radial-gradient(circle, var(--p-accent), transparent 68%);
-        opacity: 0.25; filter: blur(16px); animation: pulseSoft 2s infinite;
+        opacity: 0.22; filter: blur(18px);
       }
       .loader-orb svg.rings { position: absolute; inset: 0; width: 100%; height: 100%; }
       .loader-logo {
@@ -190,8 +185,7 @@
       .gate-visual-art {
         position: relative; width: 220px; height: 220px;
         display: grid; place-items: center;
-        animation: floatSlow 5.5s ease-in-out infinite;
-        transition: transform 0.25s var(--ease);
+        transition: transform 0.35s var(--ease);
       }
       .gate-visual-art svg.orbit { position: absolute; inset: 0; width: 100%; height: 100%; }
       .gate-prism {
@@ -210,8 +204,8 @@
         display: inline-flex; align-items: center; gap: 7px;
         box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
       }
-      .gate-float-chip.c1 { top: 18px; left: 18px; animation: floatSlow 4.8s 0.4s ease-in-out infinite; }
-      .gate-float-chip.c2 { bottom: 18px; right: 18px; animation: floatSlow 5.4s 1s ease-in-out infinite; }
+      .gate-float-chip.c1 { top: 18px; left: 18px; }
+      .gate-float-chip.c2 { bottom: 18px; right: 18px; }
       .dot-c { width: 8px; height: 8px; border-radius: 50%; }
 
       .gate-pill {
@@ -222,7 +216,7 @@
       }
       .gate-pill i {
         width: 7px; height: 7px; border-radius: 50%; background: var(--red);
-        box-shadow: 0 0 10px var(--red); animation: pulseSoft 1.8s infinite;
+        box-shadow: 0 0 10px var(--red);
       }
       .gate-title {
         font-family: var(--font-display); font-size: clamp(32px, 5vw, 46px);
@@ -365,12 +359,9 @@
       #liveAlertBanner:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.28); }
       .banner-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
       .banner-dot {
-        position: relative; width: 10px; height: 10px; border-radius: 50%;
+        position: relative; width: 9px; height: 9px; border-radius: 50%;
         background: var(--red); flex: none;
-      }
-      .banner-dot::after {
-        content: ""; position: absolute; inset: 0; border-radius: 50%;
-        border: 1.5px solid var(--red); animation: pulseRing 1.8s infinite;
+        box-shadow: 0 0 10px rgba(224, 53, 79, 0.7);
       }
       .banner-txt { font-size: 13.5px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .banner-cta {
@@ -400,25 +391,19 @@
       .flt:hover { border-color: var(--line-hi); color: #FFFFFF; background: rgba(255, 255, 255, 0.09); }
       .flt.active { background: #FFFFFF; border-color: #FFFFFF; color: #090C14; font-weight: 700; }
 
-      /* ---------- HERO ILLUSTRATED FEATURE CARDS (Top 3) ---------- */
-      .hero-grid {
+      /* ---------- UNIFIED 3-COLUMN PIXEL-ALIGNED GRID FOR BOTH SECTIONS ---------- */
+      .hero-grid,
+      .dir-grid {
         display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px;
       }
-      @media (min-width: 760px) {
-        .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .g-card.is-lead { grid-column: span 2; }
+      @media (min-width: 680px) {
+        .hero-grid,
+        .dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
-      @media (min-width: 1120px) {
-        .hero-grid { grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr) minmax(0, 1fr); }
-        .g-card.is-lead { grid-column: span 1; }
+      @media (min-width: 1060px) {
+        .hero-grid,
+        .dir-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       }
-
-      /* ---------- DIRECTORY ILLUSTRATED CARDS ---------- */
-      .dir-grid {
-        display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;
-      }
-      @media (min-width: 640px) { .dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-      @media (min-width: 1020px) { .dir-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
       /* Rich Graphic Project Card */
       .g-card {
@@ -445,23 +430,26 @@
       /* Graphical Artwork Banner inside each card */
       .g-art {
         position: relative;
-        height: 112px;
+        height: 120px;
         background:
-          radial-gradient(circle at 82% 24%, rgba(var(--ac-rgb), 0.42), transparent 58%),
-          radial-gradient(circle at 14% 85%, rgba(var(--ac-rgb), 0.22), transparent 55%),
-          linear-gradient(135deg, rgba(var(--ac-rgb), 0.18) 0%, rgba(12, 16, 28, 0.92) 100%);
+          radial-gradient(circle at 82% 20%, rgba(var(--ac-rgb), 0.30), transparent 58%),
+          linear-gradient(155deg, rgba(var(--ac-rgb), 0.14) 0%, rgba(12, 16, 28, 0.96) 100%);
         border-bottom: 1px solid rgba(255, 255, 255, 0.07);
         overflow: hidden;
         padding: 16px 18px;
         display: flex; align-items: flex-end; justify-content: space-between;
       }
-      .g-card.is-hero .g-art { height: 146px; }
+      .g-card.is-hero .g-art { height: 144px; }
       .g-art-svg {
         position: absolute; inset: 0; width: 100%; height: 100%;
         pointer-events: none;
-        transition: transform 0.45s var(--ease);
+        transition: transform 0.55s var(--ease), opacity 0.35s var(--ease);
       }
-      .g-card:hover .g-art-svg { transform: scale(1.06); }
+      .g-card:hover .g-art-svg { transform: scale(1.045) translateY(-2px); }
+      .g-art-svg .anim-shift { transition: transform 0.55s var(--ease); }
+      .g-card:hover .g-art-svg .anim-shift { transform: translateX(6px); }
+      .g-art-svg .anim-rise { transition: transform 0.55s var(--ease); }
+      .g-card:hover .g-art-svg .anim-rise { transform: translateY(-5px); }
 
       .g-art::after {
         content: ""; position: absolute; inset: 0; width: 45%;
@@ -484,7 +472,7 @@
       .g-live-pill.big { font-size: 18px; padding: 8px 15px; border-radius: 13px; color: var(--ac); }
       .g-live-dot {
         width: 7px; height: 7px; border-radius: 50%; background: var(--ac);
-        box-shadow: 0 0 10px var(--ac); animation: pulseSoft 1.6s infinite;
+        box-shadow: 0 0 8px var(--ac);
       }
 
       .g-ico-badge {
@@ -515,8 +503,7 @@
         padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.07);
       }
       .g-cat {
-        font-size: 11.5px; font-weight: 600; color: var(--ink3);
-        text-transform: capitalize;
+        font-size: 12px; font-weight: 600; color: var(--ink3);
       }
       .g-open {
         display: inline-flex; align-items: center; gap: 6px;
@@ -1024,74 +1011,118 @@
         default: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3"/></svg>',
       };
 
-      // Rich animated graphical artwork per project card
+      // Mature, architectural & smooth hover-animated graphics — unique for all 9 projects, ZERO blinking
       function getCardArtwork(app, col) {
         const uid = 'g_' + String(app.id || 'x').replace(/[^a-z0-9]/gi, '');
         if (app.id === 'finanzas') {
           return `<svg class="g-art-svg" viewBox="0 0 420 150" preserveAspectRatio="none" fill="none">
-            <g opacity="0.22">
-              <rect x="24" y="88" width="18" height="62" rx="5" fill="${col}" style="transform-origin:33px 150px;animation:barWave 3.2s ease-in-out infinite"/>
-              <rect x="54" y="70" width="18" height="80" rx="5" fill="${col}" style="transform-origin:63px 150px;animation:barWave 3.2s 0.4s ease-in-out infinite"/>
-              <rect x="84" y="96" width="18" height="54" rx="5" fill="${col}" style="transform-origin:93px 150px;animation:barWave 3.2s 0.8s ease-in-out infinite"/>
-              <rect x="114" y="54" width="18" height="96" rx="5" fill="${col}" style="transform-origin:123px 150px;animation:barWave 3.2s 1.2s ease-in-out infinite"/>
+            <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+              <line x1="0" y1="36" x2="420" y2="36"/><line x1="0" y1="74" x2="420" y2="74"/><line x1="0" y1="112" x2="420" y2="112"/>
             </g>
-            <path d="M0 124 C70 112, 120 74, 185 88 C245 100, 300 44, 365 34 L420 22 L420 150 L0 150 Z" fill="url(#${uid})"/>
-            <path d="M0 124 C70 112, 120 74, 185 88 C245 100, 300 44, 365 34 L420 22" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>
-            <circle cx="365" cy="34" r="5" fill="${col}"/>
-            <circle cx="365" cy="34" r="14" stroke="${col}" stroke-opacity="0.35" stroke-width="1.5"/>
-            <defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.32"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+            <g class="anim-rise" opacity="0.22">
+              <rect x="26" y="92" width="16" height="58" rx="4" fill="${col}"/>
+              <rect x="52" y="76" width="16" height="74" rx="4" fill="${col}"/>
+              <rect x="78" y="84" width="16" height="66" rx="4" fill="${col}"/>
+              <rect x="104" y="56" width="16" height="94" rx="4" fill="${col}"/>
+            </g>
+            <path d="M0 120 C75 108, 128 76, 195 86 C258 96, 308 46, 368 32 L420 22 L420 150 L0 150 Z" fill="url(#${uid})"/>
+            <path d="M0 120 C75 108, 128 76, 195 86 C258 96, 308 46, 368 32 L420 22" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="368" cy="32" r="4.5" fill="${col}"/>
+            <circle cx="368" cy="32" r="11" stroke="${col}" stroke-opacity="0.32" stroke-width="1.4"/>
+            <defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.28"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
           </svg>`;
         }
         if (app.id === 'rayb') {
           return `<svg class="g-art-svg" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" fill="none">
-            <g opacity="0.55" style="animation:floatSlow 6s ease-in-out infinite">
-              <polygon points="260,16 330,52 260,88 190,52" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-opacity="0.55" stroke-width="1.4"/>
-              <polygon points="260,44 330,80 260,116 190,80" fill="${col}" fill-opacity="0.10" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.2"/>
-              <polygon points="260,72 330,108 260,144 190,108" fill="${col}" fill-opacity="0.06" stroke="${col}" stroke-opacity="0.35" stroke-width="1.2"/>
+            <g class="anim-rise">
+              <rect x="176" y="18" width="156" height="96" rx="10" fill="rgba(255,255,255,0.03)" stroke="${col}" stroke-opacity="0.38" stroke-width="1.3"/>
+              <rect x="192" y="34" width="124" height="12" rx="4" fill="${col}" fill-opacity="0.26"/>
+              <rect x="192" y="54" width="76" height="44" rx="6" fill="${col}" fill-opacity="0.14" stroke="${col}" stroke-opacity="0.32"/>
+              <rect x="276" y="54" width="40" height="44" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.16)"/>
             </g>
-            <circle cx="65" cy="35" r="58" fill="${col}" fill-opacity="0.12"/>
+            <path d="M0 140 L176 48" stroke="${col}" stroke-opacity="0.16" stroke-width="1.2"/>
           </svg>`;
         }
         if (app.id === 'cc17') {
           return `<svg class="g-art-svg" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" fill="none">
-            <g opacity="0.5">
-              <rect x="210" y="34" width="46" height="116" rx="6" fill="${col}" fill-opacity="0.14" stroke="${col}" stroke-opacity="0.45" stroke-width="1.4"/>
-              <rect x="266" y="16" width="54" height="134" rx="6" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-opacity="0.6" stroke-width="1.4"/>
-              <rect x="164" y="64" width="38" height="86" rx="5" fill="#FFFFFF" fill-opacity="0.05" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/>
-              <path d="M278 36h30M278 52h30M278 68h30M278 84h30M222 52h22M222 68h22" stroke="${col}" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+            <g class="anim-rise" opacity="0.72">
+              <rect x="184" y="58" width="40" height="92" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+              <rect x="232" y="34" width="46" height="116" rx="4" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-opacity="0.46" stroke-width="1.3"/>
+              <rect x="286" y="18" width="52" height="132" rx="4" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-opacity="0.62" stroke-width="1.4"/>
+              <path d="M298 36h28M298 50h28M298 64h28M298 78h28M244 50h22M244 64h22M244 78h22" stroke="${col}" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>
             </g>
-            <circle cx="293" cy="18" r="4" fill="${col}"/>
-            <circle cx="293" cy="18" r="14" stroke="${col}" stroke-opacity="0.45" style="transform-origin:293px 18px;animation:pulseRing 2.4s infinite"/>
           </svg>`;
         }
-        if (app.id === 'plan12' || app.id === 'acyzlab') {
-          return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="none" fill="none">
-            <path d="M0 78 L55 78 L80 34 L106 102 L132 52 L156 78 L230 78 L256 26 L282 96 L308 58 L360 58" stroke="${col}" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="256" cy="26" r="5" fill="${col}"/>
-            <circle cx="256" cy="26" r="15" stroke="${col}" stroke-opacity="0.35"/>
+        if (app.id === 'plan12') {
+          return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" fill="none">
+            <g class="anim-shift">
+              ${Array.from({ length: 12 }, (_, i) => {
+                const x = 152 + (i % 6) * 32;
+                const y = i < 6 ? 24 : 58;
+                const fillOp = (0.14 + (i / 12) * 0.42).toFixed(2);
+                return `<rect x="${x}" y="${y}" width="24" height="24" rx="6" fill="${col}" fill-opacity="${fillOp}" stroke="${col}" stroke-opacity="0.42" stroke-width="1.1"/>`;
+              }).join('')}
+            </g>
+          </svg>`;
+        }
+        if (app.id === 'acyzlab') {
+          return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" fill="none">
+            <g class="anim-rise" opacity="0.72">
+              <circle cx="272" cy="60" r="44" stroke="rgba(255,255,255,0.08)" stroke-width="5"/>
+              <circle cx="272" cy="60" r="44" stroke="${col}" stroke-width="5" stroke-dasharray="185 95" stroke-linecap="round"/>
+              <circle cx="272" cy="60" r="28" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+              <circle cx="272" cy="60" r="28" stroke="${col}" stroke-opacity="0.6" stroke-width="4" stroke-dasharray="120 70" stroke-linecap="round"/>
+            </g>
+          </svg>`;
+        }
+        if (app.id === 'plano') {
+          return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" fill="none">
+            <g class="anim-shift" stroke="${col}" stroke-opacity="0.52" stroke-width="1.3">
+              <rect x="184" y="16" width="146" height="88" rx="4" fill="${col}" fill-opacity="0.06"/>
+              <path d="M184 58h72v46M256 16v42h74M218 16v24M292 58v46"/>
+              <path d="M256 72a14 14 0 0 1 14-14" stroke-opacity="0.8"/>
+              <path d="M218 40a14 14 0 0 0 14 14" stroke-opacity="0.8"/>
+            </g>
           </svg>`;
         }
         if (app.id === 'recorridos') {
           return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" fill="none">
-            <g opacity="0.55" style="transform-origin:270px 60px;animation:spinSlow 26s linear infinite">
-              <circle cx="270" cy="60" r="44" stroke="${col}" stroke-width="1.5" stroke-dasharray="12 8"/>
-              <ellipse cx="270" cy="60" rx="44" ry="18" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.2"/>
-              <ellipse cx="270" cy="60" rx="18" ry="44" stroke="${col}" stroke-opacity="0.5" stroke-width="1.2"/>
+            <g class="anim-shift" opacity="0.72">
+              <ellipse cx="268" cy="60" rx="68" ry="26" stroke="${col}" stroke-opacity="0.55" stroke-width="1.4"/>
+              <ellipse cx="268" cy="60" rx="42" ry="42" stroke="${col}" stroke-opacity="0.28" stroke-width="1.2"/>
+              <path d="M200 60h136M268 18v84" stroke="${col}" stroke-opacity="0.22" stroke-width="1"/>
+              <circle cx="268" cy="60" r="6" fill="${col}" fill-opacity="0.85"/>
             </g>
           </svg>`;
         }
         if (app.id === 'fundo') {
           return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="none" fill="none">
-            <circle cx="286" cy="34" r="20" fill="${col}" fill-opacity="0.38"/>
-            <path d="M0 95 Q90 52 185 84 T360 66 L360 120 L0 120 Z" fill="${col}" fill-opacity="0.18"/>
-            <path d="M0 108 Q115 74 225 98 T360 88 L360 120 L0 120 Z" fill="${col}" fill-opacity="0.28"/>
+            <g class="anim-shift" stroke="${col}" stroke-width="1.35" fill="none">
+              <path d="M120 120 C165 82, 220 96, 268 58 C302 32, 332 34, 360 22" stroke-opacity="0.65"/>
+              <path d="M150 120 C192 90, 238 102, 282 70 C312 48, 338 48, 360 38" stroke-opacity="0.45"/>
+              <path d="M180 120 C218 98, 256 108, 296 84 C322 68, 344 66, 360 56" stroke-opacity="0.30"/>
+              <path d="M210 120 C244 106, 276 112, 314 96 C332 88, 348 84, 360 76" stroke-opacity="0.20"/>
+              <rect x="278" y="34" width="38" height="24" rx="4" fill="${col}" fill-opacity="0.16" stroke-opacity="0.7"/>
+            </g>
           </svg>`;
         }
-        return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="none" fill="none">
-          <g opacity="0.45">
-            <rect x="215" y="18" width="115" height="84" rx="10" stroke="${col}" stroke-width="1.4" fill="${col}" fill-opacity="0.09"/>
-            <path d="M215 56h62v46M277 18v38h53" stroke="${col}" stroke-opacity="0.55" stroke-width="1.2"/>
-            <circle cx="277" cy="56" r="4" fill="${col}"/>
+        if (app.id === 'ingles') {
+          return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" fill="none">
+            <g class="anim-rise" fill="${col}">
+              <rect x="192" y="48" width="10" height="32" rx="5" fill-opacity="0.28"/>
+              <rect x="212" y="30" width="10" height="62" rx="5" fill-opacity="0.48"/>
+              <rect x="232" y="20" width="10" height="80" rx="5" fill-opacity="0.72"/>
+              <rect x="252" y="36" width="10" height="50" rx="5" fill-opacity="0.52"/>
+              <rect x="272" y="24" width="10" height="72" rx="5" fill-opacity="0.68"/>
+              <rect x="292" y="42" width="10" height="40" rx="5" fill-opacity="0.38"/>
+              <rect x="312" y="52" width="10" height="24" rx="5" fill-opacity="0.24"/>
+            </g>
+          </svg>`;
+        }
+        return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" fill="none">
+          <g class="anim-rise" stroke="${col}" stroke-opacity="0.42" stroke-width="1.3">
+            <rect x="206" y="22" width="122" height="76" rx="10" fill="${col}" fill-opacity="0.08"/>
+            <line x1="224" y1="46" x2="310" y2="46"/><line x1="224" y1="64" x2="286" y2="64"/>
           </g>
         </svg>`;
       }
