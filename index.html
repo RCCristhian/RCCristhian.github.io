@@ -8,7 +8,7 @@
     <meta name="description" content="Espacio privado de proyectos." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
-    <link rel="modulepreload" href="./scene.js?v=8" />
+    <link rel="modulepreload" href="./scene.js?v=9" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
@@ -509,7 +509,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 
-      import { createStage } from './scene.js?v=8';
+      import { createStage } from './scene.js?v=9';
 
       const SUPABASE_URL = 'https://cegnqgqftdiramaoebsy.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_oOBGRvcqeH1QxFnG7zIY0g_A_eNAk6u';
@@ -749,7 +749,6 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         });
         stageEl.addEventListener('pointermove', (e) => {
           if (e.pointerType !== 'mouse') return;
-          stage.point((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
           if (!isUnlocked) return;
           const id = stage.pick(e.clientX, e.clientY);
           canvas.style.cursor = id && id !== 'centro' ? 'pointer' : '';
@@ -763,7 +762,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
           }
           else if (openId) closeSoon();
         });
-        stageEl.addEventListener('pointerleave', () => { stage.point(0, 0); if (openId && lastPointer === 'mouse') closeSoon(); });
+        stageEl.addEventListener('pointerleave', () => { if (openId && lastPointer === 'mouse') closeSoon(); });
         // Con el dedo, el primer toque abre la tajada y el segundo entra al proyecto.
         stageEl.addEventListener('click', (e) => {
           if (!isUnlocked || (e.detail === 0 && e.target.closest('.tag'))) return;
