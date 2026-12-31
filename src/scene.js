@@ -125,6 +125,125 @@ function sliceMaterial(accent, envMap) {
   return m;
 }
 
+// ---------- Circuito: líneas que salen del aro, con pulsos de luz blanca ----------
+// Cada fila: nivel (0 arriba … 7 abajo), hasta dónde llega (1 = borde de la pantalla),
+// escalón [dónde, sentido] y rama [dónde, sentido, hasta dónde].
+const LEVELS = [[0.86, 0.95], [0.62, 0.69], [0.38, 0.43], [0.14, 0.16], [-0.14, -0.16], [-0.38, -0.43], [-0.62, -0.69], [-0.86, -0.95]];
+const TRACES = {
+  1: [[0, 0.66], [1, 1.3, null, [0.5, -1, 0.8]], [2, 0.58], [3, 1.3, [0.62, 1]], [4, 0.44], [5, 1.3, [0.5, 1]], [6, 0.74, null, [0.42, 1, 0.6]], [7, 1.3]],
+  '-1': [[0, 1.3], [1, 0.6, null, [0.4, 1, 0.76]], [2, 1.3, [0.56, -1]], [3, 0.5], [4, 1.3, null, [0.44, -1, 0.7]], [5, 0.62], [6, 1.3, [0.64, 1]], [7, 0.7]],
+};
+function makeCircuit() {
+  const uniforms = {
+    uTime: { value: 0 }, uGrow: { value: 0 }, uBase: { value: 0 }, uPulse: { value: 0 },
+    uSel: { value: new THREE.Vector3() }, uAc: { value: new THREE.Color() }, // tajada abierta: ángulo, medio ancho y fuerza
+  };
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms,
+    vertexShader: 'attribute vec4 aT; attribute vec2 aK; varying vec4 vT; varying vec2 vK; void main(){ vT = aT; vK = aK; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `
+      varying vec4 vT; varying vec2 vK; // recorrido, largo, distancia al eje en px, semilla | ángulo, grosor
+      uniform float uTime, uGrow, uBase, uPulse; uniform vec3 uSel, uAc;
+      void main(){
+        float s = vT.x, L = vT.y, d = abs(vT.z);
+        float shown = 1. - smoothstep(uGrow - .12, uGrow, s);
+        float core = 1. - smoothstep(vK.y, vK.y + 1., d);
+        float P = L + 2.2 + vT.w * 1.6;
+        float back = mod(uTime * (.62 + .3 * vT.w) + vT.w * 17., P) - s; // distancia por detrás del pulso
+        float beam = back > 0. ? exp(-back * 3.4) : 0.;
+        float tip = uGrow < L + .3 ? exp(-max(uGrow - s, 0.) * 5.) : 0.;
+        float da = abs(atan(sin(vK.x - uSel.x), cos(vK.x - uSel.x)));
+        float sel = uSel.z * (1. - smoothstep(uSel.y, uSel.y + .1, da));
+        float light = max(beam * uPulse, tip * .8);
+        float halo = exp(-d * d * .09) * .2 * light;
+        vec3 col = mix(vec3(.62, .67, .78), vec3(1.), clamp(light * 1.6, 0., 1.));
+        col = mix(col, uAc, sel * .85 * (1. - light));
+        gl_FragColor = vec4(col, shown * clamp(core * (uBase + sel * .55 + light) + halo, 0., 1.));
+      }`,
+  }));
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -1;
+  mesh.position.z = -0.03;
+  let longest = 1;
+  /** px = tamaño de un píxel; box = espacio libre desde el centro hacia cada lado, en unidades. */
+  function rebuild(px, box) {
+    const pos = [], aT = [], aK = [], idx = [];
+    longest = 1;
+    const HALF = 7 * px; // la cinta es más ancha que la línea para dejar sitio al resplandor
+    const ribbon = (pts, s0, L, seed, ang, thick, fixed) => {
+      let s = s0;
+      pts.forEach((p, i) => {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+        const u1 = [p[0] - a[0], p[1] - a[1]], u2 = [b[0] - p[0], b[1] - p[1]];
+        const l1 = Math.hypot(...u1), l2 = Math.hypot(...u2);
+        const n1 = l1 ? [-u1[1] / l1, u1[0] / l1] : [-u2[1] / l2, u2[0] / l2], n2 = l2 ? [-u2[1] / l2, u2[0] / l2] : n1;
+        let nx = n1[0] + n2[0], ny = n1[1] + n2[1];
+        const k = 2 / (nx * nx + ny * ny);
+        nx *= k; ny *= k;
+        if (!fixed) s += l1;
+        const base = pos.length / 3;
+        pos.push(p[0] + nx * HALF, p[1] + ny * HALF, 0, p[0] - nx * HALF, p[1] - ny * HALF, 0);
+        aT.push(s, L, 7, seed, s, L, -7, seed);
+        aK.push(ang, thick, ang, thick);
+        if (i) idx.push(base - 2, base - 1, base, base, base - 1, base + 1);
+      });
+    };
+    const node = (p, s, L, seed, ang) => {
+      const c = [];
+      for (let i = 0; i <= 20; i++) c.push([p[0] + Math.cos((i / 20) * TAU) * 4.5 * px, p[1] + Math.sin((i / 20) * TAU) * 4.5 * px]);
+      ribbon(c, s, L, seed, ang, 0.6, true);
+    };
+    const len = (pts) => pts.reduce((t, p, i) => (i ? t + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
+    // En pantallas anchas salen por los lados; en celular, por arriba y por abajo
+    const wide = Math.min(box.l, box.r) > 1.55;
+    [1, -1].forEach((dir) => {
+      const far = wide ? (dir > 0 ? box.r : box.l) : (dir > 0 ? box.t : box.b);
+      if (far < 1.4) return;
+      const at = (x, y) => (wide ? [x * dir, y] : [y, x * dir]);
+      TRACES[dir].forEach(([lv, end, step, branch], n) => {
+        const [y0, f] = LEVELS[lv];
+        const room = wide ? (y0 > 0 ? box.t : box.b) : (y0 > 0 ? box.r : box.l);
+        const seed = ((n * 0.381 + (dir > 0 ? 0.13 : 0.57)) % 1);
+        const X = (q) => 1.3 + (far - 1.3) * q;
+        const sg = Math.sign(y0), gap = 0.13 * room;
+        let y = sg * Math.max(Math.abs(y0), Math.abs(f) * room);
+        const x0 = Math.sqrt(1.2 * 1.2 - y0 * y0);
+        const b1 = 1.25 + (1 - Math.abs(y0)) * 0.16;
+        const b2 = b1 + Math.abs(y - y0);
+        const xe = Math.max(b2 + 0.1, X(end));
+        const p = [[x0, y0], [b1, y0]];
+        if (b2 - b1 > 0.01) p.push([b2, y]);
+        if (step && X(step[0]) > b2 + 0.05) { const g = gap * step[1]; p.push([X(step[0]), y], [X(step[0]) + Math.abs(g), y + g]); y += g; }
+        p.push([xe, y]);
+        const pts = p.map((q) => at(...q)), L = len(pts), ang = Math.atan2(pts[0][0], pts[0][1]);
+        longest = Math.max(longest, L);
+        // La línea se corta en el borde del círculo que la remata, no en su centro
+        const tip = end < 1 ? at(xe + 4.5 * px, y) : null;
+        ribbon(pts, 0, L, seed, ang, 0.6);
+        if (tip) node(tip, L, L, seed, ang);
+        const xb = branch && Math.max(b2 + 0.08, X(branch[0]));
+        if (branch && xb < xe - 0.05) {
+          const g = gap * branch[1], xf = Math.max(xb + Math.abs(g) + 0.12, X(branch[2]));
+          const q = [[xb, y], [xb + Math.abs(g), y + g], [xf, y + g]].map((v) => at(...v));
+          const s0 = len(p.slice(0, -1)) + xb - p[p.length - 2][0], s1 = s0 + len(q);
+          longest = Math.max(longest, s1);
+          ribbon(q, s0, L, seed, ang, 0.6);
+          node(at(xf + 4.5 * px, y + g), s1, L, seed, ang);
+        }
+      });
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('aT', new THREE.Float32BufferAttribute(aT, 4));
+    g.setAttribute('aK', new THREE.Float32BufferAttribute(aK, 2));
+    g.setIndex(idx);
+    mesh.geometry.dispose();
+    mesh.geometry = g;
+    mesh.visible = idx.length > 0;
+  }
+  return { mesh, uniforms, rebuild, get longest() { return longest; } };
+}
+
 export function createStage(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setClearColor(BG);
@@ -143,7 +262,8 @@ export function createStage(canvas) {
   const logo = makeLogo(envMap);
   scene.add(logo.group); // fuera del aro: al terminar la carga viaja a su sitio en la cabecera
   const ring = new THREE.Group();
-  root.add(ring);
+  const circuit = makeCircuit();
+  root.add(ring, circuit.mesh);
 
   // Escala exterior y marca que viaja hasta la tajada abierta
   const N = 144;
@@ -256,7 +376,7 @@ export function createStage(canvas) {
 
   // ---------- Encuadre ----------
   let W = 1, H = 1;
-  let spot = { x: 0.5, y: 0.45, r: 200 };
+  let spot = { x: 0.5, y: 0.45, r: 200, top: 0, bottom: 400 };
   let brand = null; // centro y ancho del logo de la página, en píxeles
   const view = { cx: 0, cy: 0, r: 1 };
   function resize() {
@@ -268,8 +388,15 @@ export function createStage(canvas) {
     wake();
   }
   new ResizeObserver(resize).observe(canvas);
+  let circuitKey = '';
   function frameCamera() {
     const { x: cx, y: cy, r } = spot;
+    const key = [W, H, cx, cy, r, spot.top, spot.bottom].map(Math.round).join();
+    if (key !== circuitKey) {
+      circuitKey = key;
+      const px = VIEW / r;
+      circuit.rebuild(px, { l: cx * px, r: (W - cx) * px, t: (cy - spot.top) * px, b: (spot.bottom - cy) * px });
+    }
     Object.assign(view, { cx, cy, r });
     camera.position.set(0, 0, ((VIEW / r) * (H / 2)) / Math.tan(THREE.MathUtils.degToRad(12)));
     camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
@@ -328,6 +455,16 @@ export function createStage(canvas) {
     ticks.material.opacity = clamp01((age - 0.9) / 0.8) * lerp(0.16, 0.34, lit);
     ring.scale.setScalar(Math.max(0.0001, born));
     ring.rotation.z = (1 - outExpo(age / 1.7)) * 1.1;
+    // Las líneas de circuito crecen desde el aro ya formado y luego llevan pulsos de luz
+    const cu = circuit.uniforms;
+    cu.uTime.value += dt;
+    const reach = build.done ? 1 : inOut((age - 0.8) / (build.quick ? 0.9 : 1.15));
+    cu.uGrow.value = build.done ? 99 : reach * (circuit.longest + 0.4);
+    cu.uBase.value = lerp(0.3, 0.2, lit);
+    cu.uPulse.value += ((build.done ? lerp(0.95, 0.6, lit) : 0) - cu.uPulse.value) * Math.min(1, dt * 2);
+    const sel = slices.find((s) => s.id === hover);
+    if (sel) { cu.uAc.value.copy(sel.accent); cu.uSel.value.set(sel.mid, (sel.a1 - sel.a0) / 2, sel.open); }
+    else cu.uSel.value.z *= Math.max(0, 1 - dt * 7);
     // El punto rosa late donde estaba el logo y se abre en onda al nacer el aro
     const pu = pulse.material.uniforms;
     const wait = build.done || build.quick ? -1 : t - (BORN - 0.75);
@@ -377,7 +514,7 @@ export function createStage(canvas) {
   return {
     setProjects,
     /** Dónde va el centro del aro y su radio, en píxeles dentro del lienzo. */
-    place(x, y, r, logoAt) { spot = { x, y, r }; dirty = true; brand = logoAt || null; wake(); },
+    place(x, y, r, logoAt, top = 0, bottom = H) { spot = { x, y, r, top, bottom }; dirty = true; brand = logoAt || null; wake(); },
     /** Tajada bajo el puntero, 'centro' si está sobre el logo, o null. */
     pick(clientX, clientY) {
       const b = canvas.getBoundingClientRect();
@@ -418,10 +555,25 @@ export function createStage(canvas) {
     onFrame(fn) { listeners.add(fn); },
     /** Centro de cada tajada en pantalla, para colocar su nombre. */
     anchors() {
+      const u = view.r / VIEW; // píxeles por unidad
+      const fine = spot.r >= 230;
       return slices.map((s) => {
-        const r = (RI + 0.03 + RO + s.open * 0.075) / 2;
-        tmp.set(Math.sin(s.mid) * r, Math.cos(s.mid) * r, 0.07 + s.open * 0.1).applyMatrix4(root.matrixWorld).project(camera);
-        return { id: s.id, x: ((tmp.x + 1) / 2) * W, y: ((1 - tmp.y) / 2) * H };
+        const ro = RO + s.open * 0.075;
+        const rin = RI + (fine ? 0.063 : 0.035), rout = ro - (fine ? 0.084 : 0.058), side = fine ? 0.042 : 0.024;
+        const r = (rin + rout) / 2;
+        const cx = Math.sin(s.mid) * r, cy = Math.cos(s.mid) * r;
+        tmp.set(cx, cy, 0.07 + s.open * 0.1).applyMatrix4(root.matrixWorld).project(camera);
+        // Ancho libre: hasta dónde llega un bloque de esa altura sin tocar el marco de la tajada
+        const half = (s.a1 - s.a0) / 2, h = 26 / u;
+        const inside = (x, y) => {
+          const q = Math.hypot(x, y);
+          if (q < rin || q > rout) return false;
+          const d = Math.abs(Math.atan2(Math.sin(Math.atan2(x, y) - s.mid), Math.cos(Math.atan2(x, y) - s.mid)));
+          return q * Math.sin(Math.max(0, half - d)) > side;
+        };
+        let x = 0.1;
+        while (x < 0.5 && inside(cx + x, cy + h) && inside(cx - x, cy + h) && inside(cx + x, cy - h) && inside(cx - x, cy - h)) x += 0.004;
+        return { id: s.id, x: ((tmp.x + 1) / 2) * W, y: ((1 - tmp.y) / 2) * H, w: 2 * x * u };
       });
     },
   };

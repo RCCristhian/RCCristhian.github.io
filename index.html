@@ -8,7 +8,7 @@
     <meta name="description" content="Espacio privado de proyectos." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
-    <link rel="modulepreload" href="./scene.js?v=5" />
+    <link rel="modulepreload" href="./scene.js?v=6" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
@@ -34,13 +34,13 @@ a{color:inherit;text-decoration:none}
 .no-3d #scene{display:none}
 #tags{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s .2s}
 .is-owner:not(.preload-lock) #tags{opacity:1}
-.tag{position:absolute;left:0;top:0;width:max-content;max-width:max(64px,calc(var(--r)*.26px));text-align:center;line-height:1.2;color:#D5D8DD;pointer-events:auto;cursor:pointer}
+.tag{position:absolute;left:0;top:0;width:max-content;text-align:center;line-height:1.2;color:#D5D8DD;pointer-events:auto;cursor:pointer}
 .tag svg{display:block;width:calc(var(--r)*.066px);min-width:18px;margin:0 auto 5px;color:var(--ac);transition:transform .4s var(--ease)}
 .tag.on svg{transform:scale(1.25) translateY(-3px)}
-.tag b{display:block;font-size:15px;font-weight:600;text-wrap:balance}
+.tag b{display:block;position:relative;font-size:clamp(11.5px,calc(var(--r)*.0365px),17px);font-weight:600;text-wrap:balance}
 .tag small{display:none;font-size:14px;margin-top:3px;color:var(--ink)}
-.tag.new b::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--acc);vertical-align:middle}
-.tag.on{color:#fff;max-width:max(90px,calc(var(--r)*.42px))}.tag.on b{font-size:18px}
+.tag.new b::after{content:"";position:absolute;left:calc(100% + 6px);top:.32em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.tag.on{color:#fff}.tag.on b{font-size:clamp(13px,calc(var(--r)*.043px),20px)}
 .tag.on small{display:block;animation:in .35s var(--ease) .08s backwards}
 .no-3d #tags{display:none}
 #ringSpot,#gateSpot{display:grid;place-items:center}
@@ -105,7 +105,46 @@ a{color:inherit;text-decoration:none}
 .gate-alert.show{display:block}
 .login-low{display:none;position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));height:56px;border:0;border-radius:14px;background:var(--ink);color:#0B0E14;font-size:16px;font-weight:700;align-items:center;justify-content:center;gap:11px;cursor:pointer;pointer-events:auto;opacity:0;transform:translateY(16px);transition:opacity .5s .2s,transform .6s var(--ease) .2s}
 .entered .login-low{opacity:1;transform:none}
+.low-g{display:flex;align-items:center;gap:11px}
 .login-low:active{background:#fff}.login-low:disabled{opacity:.7}
+
+/* ---------- PIN de entrada ---------- */
+#gateView:not(.pin-ok) .for-g,#gateView.pin-ok .for-pin{display:none!important}
+#pinLock{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(7,9,13,.72);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#pinLock.open{opacity:1;visibility:visible;transition:opacity .3s}
+.pin-card{position:relative;width:min(340px,100%);padding:30px 28px 22px;border-radius:24px;background:#10141D;border:1px solid #2F3646;text-align:center;outline:0;transform:translateY(18px) scale(.97);transition:transform .45s var(--ease)}
+.open .pin-card{transform:none}
+.pin-close{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink3);cursor:pointer;display:grid;place-items:center}
+.pin-close:hover{color:var(--ink)}.pin-close svg{width:18px;height:18px}
+.pin-card h2{font-size:21px;font-weight:700;line-height:1.2}
+.pin-card p{font-size:14px;color:var(--ink2);margin-top:6px}
+.pin-stage{position:relative;width:250px;height:132px;margin:8px auto 4px}
+.pin-stage>svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--ok);stroke-width:1.5;stroke-dasharray:60;stroke-dashoffset:60;opacity:0}
+.pin-box{--x:calc(var(--i)*66px);--y:40px;position:absolute;left:0;top:0;width:52px;height:52px;border-radius:14px;background:#171C28;border:1.5px solid #353D50;display:grid;place-items:center;transform:translate(var(--x),var(--y));transition:transform .6s var(--ease),border-color .25s,background .25s,opacity .3s}
+.pin-box::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform .25s var(--ease)}
+.pin-box.active{border-color:#FD68A6}.pin-box.filled{border-color:var(--acc)}.pin-box.filled::after{transform:none}
+.grid .pin-box{--x:calc(56px + var(--gx)*86px);--y:calc(3px + var(--gy)*74px)}
+.grid .pin-stage>svg{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .4s .35s}
+.ok .pin-stage>svg{opacity:0;transition:opacity .15s}
+.ok .pin-box{--x:99px;--y:40px;opacity:0;border-color:var(--ok);transition:transform .35s var(--ease),opacity .2s .25s}
+.pin-done{position:absolute;left:93px;top:34px;width:64px;height:64px;border-radius:18px;background:var(--ok);color:#08130D;display:grid;place-items:center;transform:scale(0);opacity:0}
+.pin-done svg{width:34px;height:34px;stroke-dasharray:24;stroke-dashoffset:24}
+.ok .pin-done{transform:none;opacity:1;transition:transform .5s .2s var(--ease),opacity .15s .2s}
+.ok .pin-done svg{stroke-dashoffset:0;transition:stroke-dashoffset .35s .4s}
+.ok .pin-done::after{content:"";position:absolute;inset:0;border-radius:18px;border:2px solid var(--ok);animation:pinWave .9s .3s ease-out both}
+@keyframes pinWave{from{opacity:.8}to{transform:scale(2);opacity:0}}
+.error .pin-box{border-color:var(--red)}.error .pin-stage{animation:pinShake .4s}
+@keyframes pinShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.pin-key{height:54px;border-radius:14px;border:1px solid #2B3242;background:#171C28;color:var(--ink);font-size:21px;font-weight:600;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;transition:background .15s,border-color .15s,transform .15s}
+.pin-key:hover{background:#1F2635;border-color:#46506A}.pin-key:active{transform:scale(.95);background:#2A3347}
+.pin-key svg{width:23px;height:23px;color:var(--ink2)}
+.grid .pin-pad,.waiting .pin-pad{opacity:.35;pointer-events:none;transition:opacity .3s}
+.pin-card .pin-msg{min-height:20px;margin-top:12px;color:#FFB9C3}
+@media(max-width:979px){#pinLock{place-items:end center;padding:0 10px calc(10px + env(safe-area-inset-bottom))}.pin-card{width:min(400px,100%);transform:translateY(60px)}}
+/* Con teclado físico bastan los cuadritos */
+@media(min-width:980px) and (hover:hover) and (pointer:fine){.pin-pad{display:none}}
+@media(max-height:620px){.pin-card{padding:18px 24px 12px}.pin-key{height:44px}.pin-stage{margin:-4px auto -6px}}
 
 /* ---------- Panel ---------- */
 #appView{display:none;position:relative;z-index:20;pointer-events:none}
@@ -236,6 +275,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,18px);z-index:260;opacity:0;pointer-events:none;padding:12px 18px;border-radius:11px;background:var(--ink);color:#0B0E14;font-weight:600;font-size:14px;transition:opacity .22s,transform .22s var(--ease)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+@media(max-height:760px){.tag b{font-stretch:85%}}
 @media(min-width:680px){
   .proj-grid{grid-template-columns:repeat(2,1fr)}
   .t-btn .lbl{display:inline}.avatar.show{display:block}
@@ -248,8 +288,8 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
   .hero{min-height:0;padding:14px 0 6px}
   #ringSpot{height:min(calc(100vw - 8px),calc(100svh - 110px),640px);min-height:0}
   .core .extra{display:none}
-  .tag b{font-size:12px}.tag.on{max-width:84px}.tag.on b{font-size:14px}.tag.on small{font-size:12px}
-  .tag.new b::after{width:6px;height:6px;margin-left:4px}
+  .tag b{font-size:clamp(10.5px,calc(var(--r)*.06px),15px);font-stretch:79%}.tag.on b{font-size:clamp(13px,calc(var(--r)*.068px),17px)}.tag.on small{font-size:12px;font-stretch:88%}
+  .tag.new b::after{width:6px;height:6px;left:calc(100% + 3px)}
   #gateSpot{height:min(calc(100vw - 8px),calc(100svh - 190px),640px);min-height:0}
   #gateView{padding:68px 0 96px}
   .login-low{display:flex;max-width:440px;margin:0 auto}
@@ -274,10 +314,11 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       <div class="brand gate-brand"><svg  viewBox="40 40 1466 1270" aria-hidden="true"><polygon points="779,58 1125,648 1000,620 957,550 693,550 742,459 905,459 779,241 557,620 433,648" fill="#ff0476"/><polygon points="445,667 565,643 779,766 998,643 1113,667 779,860" fill="#fe2484"/><polygon points="440,694 767,881 767,1260 685,1128 685,925 520,832" fill="#cb025b"/><polygon points="409,690 540,916 460,965 409,877 221,1198 591,1198 545,1113 626,1068 753,1291 60,1291" fill="#cb0259"/><polygon points="791,881 1142,680 1204,787 967,1198 1320,1198 1477,1291 804,1291 1085,804 870,929 870,1128 791,1263" fill="#ffffff"/><polygon points="1218,809 1486,1269 1323,1172 1163,901" fill="#fd68a6"/></svg><span class="wide">ACYZ.SPACE</span></div>
       <h1 class="sr">Espacio privado</h1>
       <div id="gateSpot">
-        <button class="core" id="loginBtn" type="button" aria-label="Ingresar con Google"><span>
+        <button class="core" id="loginBtn" type="button" aria-label="Ingresar con PIN"><span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
           <b class="name">Espacio privado</b>
-          <em class="g-in"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+          <em class="g-in for-pin">Poner PIN</em>
+          <em class="g-in for-g"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
               <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
@@ -285,14 +326,29 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
             </svg><span class="login-txt" data-txt="Ingresar">Ingresar</span></em>
         </span></button>
       </div>
-      <button class="login-low" id="loginLow" type="button"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+      <button class="login-low" id="loginLow" type="button"><span class="for-pin">Poner PIN</span><span class="for-g low-g"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
               <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
               <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-            </svg><span class="login-txt" data-txt="Ingresar con Google">Ingresar con Google</span></button>
+            </svg><span class="login-txt" data-txt="Ingresar con Google">Ingresar con Google</span></span></button>
       <div class="gate-alert" id="gateAlert" role="alert"></div>
     </section>
+
+    <div id="pinLock" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+      <div class="pin-card" tabindex="-1">
+        <button class="pin-close" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <h2 id="pinTitle">Introduce tu PIN</h2>
+        <p id="pinSub">Se verifica solo al completarlo</p>
+        <div class="pin-stage" aria-hidden="true">
+          <svg viewBox="0 0 250 132" fill="none"><path d="M108 29h34M108 103h34M82 55v22M168 55v22"/></svg>
+          <div class="pin-box" style="--i:0;--gx:0;--gy:0"></div><div class="pin-box" style="--i:1;--gx:1;--gy:0"></div><div class="pin-box" style="--i:2;--gx:0;--gy:1"></div><div class="pin-box" style="--i:3;--gx:1;--gy:1"></div>
+          <div class="pin-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        </div>
+        <div class="pin-pad"><button class="pin-key" type="button" data-k="1">1</button><button class="pin-key" type="button" data-k="2">2</button><button class="pin-key" type="button" data-k="3">3</button><button class="pin-key" type="button" data-k="4">4</button><button class="pin-key" type="button" data-k="5">5</button><button class="pin-key" type="button" data-k="6">6</button><button class="pin-key" type="button" data-k="7">7</button><button class="pin-key" type="button" data-k="8">8</button><button class="pin-key" type="button" data-k="9">9</button><span></span><button class="pin-key" type="button" data-k="0">0</button><button class="pin-key" type="button" data-k="del" aria-label="Borrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12zM17 9l-6 6M11 9l6 6"/></svg></button></div>
+        <p class="pin-msg" id="pinMsg" role="alert"></p>
+      </div>
+    </div>
 
     <div id="appView">
       <header class="topbar">
@@ -453,7 +509,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 
-      import { createStage } from './scene.js?v=5';
+      import { createStage } from './scene.js?v=6';
 
       const SUPABASE_URL = 'https://cegnqgqftdiramaoebsy.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_oOBGRvcqeH1QxFnG7zIY0g_A_eNAk6u';
@@ -476,18 +532,20 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         { id: 'rayb', key: '2', cat: 'estudio', title: 'Ray-B', sub: 'Admin, entregas, salas y portal', url: 'https://ray-b.com/admin', external: true },
         { id: 'cc17', key: '3', cat: 'estudio', title: 'CC17', sub: 'Avance de proyecto y visitas', url: '/cc17/', external: false },
         { id: 'plan12', key: '4', cat: 'fitness', title: 'Plan 12', sub: 'Entrenamiento 12 semanas', url: '/plan12/', external: false },
-        { id: 'acyzlab', key: '5', cat: 'fitness', title: 'Acyz Lab', sub: 'Entrenador personal', url: '/acyzlab/', external: false },
-        { id: 'plano', key: '6', cat: 'estudio', title: 'Plano CC17', sub: 'Plantas interactivas', url: '/plano-interactivo/', external: false },
-        { id: 'recorridos', key: '7', cat: 'estudio', title: 'Recorridos 360°', sub: 'Tour virtual CC17 v2', url: '/recorridos-virtuales-cc17-v2/', external: false },
-        { id: 'fundo', key: '8', cat: 'estudio', title: 'Fundo El Castillo', sub: 'Gestión del proyecto agrícola', url: '/fundoelcastillo/', external: false },
-        { id: 'ingles', key: '9', cat: 'personal', title: 'Simulacros Inglés', sub: 'Práctica cronometrada', url: '/simulacros-examen-de-ingles/', external: false },
+        { id: 'plano', key: '5', cat: 'estudio', title: 'Plano CC17', sub: 'Plantas interactivas', url: '/plano-interactivo/', external: false },
+        { id: 'recorridos', key: '6', cat: 'estudio', title: 'Recorridos 360°', sub: 'Tour virtual CC17 v2', url: '/recorridos-virtuales-cc17-v2/', external: false },
+        { id: 'fundo', key: '7', cat: 'estudio', title: 'Fundo El Castillo', sub: 'Gestión del proyecto agrícola', url: '/fundoelcastillo/', external: false },
       ];
+
+      // Proyectos retirados: se ocultan aunque sigan en una lista guardada antes
+      const RETIRED = ['ingles', 'acyzlab'];
+      const active = (list) => list.filter((a) => !RETIRED.includes(a.id));
 
       const CAT_LABELS = { personal: 'Personal', estudio: 'Estudio y 3D', fitness: 'Fitness', otros: 'Otros' };
       const APP_ACCENTS = {
         finanzas: '#45C08A', rayb: '#E05468', cc17: '#DB9A3F',
-        plan12: '#6E97DB', acyzlab: '#A283D6', plano: '#58AFC9',
-        recorridos: '#43AFA3', fundo: '#C2A26B', ingles: '#8A90DB',
+        plan12: '#6E97DB', plano: '#58AFC9',
+        recorridos: '#43AFA3', fundo: '#C2A26B',
       };
       const CAT_ACCENTS = { personal: '#45C08A', estudio: '#E05468', fitness: '#6E97DB', otros: '#9DB0D6' };
 
@@ -586,11 +644,9 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         rayb: '<path d="M5 21V6l8-3v18M13 9l6 2v10M3 21h18M8.5 9v0M8.5 13v0M8.5 17v0"/>',
         cc17: '<path d="M7 21V3h10v18M4 21h16M7 8h10M7 12.5h10M7 17h10"/>',
         plan12: '<path d="M7 7v10M4 9.5v5M17 7v10M20 9.5v5M7 12h10"/>',
-        acyzlab: '<path d="M10 3v6l-5.4 9.3A1.8 1.8 0 0 0 6.200 21h11.600a1.800 1.800 0 0 0 1.600-2.700L14 9V3M8.500 3h7M7.500 15h9"/>',
         plano: '<path d="M4 4h16v16H4zM4 11h6M14 4v7M14 15v5M10 11v3"/>',
         recorridos: '<circle cx="12" cy="12" r="3"/><path d="M20 9.500C22 14 17 17 12 17S2 14 4 9.500M4 9.500 2.500 12M4 9.500l3 1"/>',
         fundo: '<path d="M12 21v-9M12 12C12 7.500 9 5.500 4.500 5.500 4.500 10 7.500 12 12 12ZM12 14.500c0-4 2.700-5.500 7.500-5.500 0 4-3 5.500-7.500 5.500Z"/>',
-        ingles: '<path d="M4 5h16v11H10l-4.500 4V16H4zM8.500 9h7M8.500 12h4.500"/>',
         personal: '<circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4 3.400-6.500 7.500-6.500s7.500 2.500 7.500 6.500"/>',
         estudio: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
         fitness: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
@@ -617,8 +673,11 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         stageEl.style.height = `${Math.max(innerHeight, Math.round(top + b.height + 24))}px`;
         document.documentElement.style.setProperty('--r', Math.min(b.width, b.height) / 2);
         const l = document.querySelector(el.id === 'ringSpot' ? '.brand svg' : '.gate-brand svg').getBoundingClientRect();
+        // Hasta dónde pueden bajar las líneas de circuito sin pisar el contenido ni el botón
+        const phone = innerWidth < 980;
+        const low = el.id === 'ringSpot' ? (phone ? top + b.height : stageEl.clientHeight - 24) : innerHeight - (phone ? 120 : 40);
         // 881/… es la altura del eje del logo dentro de su dibujo
-        stage?.place(b.left + b.width / 2, top + b.height / 2, Math.min(b.width, b.height) / 2, { x: l.left + l.width / 2, y: l.top + 0 + l.height * ((881 - 40) / 1270), w: l.width });
+        stage?.place(b.left + b.width / 2, top + b.height / 2, Math.min(b.width, b.height) / 2, { x: l.left + l.width / 2, y: l.top + 0 + l.height * ((881 - 40) / 1270), w: l.width }, 84, low);
       }
       new ResizeObserver(placeStage).observe(document.body);
       addEventListener('resize', placeStage);
@@ -681,7 +740,11 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
           const byId = new Map([...tagsEl.children].map((t) => [t.dataset.id, t]));
           stage.anchors().forEach((p) => {
             const t = byId.get(p.id);
-            if (t) t.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%)`;
+            if (!t) return;
+            // El nombre se ajusta al ancho libre real de su tajada
+            const w = Math.max(50, Math.round(p.w));
+            if (t._w !== w) { t._w = w; t.style.maxWidth = `${w}px`; }
+            t.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%)`;
           });
         });
         stageEl.addEventListener('pointermove', (e) => {
@@ -767,7 +830,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
           const raw = localStorage.getItem(APPS_STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length) return parsed;
+            if (Array.isArray(parsed) && active(parsed).length) return active(parsed);
           }
         } catch {}
         return DEFAULT_APPS.map((a) => ({ ...a }));
@@ -780,8 +843,8 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
           if (!raw) return;
           const json = raw.startsWith('[') ? raw : decodeB64(raw);
           const parsed = JSON.parse(json);
-          if (Array.isArray(parsed) && parsed.length) {
-            apps = parsed;
+          if (Array.isArray(parsed) && active(parsed).length) {
+            apps = active(parsed);
             localStorage.setItem(APPS_STORAGE_KEY, JSON.stringify(apps));
             renderApps();
           }
@@ -1373,6 +1436,98 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         if (e.key === 'Escape') { toggleCmd(false); toggleDrawer(false); appEditModal.classList.remove('open'); }
       });
 
+      // ---------- PIN DE ENTRADA: va antes del botón de Google ----------
+      // Es un filtro visual; quien decide de verdad es la cuenta de Google. Aquí solo está su huella, no el PIN.
+      const PIN_SALT = 'be95b6554d4d4e576945809b0e26b0ff';
+      const PIN_HASH = '4f6410a58d963b6e87b0b27961b0ff27e029c1b0e960df1e20c94c0b79b12641';
+      async function pinMatches(code) {
+        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
+        const salt = Uint8Array.from(PIN_SALT.match(/../g), (h) => parseInt(h, 16));
+        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 300000 }, key, 256);
+        return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('') === PIN_HASH;
+      }
+      const pinLock = document.getElementById('pinLock');
+      const pinBoxes = [...pinLock.querySelectorAll('.pin-box')];
+      const pinMsg = document.getElementById('pinMsg');
+      const pinTitle = document.getElementById('pinTitle');
+      const pinSub = document.getElementById('pinSub');
+      const later = (ms) => new Promise((r) => setTimeout(r, ms));
+      const TRIES_KEY = 'acyz_pin_tries_v1'; // aguanta recargas: { n: fallos seguidos, until: espera }
+      let pinCode = '', pinBusy = false, pinOk = false, pinTimer = null;
+      let tries = { n: 0, until: 0 };
+      try { tries = JSON.parse(localStorage.getItem('acyz_pin_tries_v1')) || tries; } catch { /* sin memoria */ }
+      const saveTries = () => { try { localStorage.setItem(TRIES_KEY, JSON.stringify(tries)); } catch { /* sin memoria */ } };
+      function setPinOk(ok) {
+        pinOk = ok;
+        gateView.classList.toggle('pin-ok', ok);
+        loginBtn.setAttribute('aria-label', ok ? 'Ingresar con Google' : 'Ingresar con PIN');
+      }
+      function paintPin() {
+        pinBoxes.forEach((b, i) => { b.classList.toggle('filled', i < pinCode.length); b.classList.toggle('active', i === pinCode.length && !pinBusy); });
+      }
+      function pinWait() {
+        clearTimeout(pinTimer);
+        const left = Math.ceil((tries.until - Date.now()) / 1000);
+        pinLock.classList.toggle('waiting', left > 0);
+        if (left > 0) { pinMsg.textContent = `Demasiados intentos. Espera ${left} s.`; pinTimer = setTimeout(pinWait, 500); }
+        else if (tries.until) { tries = { n: 0, until: 0 }; saveTries(); pinMsg.textContent = ''; }
+      }
+      function openPin() {
+        pinCode = ''; pinBusy = false;
+        pinLock.className = 'open';
+        pinTitle.textContent = 'Introduce tu PIN';
+        pinSub.textContent = matchMedia('(min-width:980px) and (hover:hover) and (pointer:fine)').matches ? 'Escríbelo con tu teclado' : 'Se verifica solo al completarlo';
+        pinMsg.textContent = '';
+        paintPin(); pinWait();
+        pinLock.querySelector('.pin-card').focus();
+      }
+      function closePin() { pinLock.classList.remove('open'); clearTimeout(pinTimer); (innerWidth < 980 ? loginLow : loginBtn).focus({ preventScroll: true }); }
+      async function pinKey(k) {
+        if (pinBusy || tries.until > Date.now()) return;
+        pinMsg.textContent = '';
+        if (k === 'del') pinCode = pinCode.slice(0, -1);
+        else pinCode += k;
+        paintPin();
+        if (pinCode.length < 4) return;
+        pinBusy = true; paintPin();
+        let ok = null;
+        try { [ok] = await Promise.all([pinMatches(pinCode), later(200)]); } catch { /* navegador sin cifrado */ }
+        if (ok) {
+          tries = { n: 0, until: 0 }; saveTries();
+          pinLock.classList.add('grid'); // las casillas forman un cuadrado unido por líneas…
+          await later(750);
+          pinLock.classList.add('ok'); // …y se funden en una sola, ya en verde
+          pinTitle.textContent = 'PIN correcto';
+          pinSub.textContent = 'Ahora ingresa con tu cuenta de Google';
+          await later(1350);
+          setPinOk(true);
+          closePin();
+          return;
+        }
+        pinLock.classList.add('error');
+        pinMsg.textContent = ok === null ? 'Este navegador no puede verificar el PIN.' : 'PIN incorrecto. Inténtalo otra vez.';
+        if (ok === false) { tries.n++; if (tries.n >= 5) tries.until = Date.now() + 30000; saveTries(); }
+        await later(500);
+        pinLock.classList.remove('error');
+        pinCode = ''; pinBusy = false;
+        paintPin(); if (tries.until) pinWait();
+      }
+      pinLock.addEventListener('click', (e) => {
+        const b = e.target.closest('.pin-key');
+        if (b) pinKey(b.dataset.k);
+        else if ((e.target === pinLock || e.target.closest('.pin-close')) && !pinBusy) closePin();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (!pinLock.classList.contains('open') || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (/^\d$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); pinKey(e.key); }
+        else if (e.key === 'Backspace') { e.preventDefault(); pinKey('del'); }
+        else if (e.key === 'Escape' && !pinBusy) closePin();
+        else if (e.key === 'Tab') { // el foco no sale del teclado
+          const f = [...pinLock.querySelectorAll('button')].filter((b) => b.offsetParent), i = f.indexOf(document.activeElement);
+          e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+        }
+      }, true);
+
       // ---------- AUTH SESSION GATE ----------
       // Al recorrer la línea se lee el patrimonio de ese día
       const netEl = document.getElementById('chNet'), netRead = document.getElementById('mRead');
@@ -1396,6 +1551,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         gateView.classList.remove('hidden', 'entered');
         void gateView.offsetWidth;
         gateView.classList.add('entered');
+        setPinOk(false);
         setLogin(false);
       }
       function revealAppDOM(session) {
@@ -1467,6 +1623,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       });
 
       loginBtn.addEventListener('click', async () => {
+        if (!pinOk) { gateAlert.classList.remove('show'); openPin(); return; }
         setLogin(true);
         gateAlert.classList.remove('show');
         const { error } = await supabase.auth.signInWithOAuth({
