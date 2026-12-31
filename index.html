@@ -11,11 +11,11 @@
     <link rel="apple-touch-icon" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
     <style>
       /* =====================================================================
          OBSIDIAN MONOLITH // AEROSPACE TELEMETRY DESIGN SYSTEM
-         4 Distinct Luminance Layers · Strict Monochrome + Surgical Ice Accent
+         4 Distinct Luminance Layers · Obsidian Monolith + Per-System Accents
          ===================================================================== */
       :root {
         --bg-void: #050608;
@@ -35,10 +35,16 @@
         --ink2: rgba(235, 240, 248, 0.70);
         --ink3: rgba(176, 189, 210, 0.48);
 
+        --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        --font-tech: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+        --font-display: "Syne", "Space Grotesk", sans-serif;
+
         --ice: #64D2FF;
         --ice-dim: rgba(100, 210, 255, 0.11);
         --ice-line: rgba(100, 210, 255, 0.28);
 
+        --rayb-red: #E0354F;
+        --cc17-amber: #F59E0B;
         --ok: #2EE59D;
         --ok-dim: rgba(46, 229, 157, 0.12);
         --warn: #F5A623;
@@ -64,8 +70,8 @@
       body.preload-lock { overflow: hidden; }
       button, input, select, textarea { font-family: inherit; color: inherit; }
       a { color: inherit; }
-      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
-      .display { font-family: "Syne", "Plus Jakarta Sans", sans-serif; }
+      .mono { font-family: var(--font-tech); font-variant-numeric: tabular-nums; }
+      .display { font-family: var(--font-display); }
 
       /* Subtle atmospheric film grain + faint orthographic grid ticks */
       .grain-layer {
@@ -195,7 +201,7 @@
         background-size: 96px 100%;
       }
       .shutter-corner {
-        position: absolute; font: 500 10px/1 "JetBrains Mono", monospace;
+        position: absolute; font: 500 10px/1 var(--font-tech);
         letter-spacing: 0.14em; color: rgba(244, 246, 250, 0.34);
         text-transform: uppercase;
       }
@@ -245,7 +251,7 @@
         padding: 5px 12px; border-radius: 99px;
         border: 1px solid rgba(255, 255, 255, 0.12);
         background: rgba(255, 255, 255, 0.03);
-        font: 600 10px/1 "JetBrains Mono", monospace;
+        font: 600 10px/1 var(--font-tech);
         letter-spacing: 0.16em; text-transform: uppercase;
         color: var(--loader-accent);
       }
@@ -256,13 +262,14 @@
         animation: pulseBeacon 1.2s infinite;
       }
       .loader-pct {
-        font: 700 clamp(42px, 8vw, 68px)/0.95 "JetBrains Mono", monospace;
+        font: 700 clamp(42px, 8vw, 68px)/0.95 var(--font-tech);
+        font-variant-numeric: tabular-nums;
         letter-spacing: -0.04em; color: var(--titanium);
       }
       .loader-pct small { font-size: 0.36em; color: var(--ink3); margin-left: 4px; letter-spacing: 0.04em; }
       .loader-status {
         min-height: 18px;
-        font: 500 11.5px/1.3 "JetBrains Mono", monospace;
+        font: 500 11.5px/1.3 var(--font-tech);
         letter-spacing: 0.14em; text-transform: uppercase;
         color: var(--ink2); text-align: center;
       }
@@ -271,7 +278,7 @@
         border-top: 1px solid rgba(255, 255, 255, 0.08);
         padding-top: 12px;
         display: grid; gap: 6px;
-        font: 500 10px/1.3 "JetBrains Mono", monospace;
+        font: 500 10px/1.3 var(--font-tech);
         letter-spacing: 0.08em; color: var(--ink3);
       }
       .loader-log {
@@ -296,7 +303,7 @@
       .gate-rail {
         display: flex; align-items: center; justify-content: space-between; gap: 16px;
         padding: 16px clamp(18px, 4vw, 48px);
-        font: 500 10.5px/1 "JetBrains Mono", monospace;
+        font: 500 10.5px/1 var(--font-tech); font-variant-numeric: tabular-nums;
         letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink3);
       }
       .gate-rail.top { border-bottom: 1px solid var(--line); }
@@ -335,7 +342,7 @@
         padding: 6px 12px; margin-bottom: 22px;
         border: 1px solid var(--line-strong);
         background: rgba(255, 255, 255, 0.025);
-        font: 600 10.5px/1 "JetBrains Mono", monospace;
+        font: 600 10.5px/1 var(--font-tech);
         letter-spacing: 0.16em; color: var(--ice);
       }
       .gate-kicker i {
@@ -367,11 +374,11 @@
       .gate-spec + .gate-spec { padding-left: 14px; }
       .gate-spec:last-child { border-right: 0; }
       .gate-spec small {
-        display: block; font: 500 9.5px/1 "JetBrains Mono", monospace;
+        display: block; font: 500 9.5px/1 var(--font-tech);
         letter-spacing: 0.14em; color: var(--ink3); margin-bottom: 8px;
       }
       .gate-spec b {
-        font: 600 12px/1 "JetBrains Mono", monospace;
+        font: 600 12px/1 var(--font-tech);
         color: var(--titanium); letter-spacing: 0.04em;
       }
       .gate-ticker {
@@ -381,7 +388,7 @@
       }
       .gate-ticker-track {
         display: flex; width: max-content; gap: 28px;
-        font: 500 10px/1 "JetBrains Mono", monospace;
+        font: 500 10px/1 var(--font-tech);
         letter-spacing: 0.14em; color: var(--ink3);
         animation: tickerSlide 22s linear infinite;
       }
@@ -406,7 +413,7 @@
       .globe-frame::after { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
       #gateCanvas { width: 100%; height: 100%; display: block; }
       .globe-hud {
-        position: absolute; font: 500 9.5px/1 "JetBrains Mono", monospace;
+        position: absolute; font: 500 9.5px/1 var(--font-tech); font-variant-numeric: tabular-nums;
         letter-spacing: 0.12em; color: var(--ink3); pointer-events: none; z-index: 2;
       }
       .globe-hud.tl { top: 18px; left: 22px; color: var(--ice); }
@@ -429,7 +436,7 @@
       .dock-meta {
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
         margin-bottom: 14px;
-        font: 600 10px/1 "JetBrains Mono", monospace;
+        font: 600 10px/1 var(--font-tech);
         letter-spacing: 0.14em; color: var(--ink3);
       }
       .dock-meta span.s { color: var(--titanium); }
@@ -460,7 +467,7 @@
       .gate-alert {
         display: none; margin-top: 12px; padding: 12px 14px; border-radius: 9px;
         background: var(--crit-dim); border: 1px solid rgba(255, 59, 92, 0.45);
-        color: #FF9CB0; font: 500 12px/1.45 "JetBrains Mono", monospace;
+        color: #FF9CB0; font: 500 12px/1.45 var(--font-tech);
       }
       .gate-alert.show { display: block; animation: riseIn 0.28s var(--ease-out); }
 
@@ -505,7 +512,7 @@
       }
       .brand-word span {
         display: flex; align-items: center; gap: 6px; margin-top: 3px;
-        font: 500 9.5px/1 "JetBrains Mono", monospace; letter-spacing: 0.1em; color: var(--ink3);
+        font: 500 9.5px/1 var(--font-tech); letter-spacing: 0.1em; color: var(--ink3);
       }
       .dot-live {
         width: 5.5px; height: 5.5px; border-radius: 50%;
@@ -524,7 +531,7 @@
       .cmd-search-pill:hover { border-color: var(--line-strong); background: rgba(255,255,255,0.05); color: var(--ink2); }
       .cmd-search-pill kbd {
         padding: 3px 6px; border-radius: 4px; border: 1px solid var(--line-strong);
-        font: 600 9.5px/1 "JetBrains Mono", monospace; color: var(--ink2);
+        font: 600 9.5px/1 var(--font-tech); color: var(--ink2);
         background: rgba(255,255,255,0.03);
       }
       @media (min-width: 960px) { .cmd-search-pill { display: inline-flex; } }
@@ -534,7 +541,7 @@
         display: none; align-items: center; gap: 7px;
         padding: 0 11px; height: 32px; border-radius: 7px;
         border-right: 1px solid var(--line); margin-right: 4px;
-        font: 500 10.5px/1 "JetBrains Mono", monospace; color: var(--ink2);
+        font: 500 10.5px/1 var(--font-tech); font-variant-numeric: tabular-nums; color: var(--ink2);
       }
       @media (min-width: 1220px) { .cmd-clock { display: inline-flex; } }
       .cmd-clock em { font-style: normal; color: var(--ink3); }
@@ -542,7 +549,7 @@
       .h-btn {
         height: 32px; padding: 0 10px; border-radius: 7px;
         background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line);
-        color: var(--ink2); font: 600 11px/1 "JetBrains Mono", monospace;
+        color: var(--ink2); font: 600 11px/1 var(--font-tech);
         display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         cursor: pointer; white-space: nowrap;
         transition: border-color 0.16s, background 0.16s, color 0.16s;
@@ -559,7 +566,7 @@
       .notif-pill {
         min-width: 18px; height: 18px; padding: 0 5px; border-radius: 4px;
         display: inline-grid; place-items: center;
-        font: 700 10px/1 "JetBrains Mono", monospace;
+        font: 700 10px/1 var(--font-tech);
         background: var(--crit); color: #fff;
       }
       .notif-pill.zero { background: rgba(255,255,255,0.08); color: var(--ink3); }
@@ -593,7 +600,7 @@
       }
       .zone-title {
         display: inline-flex; align-items: center; gap: 10px;
-        font: 600 10.5px/1 "JetBrains Mono", monospace;
+        font: 600 10.5px/1 var(--font-tech);
         letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink2);
       }
       .zone-title .z-num { color: var(--ice); font-weight: 700; }
@@ -617,7 +624,14 @@
         transition: background 0.18s ease;
         min-width: 0;
       }
-      .tele-cell:hover { background: rgba(255, 255, 255, 0.028); }
+      .tele-cell::before {
+        content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+        background: var(--cell-accent, var(--line-strong));
+        opacity: 0.78; pointer-events: none;
+        transition: opacity 0.18s ease;
+      }
+      .tele-cell:hover::before { opacity: 1; }
+      .tele-cell:hover { background: rgba(255, 255, 255, 0.032); }
       .tele-cell:nth-child(2n) { border-right: 0; }
       .tele-cell:nth-last-child(-n+2) { border-bottom: 0; }
       @media (min-width: 720px) {
@@ -627,29 +641,32 @@
       }
       .tele-lbl {
         display: flex; align-items: center; justify-content: space-between; gap: 6px;
-        font: 500 9.5px/1 "JetBrains Mono", monospace;
-        letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3);
+        font: 600 10px/1 var(--font-tech);
+        letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3);
       }
       .tele-val {
         display: block; margin-top: 9px;
-        font: 700 clamp(17px, 2vw, 22px)/1.05 "JetBrains Mono", monospace;
-        color: var(--titanium); letter-spacing: -0.02em;
+        font: 700 clamp(17px, 2vw, 22px)/1.05 var(--font-tech);
+        font-variant-numeric: tabular-nums;
+        color: var(--titanium); letter-spacing: -0.025em;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
       .tele-val.c-ok { color: var(--ok); }
       .tele-val.c-warn { color: var(--warn); }
       .tele-val.c-ice { color: var(--ice); }
+      .tele-val.c-red { color: var(--rayb-red); }
+      .tele-val.c-amber { color: var(--cc17-amber); }
       .tele-sub {
         display: block; margin-top: 6px;
-        font: 500 10px/1 "JetBrains Mono", monospace; color: var(--ink3);
+        font: 500 10.5px/1 var(--font-tech); color: var(--ink3);
       }
       .ping-ring {
         position: relative; width: 7px; height: 7px; border-radius: 50%;
-        background: var(--ok); display: inline-block; flex: none;
+        background: var(--cc17-amber); display: inline-block; flex: none;
       }
       .ping-ring.live::after {
         content: ""; position: absolute; inset: 0; border-radius: 50%;
-        border: 1px solid var(--ok); animation: radarPing 1.8s infinite;
+        border: 1px solid currentColor; animation: radarPing 1.8s infinite;
       }
       .tele-wave {
         position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
@@ -671,34 +688,42 @@
       }
 
       .flagship-card {
+        --accent: #64D2FF;
+        --accent-rgb: 100, 210, 255;
         position: relative; min-height: 196px;
         padding: 22px 22px 18px;
         border-radius: 14px;
-        background: linear-gradient(180deg, #111621 0%, #0C1018 100%);
-        border: 1px solid var(--line-strong);
+        background:
+          radial-gradient(300px circle at 10% 0%, rgba(var(--accent-rgb), 0.11), transparent 64%),
+          linear-gradient(180deg, #111621 0%, #0C1018 100%);
+        border: 1px solid rgba(var(--accent-rgb), 0.24);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 38px rgba(0, 0, 0, 0.36);
         display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
         overflow: hidden; cursor: pointer;
         transition: border-color 0.22s var(--ease-out), transform 0.24s var(--ease-out), box-shadow 0.24s var(--ease-out);
       }
+      .flagship-card::after {
+        content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 3; pointer-events: none;
+        background: linear-gradient(90deg, var(--accent), rgba(var(--accent-rgb), 0.18) 70%, transparent);
+      }
       .flagship-card.is-hero {
         background:
-          linear-gradient(135deg, rgba(100, 210, 255, 0.075) 0%, transparent 45%),
+          radial-gradient(340px circle at 12% 0%, rgba(var(--accent-rgb), 0.15), transparent 64%),
           repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(255, 255, 255, 0.012) 14px, rgba(255, 255, 255, 0.012) 15px),
           linear-gradient(180deg, #141B29 0%, #0D121B 100%);
-        border-color: rgba(100, 210, 255, 0.26);
+        border-color: rgba(var(--accent-rgb), 0.34);
       }
       .flagship-card::before {
         content: ""; position: absolute; inset: 0; pointer-events: none;
-        background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(100, 210, 255, 0.14), transparent 60%);
+        background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--accent-rgb), 0.16), transparent 60%);
         opacity: 0; transition: opacity 0.24s ease;
       }
       .flagship-card:hover::before { opacity: 1; }
       .flagship-card:hover {
-        border-color: rgba(244, 246, 250, 0.38);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 22px 48px rgba(0, 0, 0, 0.54);
+        border-color: rgba(var(--accent-rgb), 0.58);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 22px 48px rgba(0, 0, 0, 0.54), 0 0 28px rgba(var(--accent-rgb), 0.08);
       }
-      .flagship-card.is-hero:hover { border-color: rgba(100, 210, 255, 0.62); }
+      .flagship-card.is-hero:hover { border-color: rgba(var(--accent-rgb), 0.72); }
       .flagship-card.editing { border-style: dashed; border-color: var(--warn); }
 
       .fc-top {
@@ -708,19 +733,25 @@
       .fc-id { display: flex; align-items: center; gap: 13px; min-width: 0; }
       .app-ico {
         width: 44px; height: 44px; border-radius: 10px; flex: none;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--line-strong);
-        display: grid; place-items: center; color: var(--titanium);
+        background: rgba(var(--accent-rgb, 100, 210, 255), 0.10);
+        border: 1px solid rgba(var(--accent-rgb, 100, 210, 255), 0.34);
+        display: grid; place-items: center; color: var(--accent, var(--titanium));
         transition: border-color 0.2s, background 0.2s, color 0.2s;
       }
-      .flagship-card:hover .app-ico { border-color: var(--ice-line); background: var(--ice-dim); color: var(--ice); }
-      .app-ico svg { width: 21px; height: 21px; stroke-width: 1.6; }
-      .app-ico.sm { width: 36px; height: 36px; border-radius: 8px; }
+      .flagship-card:hover .app-ico {
+        border-color: rgba(var(--accent-rgb), 0.64);
+        background: rgba(var(--accent-rgb), 0.16);
+      }
+      .app-ico svg { width: 21px; height: 21px; stroke-width: 1.65; }
+      .app-ico.sm {
+        width: 36px; height: 36px; border-radius: 8px;
+        border-color: rgba(var(--accent-rgb, 100, 210, 255), 0.28);
+      }
       .app-ico.sm svg { width: 17px; height: 17px; }
-      .app-ico .custom-glyph { font: 700 14px/1 "JetBrains Mono", monospace; }
+      .app-ico .custom-glyph { font: 700 14px/1 var(--font-tech); }
 
       .fc-title h3 {
-        font-family: "Syne", sans-serif; font-size: 19px; font-weight: 700;
+        font-family: var(--font-display); font-size: 19px; font-weight: 700;
         letter-spacing: -0.02em; color: var(--titanium); line-height: 1.1;
       }
       .fc-title small {
@@ -731,36 +762,36 @@
         position: relative; z-index: 2;
         display: flex; align-items: flex-end; justify-content: space-between; gap: 14px;
         padding: 12px 14px; border-radius: 10px;
-        background: rgba(5, 6, 8, 0.55); border: 1px solid var(--line);
+        background: rgba(5, 6, 8, 0.56); border: 1px solid rgba(var(--accent-rgb), 0.16);
       }
       .fc-metric-lbl {
-        font: 500 9px/1 "JetBrains Mono", monospace;
-        letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink3);
+        font: 600 9.5px/1 var(--font-tech);
+        letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3);
         margin-bottom: 6px;
       }
       .fc-metric-val {
-        font: 700 20px/1 "JetBrains Mono", monospace;
-        color: var(--titanium); letter-spacing: -0.02em;
+        font: 700 20px/1 var(--font-tech); font-variant-numeric: tabular-nums;
+        color: var(--titanium); letter-spacing: -0.025em;
       }
-      .fc-spark { width: 96px; height: 30px; flex: none; opacity: 0.9; }
+      .fc-spark { width: 96px; height: 30px; flex: none; opacity: 0.94; }
 
       .fc-foot {
         position: relative; z-index: 2;
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
         padding-top: 12px; border-top: 1px solid var(--line);
       }
-      .fc-url { font: 500 10.5px/1 "JetBrains Mono", monospace; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .fc-url { font: 500 11px/1 var(--font-tech); color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .fc-go {
-        font: 700 10.5px/1 "JetBrains Mono", monospace; letter-spacing: 0.08em;
+        font: 700 11px/1 var(--font-tech); letter-spacing: 0.06em;
         color: var(--titanium); text-decoration: none; white-space: nowrap;
         transition: color 0.16s, transform 0.16s;
       }
-      .flagship-card:hover .fc-go { color: var(--ice); transform: translateX(3px); }
+      .flagship-card:hover .fc-go { color: var(--accent); transform: translateX(3px); }
 
       .keycap {
         flex: none; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 5px;
         display: inline-grid; place-items: center;
-        font: 600 10px/1 "JetBrains Mono", monospace;
+        font: 600 10px/1 var(--font-tech);
         border: 1px solid var(--line-strong); color: var(--ink3);
         background: rgba(255,255,255,0.025);
       }
@@ -770,7 +801,7 @@
       .flt {
         height: 28px; padding: 0 11px; border-radius: 6px;
         background: transparent; border: 1px solid var(--line);
-        color: var(--ink3); font: 600 10.5px/1 "JetBrains Mono", monospace;
+        color: var(--ink3); font: 600 10.5px/1 var(--font-tech);
         cursor: pointer; transition: all 0.16s;
       }
       .flt:hover { border-color: var(--line-strong); color: var(--ink); }
@@ -783,7 +814,9 @@
       @media (min-width: 1380px) { .dir-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
       .dir-card {
-        position: relative; padding: 14px 15px;
+        --accent: #64D2FF;
+        --accent-rgb: 100, 210, 255;
+        position: relative; padding: 14px 15px 14px 17px;
         border-radius: 10px;
         background: var(--bg-strip);
         border: 1px solid var(--line);
@@ -792,11 +825,12 @@
         transition: border-color 0.18s var(--ease-out), background 0.18s var(--ease-out), transform 0.18s var(--ease-out);
       }
       .dir-card::before {
-        content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px;
-        background: var(--ice); transform: scaleY(0); transition: transform 0.2s var(--ease-out);
+        content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2.5px;
+        background: var(--accent); opacity: 0.52; border-radius: 0 2px 2px 0;
+        transition: opacity 0.2s var(--ease-out), top 0.2s var(--ease-out), bottom 0.2s var(--ease-out);
       }
-      .dir-card:hover { background: #10141D; border-color: var(--line-strong); transform: translateY(-1px); }
-      .dir-card:hover::before { transform: scaleY(1); }
+      .dir-card:hover { background: #10141D; border-color: rgba(var(--accent-rgb), 0.42); transform: translateY(-1px); }
+      .dir-card:hover::before { opacity: 1; top: 0; bottom: 0; }
       .dir-card.editing { border-style: dashed; border-color: var(--warn); }
 
       .dc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -806,17 +840,17 @@
       .dc-txt small { display: block; font-size: 11.5px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
       .dc-foot {
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        font: 500 10px/1 "JetBrains Mono", monospace; color: var(--ink3);
+        font: 500 10.5px/1 var(--font-tech); color: var(--ink3);
       }
       .dc-go { color: var(--ink2); text-decoration: none; transition: color 0.15s, transform 0.15s; white-space: nowrap; }
-      .dir-card:hover .dc-go { color: var(--ice); transform: translateX(2px); }
+      .dir-card:hover .dc-go { color: var(--accent); transform: translateX(2px); }
 
       /* Badges & Edit Controls */
       .badges-row { display: flex; flex-wrap: wrap; gap: 5px; position: relative; z-index: 2; }
       .t-badge {
         display: inline-flex; align-items: center; gap: 4px;
         padding: 3px 7px; border-radius: 4px;
-        font: 600 9.5px/1 "JetBrains Mono", monospace; letter-spacing: 0.03em;
+        font: 600 9.5px/1 var(--font-tech); letter-spacing: 0.03em;
         border: 1px solid transparent;
       }
       .t-badge.ice { background: var(--ice-dim); border-color: var(--ice-line); color: var(--ice); }
@@ -828,7 +862,7 @@
       .ec-btn {
         height: 24px; min-width: 24px; padding: 0 7px; border-radius: 5px;
         background: rgba(245, 166, 35, 0.14); border: 1px solid rgba(245, 166, 35, 0.4);
-        color: var(--warn); font: 700 10px/1 "JetBrains Mono", monospace;
+        color: var(--warn); font: 700 10px/1 var(--font-tech);
         cursor: pointer; display: inline-grid; place-items: center;
       }
       .ec-btn:disabled { opacity: 0.3; cursor: default; }
@@ -862,14 +896,14 @@
       .src-chip {
         padding: 9px 11px;
         display: flex; align-items: center; justify-content: space-between; gap: 6px;
-        font: 500 10px/1 "JetBrains Mono", monospace; color: var(--ink2);
+        font: 500 10px/1 var(--font-tech); color: var(--ink2);
         border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
       }
       .src-chip:nth-child(2n) { border-right: 0; }
       .src-chip:nth-last-child(-n+2) { border-bottom: 0; }
       .src-chip button {
         background: none; border: 0; color: var(--ice); cursor: pointer;
-        font: 700 10px/1 "JetBrains Mono", monospace; text-decoration: underline;
+        font: 700 10px/1 var(--font-tech); text-decoration: underline;
       }
       .src-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 6px; }
 
@@ -877,7 +911,7 @@
       .n-tab {
         height: 26px; padding: 0 9px; border-radius: 5px;
         border: 1px solid var(--line); background: transparent;
-        color: var(--ink3); font: 600 9.5px/1 "JetBrains Mono", monospace;
+        color: var(--ink3); font: 600 9.5px/1 var(--font-tech);
         letter-spacing: 0.05em; cursor: pointer; transition: all 0.14s;
       }
       .n-tab:hover { color: var(--ink); border-color: var(--line-strong); }
@@ -892,41 +926,55 @@
       .notif-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
 
       .n-item {
-        display: block; text-decoration: none; color: inherit;
-        padding: 11px 12px; border-radius: 8px;
-        background: rgba(255, 255, 255, 0.022);
+        --n-accent: var(--ice);
+        position: relative;
+        display: flex; align-items: stretch; gap: 8px;
+        padding: 11px 10px 11px 12px; border-radius: 8px;
+        background: rgba(255, 255, 255, 0.028);
         border: 1px solid var(--line);
-        border-left: 2px solid var(--ice);
-        transition: background 0.16s, border-color 0.16s;
+        border-left: 2.5px solid var(--n-accent);
+        transition: opacity 0.2s ease, transform 0.2s ease, background 0.16s, border-color 0.16s;
       }
-      .n-item:hover { background: rgba(255, 255, 255, 0.05); border-color: var(--line-strong); }
-      .n-item.sev-crit { border-left-color: var(--crit); }
-      .n-item.sev-warn { border-left-color: var(--warn); }
-      .n-item.sev-ok { border-left-color: var(--ok); }
-      .n-item.is-new { background: rgba(100, 210, 255, 0.05); }
+      .n-item.src-cc17 { --n-accent: var(--cc17-amber); }
+      .n-item.src-rayb { --n-accent: var(--rayb-red); }
+      .n-item.src-fundo { --n-accent: #D4A359; }
+      .n-item.src-plan12 { --n-accent: #3B82F6; }
+      .n-item:hover { background: rgba(255, 255, 255, 0.055); border-color: var(--line-strong); border-left-color: var(--n-accent); }
+      .n-item.sev-crit { --n-accent: var(--crit); }
+      .n-item.dismissing { opacity: 0; transform: translateX(14px); pointer-events: none; }
+
+      .n-link {
+        flex: 1; min-width: 0; display: block; text-decoration: none; color: inherit;
+      }
+      .n-dismiss {
+        flex: none; align-self: flex-start;
+        width: 24px; height: 24px; border-radius: 6px;
+        border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03);
+        color: var(--ink3); font: 700 11px/1 var(--font-tech);
+        cursor: pointer; display: grid; place-items: center;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+      }
+      .n-dismiss:hover { border-color: var(--n-accent); color: var(--n-accent); background: rgba(255, 255, 255, 0.08); }
 
       .n-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
-      .n-src { font: 700 9px/1 "JetBrains Mono", monospace; letter-spacing: 0.1em; color: var(--ice); }
-      .n-item.sev-crit .n-src { color: var(--crit); }
-      .n-item.sev-warn .n-src { color: var(--warn); }
-      .n-item.sev-ok .n-src { color: var(--ok); }
-      .n-time { font: 500 9.5px/1 "JetBrains Mono", monospace; color: var(--ink3); }
+      .n-src { font: 700 9.5px/1 var(--font-tech); letter-spacing: 0.09em; color: var(--n-accent); }
+      .n-time { font: 500 10px/1 var(--font-tech); font-variant-numeric: tabular-nums; color: var(--ink3); }
       .n-title { font-size: 12.5px; font-weight: 600; color: var(--titanium); line-height: 1.35; }
       .n-sub { font-size: 11px; color: var(--ink2); margin-top: 3px; line-height: 1.38; }
 
       .n-empty {
         padding: 28px 16px; text-align: center;
-        font: 500 11.5px/1.5 "JetBrains Mono", monospace; color: var(--ink3);
+        font: 500 11.5px/1.5 var(--font-tech); color: var(--ink3);
         border: 1px dashed var(--line-strong); border-radius: 9px;
       }
       .notif-foot {
         padding-top: 12px; border-top: 1px solid var(--line);
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        font: 500 9.5px/1 "JetBrains Mono", monospace; color: var(--ink3);
+        font: 500 9.5px/1 var(--font-tech); color: var(--ink3);
       }
       .link-btn {
         background: none; border: 0; color: var(--ice); cursor: pointer;
-        font: 600 10px/1 "JetBrains Mono", monospace; letter-spacing: 0.04em;
+        font: 600 10px/1 var(--font-tech); letter-spacing: 0.04em;
       }
       .link-btn:hover { text-decoration: underline; }
 
@@ -935,7 +983,7 @@
         padding: 14px clamp(14px, 2.5vw, 32px) 22px;
         border-top: 1px solid var(--line);
         display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-        font: 500 9.5px/1 "JetBrains Mono", monospace;
+        font: 500 9.5px/1 var(--font-tech);
         letter-spacing: 0.12em; color: var(--ink3);
       }
 
@@ -965,7 +1013,7 @@
       .m-close:hover { border-color: var(--line-strong); color: var(--titanium); }
       .field { display: grid; gap: 6px; margin-bottom: 12px; }
       .field label {
-        font: 600 9.5px/1 "JetBrains Mono", monospace; letter-spacing: 0.1em;
+        font: 600 9.5px/1 var(--font-tech); letter-spacing: 0.1em;
         text-transform: uppercase; color: var(--ink3);
       }
       .field input, .field select, .field textarea {
@@ -995,7 +1043,7 @@
       .code-block {
         margin-top: 10px; padding: 11px 12px; border-radius: 8px;
         background: #050608; border: 1px solid var(--line);
-        font: 500 10.5px/1.5 "JetBrains Mono", monospace; color: var(--ice);
+        font: 500 10.5px/1.5 ui-monospace, Consolas, monospace; color: var(--ice);
         white-space: pre-wrap; word-break: break-all; user-select: all;
       }
       .cmd-list { display: grid; gap: 6px; max-height: 330px; overflow-y: auto; margin-top: 12px; }
@@ -1006,7 +1054,7 @@
         transition: border-color 0.14s, background 0.14s;
       }
       .cmd-row:hover { border-color: var(--ice-line); background: var(--ice-dim); }
-      .cmd-row small { font: 500 10px/1 "JetBrains Mono", monospace; color: var(--ink3); }
+      .cmd-row small { font: 500 10px/1 var(--font-tech); color: var(--ink3); }
 
       #hudToast {
         position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(18px);
@@ -1014,7 +1062,7 @@
         padding: 10px 16px; border-radius: 8px;
         background: #10151F; border: 1px solid var(--line-strong);
         box-shadow: 0 12px 34px rgba(0,0,0,0.65);
-        font: 600 11px/1 "JetBrains Mono", monospace; letter-spacing: 0.08em; color: var(--titanium);
+        font: 600 11px/1 var(--font-tech); letter-spacing: 0.08em; color: var(--titanium);
         transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out);
       }
       #hudToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -1237,22 +1285,22 @@
             </div>
 
             <div class="tele-strip">
-              <a class="tele-cell" href="/finanzas/">
+              <a class="tele-cell" id="teleFinCell" href="/finanzas/" style="--cell-accent:#2EE59D">
                 <div class="tele-lbl"><span>FINANZAS · PATRIMONIO</span><span>→</span></div>
-                <b class="tele-val c-ice" id="teleNetWorth">S/ 0.00</b>
+                <b class="tele-val c-ok" id="teleNetWorth">S/ 0.00</b>
                 <span class="tele-sub" id="teleFinSub">Sincronizado</span>
               </a>
-              <a class="tele-cell" href="/cc17/">
-                <div class="tele-lbl"><span>CC17 · VISITAS NUEVAS</span><span class="ping-ring" id="cc17Ping"></span></div>
-                <b class="tele-val c-ok" id="teleCc17">0</b>
+              <a class="tele-cell" href="/cc17/" style="--cell-accent:#F59E0B">
+                <div class="tele-lbl"><span>CC17 · VISITAS NUEVAS</span><span class="ping-ring" id="cc17Ping" style="color:#F59E0B"></span></div>
+                <b class="tele-val c-amber" id="teleCc17">0</b>
                 <span class="tele-sub">Registro en vivo</span>
               </a>
-              <button class="tele-cell" type="button" id="teleAlertsCell">
-                <div class="tele-lbl"><span>ALERTAS ACTIVAS</span><span>↓</span></div>
-                <b class="tele-val c-warn" id="teleAlerts">0</b>
-                <span class="tele-sub">Todos los nodos</span>
+              <button class="tele-cell" type="button" id="teleAlertsCell" style="--cell-accent:#64D2FF">
+                <div class="tele-lbl"><span>NOVEDADES SIN VER</span><span>↓</span></div>
+                <b class="tele-val c-ice" id="teleAlerts">0</b>
+                <span class="tele-sub">CC17 · Ray-B · Fundo · P12</span>
               </button>
-              <button class="tele-cell" type="button" id="teleRaybCell">
+              <button class="tele-cell" type="button" id="teleRaybCell" style="--cell-accent:#E0354F">
                 <div class="tele-lbl"><span>RAY-B · BRIDGE</span><span>⚙</span></div>
                 <b class="tele-val" id="teleRayb" style="font-size:15px;color:var(--ink2)">Sin vincular</b>
                 <span class="tele-sub" id="teleRaybSub">Configurar API</span>
@@ -1306,27 +1354,27 @@
           </div>
 
           <div class="notif-sources">
-            <div class="src-chip"><span><span class="src-dot" id="dotCc17" style="background:var(--ok)"></span>CC17</span><span id="cntCc17">0</span></div>
-            <div class="src-chip"><span><span class="src-dot" id="dotFin" style="background:var(--ice)"></span>Finanzas</span><span id="cntFin">0</span></div>
-            <div class="src-chip"><span><span class="src-dot" id="dotApps" style="background:var(--ok)"></span>Plan12/Lab</span><span id="cntApps">0</span></div>
-            <div class="src-chip"><span><span class="src-dot" id="dotRayb" style="background:var(--ink3)"></span>Ray-B</span><button id="raybChipBtn" type="button">Config</button></div>
+            <div class="src-chip"><span><span class="src-dot" id="dotCc17" style="background:#F59E0B"></span>CC17</span><span id="cntCc17">0</span></div>
+            <div class="src-chip"><span><span class="src-dot" id="dotRayb" style="background:var(--ink3)"></span>Ray-B</span><button id="raybChipBtn" type="button">Conectar</button></div>
+            <div class="src-chip"><span><span class="src-dot" id="dotFundo" style="background:#D4A359"></span>Fundo</span><span id="fundoChipVal">0</span></div>
+            <div class="src-chip"><span><span class="src-dot" id="dotP12" style="background:#3B82F6"></span>Plan 12</span><span style="display:inline-flex;align-items:center;gap:6px"><span id="cntP12">0</span><button id="openP12SqlBtn" type="button" title="Ver SQL opcional para detectar cualquier login">SQL</button></span></div>
           </div>
 
           <div class="notif-tabs" id="notifTabs">
             <button class="n-tab active" data-src="all" type="button">Todo</button>
             <button class="n-tab" data-src="cc17" type="button">CC17</button>
-            <button class="n-tab" data-src="finanzas" type="button">Finanzas</button>
             <button class="n-tab" data-src="rayb" type="button">Ray-B</button>
-            <button class="n-tab" data-src="apps" type="button">Apps</button>
+            <button class="n-tab" data-src="fundo" type="button">Fundo</button>
+            <button class="n-tab" data-src="plan12" type="button">Plan 12</button>
           </div>
 
           <div class="notif-list" id="notifList">
-            <div class="n-empty">Sincronizando telemetría en vivo...</div>
+            <div class="n-empty">Buscando novedades sin ver...</div>
           </div>
 
           <div class="notif-foot">
             <span id="lastSyncLbl">Sincronizando...</span>
-            <button class="link-btn" id="markCc17ReadBtn" type="button">Marcar CC17 vistas</button>
+            <button class="link-btn" id="markAllReadBtn" type="button">Marcar todo visto</button>
           </div>
         </aside>
       </main>
@@ -1378,6 +1426,20 @@
               <label>Atajo teclado (1–9)</label>
               <input id="fKey" type="text" maxlength="1" placeholder="Opcional" />
             </div>
+          </div>
+          <div class="field">
+            <label>Color de acento</label>
+            <select id="fAccent">
+              <option value="">Auto por sistema</option>
+              <option value="#2EE59D">Verde Esmeralda</option>
+              <option value="#E0354F">Rojo Carmesí</option>
+              <option value="#F59E0B">Ámbar Dorado</option>
+              <option value="#3B82F6">Azul Cobalto</option>
+              <option value="#A855F7">Violeta</option>
+              <option value="#38BDF8">Cian</option>
+              <option value="#14B8A6">Verde Agua</option>
+              <option value="#D4A359">Dorado Tierra</option>
+            </select>
           </div>
           <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);cursor:pointer">
             <input id="fExt" type="checkbox" style="accent-color:var(--ice)" />
@@ -1441,6 +1503,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
       </div>
     </div>
 
+    <!-- MODAL: PLAN 12 GLOBAL LOGINS SQL (Optional) -->
+    <div class="modal-bg" id="p12SqlModal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3>Detección Global de Logins · Plan 12</h3>
+          <button class="m-close" id="closeP12SqlModal" type="button">×</button>
+        </div>
+        <p style="font-size:12.5px;line-height:1.55;color:var(--ink2);margin-bottom:10px">
+          Plan 12 detecta automáticamente a tus <b>amigos/conectados</b> cuando tienen actividad reciente. Si además quieres ver el inicio de sesión de <b>CUALQUIER usuario</b> en Plan 12 (incluso si no te agregó), ejecuta este bloque una sola vez en <b>Supabase → SQL Editor</b>:
+        </p>
+        <div class="code-block" id="p12SqlSnippet">create or replace function public.plan12_admin_recent_logins()
+returns table (user_id uuid, email text, display_name text, last_sign_in_at timestamptz)
+language sql stable security definer set search_path = public, auth as $$
+  select u.id, u.email::text, coalesce(p.display_name, split_part(u.email::text, '@', 1)), u.last_sign_in_at
+  from auth.users u
+  left join public.plan12_profiles p on p.user_id = u.id
+  where lower(coalesce(auth.jwt() ->> 'email', '')) = 'acyz.arc@gmail.com'
+    and u.last_sign_in_at is not null
+  order by u.last_sign_in_at desc
+  limit 20;
+$$;
+revoke all on function public.plan12_admin_recent_logins() from public, anon;
+grant execute on function public.plan12_admin_recent_logins() to authenticated;</div>
+        <div class="m-actions">
+          <button type="button" class="btn-pri" id="copyP12SqlBtn">Copiar SQL</button>
+          <button type="button" class="btn-sec" id="testP12SqlBtn">Probar ahora</button>
+        </div>
+        <div id="p12SqlStatus" style="margin-top:12px;font-size:12px;color:var(--ink2)"></div>
+      </div>
+    </div>
+
     <!-- MODAL: COMMAND PALETTE (CTRL+K) -->
     <div class="modal-bg" id="cmdModal">
       <div class="modal-box">
@@ -1458,14 +1551,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
       const SUPABASE_URL = 'https://cegnqgqftdiramaoebsy.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_oOBGRvcqeH1QxFnG7zIY0g_A_eNAk6u';
+      const FUNDO_SUPABASE_URL = 'https://myybakusxjpkvbrrcvmy.supabase.co';
+      const FUNDO_SUPABASE_KEY = 'sb_publishable_m7m0tA0rjzV9lte44czjOA_Sp_G9fG2';
       const OWNER_EMAIL = 'acyz.arc@gmail.com';
       const APPS_STORAGE_KEY = 'acyz_hud_apps_v1';
       const APPS_CLOUD_URL = 'https://textdb.dev/api/data/acyzhudapps2026v1x9k4m2';
+      const SEEN_STORAGE_KEY = 'acyz_notif_seen_v2';
+      const SEEN_CLOUD_URL = 'https://textdb.dev/api/data/acyzhudseen2026v2k8p3m1';
       const FIN_STORAGE_KEY = 'cf_finance_data_v4';
       const FIN_CLOUD_URL = 'https://textdb.dev/api/data/cfrccristhian2026blankv4p7k3';
       const RAYB_STORAGE_KEY = 'acyz_rayb_bridge';
 
       const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+      const fundoSupabase = createClient(FUNDO_SUPABASE_URL, FUNDO_SUPABASE_KEY);
 
       const DEFAULT_APPS = [
         { id: 'finanzas', key: '1', cat: 'personal', icon: 'S/', title: 'Control Finanzas', sub: 'Patrimonio, gastos, sueldos y suscripciones', url: '/finanzas/', external: false },
@@ -1542,6 +1640,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
         return `<span class="custom-glyph">${esc(iconVal)}</span>`;
       };
 
+      const APP_ACCENTS = {
+        finanzas: '#2EE59D',
+        rayb: '#E0354F',
+        cc17: '#F59E0B',
+        plan12: '#3B82F6',
+        acyzlab: '#A855F7',
+        plano: '#38BDF8',
+        recorridos: '#14B8A6',
+        fundo: '#D4A359',
+        ingles: '#818CF8',
+      };
+      const CAT_ACCENTS = {
+        personal: '#2EE59D',
+        estudio: '#E0354F',
+        fitness: '#3B82F6',
+        otros: '#64D2FF',
+      };
+      const hexToRgb = (hex) => {
+        const h = String(hex || '').replace('#', '');
+        if (h.length !== 6) return '100, 210, 255';
+        return `${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)}`;
+      };
+      const getAppAccent = (app) => {
+        if (app.id === 'finanzas' && !app.accent) {
+          const isNeg = badgeMeta.finNetWorth !== null && badgeMeta.finNetWorth < 0;
+          const hasCrit = notifications.some((n) => n.src === 'finanzas' && n.sev === 'crit');
+          const hex = (isNeg || hasCrit) ? '#E0354F' : '#2EE59D';
+          return { hex, rgb: hexToRgb(hex) };
+        }
+        const hex = (app.accent && /^#[0-9a-f]{6}$/i.test(app.accent))
+          ? app.accent
+          : (APP_ACCENTS[app.id] || CAT_ACCENTS[app.cat] || '#64D2FF');
+        return { hex, rgb: hexToRgb(hex) };
+      };
+
       // State
       let apps = [];
       let activeCat = 'all';
@@ -1555,13 +1688,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
         cc17New: 0,
         cc17Total: 0,
         finNetWorth: null,
-        finAlerts: 0,
-        plan12Alerts: 0,
-        acyzlabAlerts: 0,
-        raybAlerts: 0,
+        plan12New: 0,
+        plan12Mode: 'friends',
+        fundoNew: 0,
+        fundoState: 'ok',
+        raybNew: 0,
         raybState: 'unconfigured',
         raybVisitsToday: null,
       };
+      let seenState = { dismissed: {}, cc17ReadAt: 0, fundoReadAt: 0, plan12ReadAt: 0 };
       let pollTimer = null;
       let preloaderBusy = false;
 
@@ -1760,22 +1895,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
       function getBadgesForApp(app) {
         const out = [];
         if (app.id === 'cc17' || /\/cc17\/?$/i.test(app.url)) {
-          if (badgeMeta.cc17New > 0) out.push({ cls: 'ok', txt: `${badgeMeta.cc17New} visita${badgeMeta.cc17New > 1 ? 's' : ''} nueva${badgeMeta.cc17New > 1 ? 's' : ''}` });
+          if (badgeMeta.cc17New > 0) out.push({ cls: 'warn', txt: `${badgeMeta.cc17New} nueva${badgeMeta.cc17New > 1 ? 's' : ''}` });
         }
         if (app.id === 'finanzas' || /\/finanzas\/?$/i.test(app.url)) {
-          if (badgeMeta.finNetWorth !== null) out.push({ cls: 'ice', txt: fmtPen(badgeMeta.finNetWorth) });
-          if (badgeMeta.finAlerts > 0) out.push({ cls: 'warn', txt: `${badgeMeta.finAlerts} alerta${badgeMeta.finAlerts > 1 ? 's' : ''}` });
+          if (badgeMeta.finNetWorth !== null) out.push({ cls: badgeMeta.finNetWorth < 0 ? 'crit' : 'ok', txt: fmtPen(badgeMeta.finNetWorth) });
         }
-        if (app.id === 'plan12' && badgeMeta.plan12Alerts > 0) {
-          out.push({ cls: 'ice', txt: `${badgeMeta.plan12Alerts} pend.` });
+        if (app.id === 'plan12' && badgeMeta.plan12New > 0) {
+          out.push({ cls: 'ice', txt: `${badgeMeta.plan12New} login${badgeMeta.plan12New > 1 ? 's' : ''}` });
         }
-        if (app.id === 'acyzlab' && badgeMeta.acyzlabAlerts > 0) {
-          out.push({ cls: 'warn', txt: `${badgeMeta.acyzlabAlerts} notif.` });
+        if (app.id === 'fundo') {
+          if (badgeMeta.fundoNew > 0) out.push({ cls: 'warn', txt: `${badgeMeta.fundoNew} cambio${badgeMeta.fundoNew > 1 ? 's' : ''}` });
         }
         if (app.id === 'rayb') {
-          if (badgeMeta.raybState === 'ok') {
-            if (badgeMeta.raybAlerts > 0) out.push({ cls: 'crit', txt: `${badgeMeta.raybAlerts} pend.` });
-            if (badgeMeta.raybVisitsToday !== null) out.push({ cls: 'ice', txt: `${badgeMeta.raybVisitsToday} hoy` });
+          if (badgeMeta.raybState === 'ok' && badgeMeta.raybNew > 0) {
+            out.push({ cls: 'crit', txt: `${badgeMeta.raybNew} nueva${badgeMeta.raybNew > 1 ? 's' : ''}` });
           } else if (badgeMeta.raybState === 'cors') {
             out.push({ cls: 'warn', txt: 'CORS req.' });
           }
@@ -1783,47 +1916,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
         return out;
       }
 
-      function getFlagshipMetricHtml(app, isHero) {
+      function getFlagshipMetricHtml(app, isHero, accent) {
         if (app.id === 'finanzas' || /\/finanzas\/?$/i.test(app.url)) {
-          const nw = badgeMeta.finNetWorth !== null ? fmtPen(badgeMeta.finNetWorth) : 'S/ 0.00';
+          const nwVal = badgeMeta.finNetWorth !== null ? badgeMeta.finNetWorth : 0;
+          const nw = fmtPen(nwVal);
+          const col = accent?.hex || (nwVal < 0 ? '#E0354F' : '#2EE59D');
           return `
             <div class="fc-metric-block">
               <div>
                 <div class="fc-metric-lbl">PATRIMONIO NETO · LIVE</div>
-                <div class="fc-metric-val" style="color:var(--ice)">${esc(nw)}</div>
+                <div class="fc-metric-val" style="color:${col}">${esc(nw)}</div>
               </div>
               <svg class="fc-spark" viewBox="0 0 100 32" fill="none" aria-hidden="true">
-                <path d="M2 26 L18 22 L32 24 L46 15 L62 18 L78 9 L98 6" stroke="#64D2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 26 L18 22 L32 24 L46 15 L62 18 L78 9 L98 6" stroke="${col}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M2 26 L18 22 L32 24 L46 15 L62 18 L78 9 L98 6 L98 32 L2 32 Z" fill="url(#finGrad)" opacity="0.28"/>
-                <defs><linearGradient id="finGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64D2FF"/><stop offset="100%" stop-color="#64D2FF" stop-opacity="0"/></linearGradient></defs>
+                <defs><linearGradient id="finGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
               </svg>
             </div>`;
         }
         if (app.id === 'cc17' || /\/cc17\/?$/i.test(app.url)) {
           const v = badgeMeta.cc17New;
+          const col = accent?.hex || '#F59E0B';
           return `
             <div class="fc-metric-block">
               <div>
                 <div class="fc-metric-lbl">VISITAS SIN REVISAR</div>
-                <div class="fc-metric-val" style="color:${v > 0 ? 'var(--ok)' : 'var(--titanium)'}">${v} <span style="font-size:11px;color:var(--ink3)">nuevas</span></div>
+                <div class="fc-metric-val" style="color:${v > 0 ? col : 'var(--titanium)'}">${v} <span style="font-size:11px;color:var(--ink3)">nuevas</span></div>
               </div>
-              <span class="ping-ring ${v > 0 ? 'live' : ''}" style="background:${v > 0 ? 'var(--ok)' : 'var(--ink3)'}"></span>
+              <span class="ping-ring ${v > 0 ? 'live' : ''}" style="background:${v > 0 ? col : 'var(--ink3)'};color:${col}"></span>
             </div>`;
         }
         if (app.id === 'rayb') {
           const stTxt = badgeMeta.raybState === 'ok'
-            ? (badgeMeta.raybAlerts > 0 ? `${badgeMeta.raybAlerts} pend.` : 'En línea')
+            ? (badgeMeta.raybNew > 0 ? `${badgeMeta.raybNew} nueva${badgeMeta.raybNew > 1 ? 's' : ''}` : 'Sin novedades')
             : badgeMeta.raybState === 'cors' ? 'CORS req.' : 'Sin vincular';
           const stCol = badgeMeta.raybState === 'ok'
-            ? (badgeMeta.raybAlerts > 0 ? 'var(--warn)' : 'var(--ok)')
-            : badgeMeta.raybState === 'cors' ? 'var(--warn)' : 'var(--ink2)';
+            ? (badgeMeta.raybNew > 0 ? (accent?.hex || '#E0354F') : 'var(--ok)')
+            : badgeMeta.raybState === 'cors' ? 'var(--warn)' : (accent?.hex || '#E0354F');
           return `
             <div class="fc-metric-block">
               <div>
                 <div class="fc-metric-lbl">ESTADO DEL PUENTE API</div>
                 <div class="fc-metric-val" style="font-size:16px;color:${stCol}">${esc(stTxt)}</div>
               </div>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${stCol}" stroke-width="1.6" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${accent?.hex || '#E0354F'}" stroke-width="1.65" aria-hidden="true">
                 <circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
               </svg>
             </div>`;
@@ -1912,9 +2048,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
             const href = safeUrl(app.url);
             const badges = getBadgesForApp(app);
             const isHero = i === 0;
+            const accent = getAppAccent(app);
             const targetAttr = app.external ? 'target="_blank" rel="noreferrer"' : '';
             return `
-              <div class="flagship-card ${isHero ? 'is-hero' : ''} ${editMode ? 'editing' : ''}" data-app-card="1" data-app-id="${esc(app.id)}" ${editMode ? '' : `data-href="${esc(href)}" data-ext="${app.external ? '1' : '0'}"`}>
+              <div class="flagship-card ${isHero ? 'is-hero' : ''} ${editMode ? 'editing' : ''}" style="--accent:${accent.hex};--accent-rgb:${accent.rgb}" data-app-card="1" data-app-id="${esc(app.id)}" ${editMode ? '' : `data-href="${esc(href)}" data-ext="${app.external ? '1' : '0'}"`}>
                 <div class="fc-top">
                   <div class="fc-id">
                     <div class="app-ico">${getAppVisual(app)}</div>
@@ -1925,9 +2062,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
                   </div>
                   ${editMode ? renderEditControls(app, realIdx, totalAll) : (app.key ? `<span class="keycap">${esc(app.key)}</span>` : '')}
                 </div>
-                ${getFlagshipMetricHtml(app, isHero)}
+                ${getFlagshipMetricHtml(app, isHero, accent)}
                 ${badges.length && !['finanzas', 'cc17', 'rayb'].includes(app.id) ? `<div class="badges-row">${badges.map((b) => `<span class="t-badge ${b.cls}">${esc(b.txt)}</span>`).join('')}</div>` : ''}
-                ${app.id === 'finanzas' && badgeMeta.finAlerts > 0 ? `<div class="badges-row"><span class="t-badge warn">${badgeMeta.finAlerts} alerta${badgeMeta.finAlerts > 1 ? 's' : ''} activa${badgeMeta.finAlerts > 1 ? 's' : ''}</span></div>` : ''}
                 <div class="fc-foot">
                   <span class="fc-url">${esc(app.url)}</span>
                   ${editMode ? '' : `<a class="fc-go" href="${esc(href)}" ${targetAttr}>${app.external ? 'ABRIR ↗' : 'ABRIR →'}</a>`}
@@ -1956,9 +2092,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
         const realIdx = apps.findIndex((a) => a.id === app.id);
         const href = safeUrl(app.url);
         const badges = getBadgesForApp(app);
+        const accent = getAppAccent(app);
         const targetAttr = app.external ? 'target="_blank" rel="noreferrer"' : '';
         return `
-          <div class="dir-card ${editMode ? 'editing' : ''}" data-app-card="1" data-app-id="${esc(app.id)}" ${editMode ? '' : `data-href="${esc(href)}" data-ext="${app.external ? '1' : '0'}"`}>
+          <div class="dir-card ${editMode ? 'editing' : ''}" style="--accent:${accent.hex};--accent-rgb:${accent.rgb}" data-app-card="1" data-app-id="${esc(app.id)}" ${editMode ? '' : `data-href="${esc(href)}" data-ext="${app.external ? '1' : '0'}"`}>
             <div class="dc-top">
               <div class="dc-id">
                 <div class="app-ico sm">${getAppVisual(app)}</div>
@@ -1989,6 +2126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
         document.getElementById('fUrl').value = existing?.url || '/';
         document.getElementById('fCat').value = existing?.cat || 'personal';
         document.getElementById('fKey').value = existing?.key || '';
+        document.getElementById('fAccent').value = existing?.accent || '';
         document.getElementById('fExt').checked = Boolean(existing?.external);
         document.getElementById('delAppBtn').style.display = existing ? 'inline-flex' : 'none';
         appEditModal.classList.add('open');
@@ -2013,6 +2151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
           url: document.getElementById('fUrl').value.trim(),
           cat: document.getElementById('fCat').value,
           key: document.getElementById('fKey').value.trim().slice(0, 1),
+          accent: document.getElementById('fAccent').value.trim(),
           external: document.getElementById('fExt').checked,
         };
         const exists = apps.some((a) => a.id === id);
@@ -2032,7 +2171,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
         await saveApps(DEFAULT_APPS.map((a) => ({ ...a })));
       });
 
-      // ---------- UNIFIED LIVE NOTIFICATIONS ----------
+      // ---------- CLOUD-SYNCED SEEN / DISMISSED STORE ----------
+      function pruneDismissed(map) {
+        const entries = Object.entries(map || {}).sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0)).slice(0, 250);
+        return Object.fromEntries(entries);
+      }
+      function loadLocalSeen() {
+        const fallbackBase = Date.now() - 86400000;
+        let parsed = null;
+        try { parsed = JSON.parse(localStorage.getItem(SEEN_STORAGE_KEY) || 'null'); } catch {}
+        const legacyCc17 = Number(localStorage.getItem('cc17_visitas_vistas') || 0);
+        seenState = {
+          dismissed: pruneDismissed(parsed?.dismissed || {}),
+          cc17ReadAt: Math.max(Number(parsed?.cc17ReadAt) || 0, legacyCc17),
+          fundoReadAt: Number(parsed?.fundoReadAt) || fallbackBase,
+          plan12ReadAt: Number(parsed?.plan12ReadAt) || fallbackBase,
+        };
+      }
+      function mergeSeenState(remote) {
+        if (!remote || typeof remote !== 'object') return;
+        const merged = { ...(seenState.dismissed || {}) };
+        Object.entries(remote.dismissed || {}).forEach(([k, v]) => {
+          merged[k] = Math.max(Number(merged[k]) || 0, Number(v) || 0);
+        });
+        seenState.dismissed = pruneDismissed(merged);
+        seenState.cc17ReadAt = Math.max(seenState.cc17ReadAt || 0, Number(remote.cc17ReadAt) || 0, Number(localStorage.getItem('cc17_visitas_vistas') || 0));
+        seenState.fundoReadAt = Math.max(seenState.fundoReadAt || 0, Number(remote.fundoReadAt) || 0);
+        seenState.plan12ReadAt = Math.max(seenState.plan12ReadAt || 0, Number(remote.plan12ReadAt) || 0);
+        localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(seenState));
+        if (seenState.cc17ReadAt) localStorage.setItem('cc17_visitas_vistas', String(seenState.cc17ReadAt));
+      }
+      async function pullCloudSeen() {
+        try {
+          const r = await fetch(`${SEEN_CLOUD_URL}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!r.ok) return;
+          const raw = (await r.text()).trim();
+          if (!raw) return;
+          const json = raw.startsWith('{') ? raw : decodeB64(raw);
+          mergeSeenState(JSON.parse(json));
+        } catch {}
+      }
+      function saveSeenState() {
+        seenState.dismissed = pruneDismissed(seenState.dismissed);
+        localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(seenState));
+        if (seenState.cc17ReadAt) localStorage.setItem('cc17_visitas_vistas', String(seenState.cc17ReadAt));
+        try {
+          fetch(SEEN_CLOUD_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: encodeB64(JSON.stringify(seenState)),
+            keepalive: true,
+          }).catch(() => {});
+        } catch {}
+      }
+      const isDismissed = (id) => Boolean(id && seenState.dismissed && seenState.dismissed[id]);
+      function recalcMetaFromNotifications() {
+        badgeMeta.cc17New = notifications.filter((n) => n.src === 'cc17').length;
+        badgeMeta.raybNew = notifications.filter((n) => n.src === 'rayb').length;
+        badgeMeta.fundoNew = notifications.filter((n) => n.src === 'fundo').length;
+        badgeMeta.plan12New = notifications.filter((n) => n.src === 'plan12').length;
+      }
+      function markNotifSeen(item) {
+        if (!item?.id) return;
+        seenState.dismissed[item.id] = Date.now();
+        notifications = notifications.filter((n) => n.id !== item.id);
+        recalcMetaFromNotifications();
+        saveSeenState();
+        renderNotifications();
+        renderApps();
+      }
+
+      // ---------- UNIFIED LIVE NOTIFICATIONS (STRICTLY NEW / UNSEEN ONLY) ----------
       async function fetchCc17Notifications() {
         const out = [];
         try {
@@ -2057,23 +2266,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
           } catch {}
 
           visits.sort((a, b) => (b.time || 0) - (a.time || 0));
-          const lastSeen = Number(localStorage.getItem('cc17_visitas_vistas') || 0);
-          const unseen = visits.filter((v) => (v.time || 0) > lastSeen);
-          badgeMeta.cc17New = unseen.length;
+          const watermark = Math.max(Number(localStorage.getItem('cc17_visitas_vistas') || 0), seenState.cc17ReadAt || 0);
           badgeMeta.cc17Total = visits.length;
-          document.getElementById('dotCc17').style.background = 'var(--ok)';
+          document.getElementById('dotCc17').style.background = '#F59E0B';
 
-          visits.slice(0, 6).forEach((v) => {
+          visits.forEach((v) => {
+            const ts = Number(v.time) || 0;
+            if (ts <= watermark) return;
+            const id = `cc17:${ts}:${v.eq || v.tag || ''}`;
+            if (isDismissed(id)) return;
             const name = (v.eq && eqNames[v.eq]) || v.tag || 'Visitante';
             const place = [v.city, v.country].filter(Boolean).join(', ') || 'Ubicación n/d';
             const dev = v.device === 'Móvil' ? 'Celular' : (v.device || 'Equipo');
-            const isNew = (v.time || 0) > lastSeen;
             out.push({
+              id,
               src: 'cc17',
-              label: 'CC17 · VISITA',
-              sev: isNew ? 'ok' : 'ice',
-              isNew,
-              ts: v.time || 0,
+              label: 'CC17 · NUEVA VISITA',
+              sev: 'warn',
+              isNew: true,
+              ts,
               title: `${name} ingresó desde ${dev}`,
               sub: `${place}${v.os ? ' · ' + v.os : ''}`,
               href: '/cc17/',
@@ -2083,11 +2294,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
         } catch {
           document.getElementById('dotCc17').style.background = 'var(--crit)';
         }
-        return out;
+        return out.slice(0, 12);
       }
 
-      async function fetchFinanzasNotifications() {
-        const out = [];
+      async function fetchFinanzasNetWorth() {
         try {
           let finData = null;
           try {
@@ -2105,10 +2315,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
           }
           if (!finData || !Array.isArray(finData.accounts)) {
             badgeMeta.finNetWorth = 0;
-            badgeMeta.finAlerts = 0;
-            return out;
+            return;
           }
-
           const rates = finData.settings?.ratesPerUsd || { USD: 1, PEN: 3.75, COP: 4200, MXN: 19.5, EUR: 0.92 };
           const pri = finData.settings?.primaryCurrency || 'PEN';
           const toPri = (amt, cur) => ((Number(amt) || 0) / (rates[cur || pri] || 1)) * (rates[pri] || 1);
@@ -2117,117 +2325,154 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
           finData.accounts.forEach((a) => {
             if (a.includeInNetWorth === false) return;
             const val = toPri(a.balance, a.currency);
-            if (a.type === 'credit_card') {
-              cardDebt += val;
-              if (a.creditLimit > 0 && a.balance / a.creditLimit >= 0.75) {
-                const pct = Math.round((a.balance / a.creditLimit) * 100);
-                out.push({
-                  src: 'finanzas', label: 'FINANZAS · TARJETA', sev: pct >= 90 ? 'crit' : 'warn', isNew: true,
-                  ts: Date.now() - 60000,
-                  title: `${a.name} al ${pct}% de su línea`,
-                  sub: `Consumo: ${fmtPen(val)}`, href: '/finanzas/', ext: false,
-                });
-              }
-            } else {
-              assets += val;
-            }
+            if (a.type === 'credit_card') cardDebt += val;
+            else assets += val;
           });
           const debtOwed = (finData.debts || [])
             .filter((d) => d.direction === 'i_owe')
             .reduce((s, d) => s + toPri(Math.max(0, d.totalAmount - d.paidAmount), d.currency), 0);
           badgeMeta.finNetWorth = Math.round((assets - cardDebt - debtOwed) * 100) / 100;
-
-          (finData.bills || []).filter((b) => b.status === 'pending').forEach((b) => {
-            const days = daysUntilIso(b.dueDate);
-            if (days <= 5) {
-              out.push({
-                src: 'finanzas',
-                label: days < 0 ? 'FINANZAS · VENCIDO' : 'FINANZAS · POR PAGAR',
-                sev: days < 0 ? 'crit' : 'warn',
-                isNew: true,
-                ts: Date.now() - Math.max(0, days) * 3600000,
-                title: `${b.name} — ${fmtPen(toPri(b.amount, b.currency))}`,
-                sub: days < 0 ? `Venció hace ${Math.abs(days)} día(s)` : days === 0 ? 'Vence HOY' : `Vence en ${days} día(s)`,
-                href: '/finanzas/',
-                ext: false,
-              });
-            }
-          });
-
-          const curMonth = new Date().toISOString().slice(0, 7);
-          const catMap = new Map((finData.categories || []).map((c) => [c.id, c.name]));
-          (finData.budgets || []).forEach((b) => {
-            const spent = (finData.transactions || [])
-              .filter((t) => t.type === 'expense' && t.categoryId === b.categoryId && String(t.date || '').startsWith(curMonth))
-              .reduce((s, t) => s + toPri(t.amount, t.currency), 0);
-            const limit = toPri(b.limit, b.currency);
-            if (limit > 0 && spent / limit >= 0.85) {
-              const pct = Math.round((spent / limit) * 100);
-              out.push({
-                src: 'finanzas', label: 'FINANZAS · TOPE', sev: pct > 100 ? 'crit' : 'warn', isNew: true,
-                ts: Date.now() - 120000,
-                title: `${catMap.get(b.categoryId) || 'Presupuesto'} al ${pct}%`,
-                sub: `${fmtPen(spent)} de ${fmtPen(limit)} este mes`,
-                href: '/finanzas/', ext: false,
-              });
-            }
-          });
-
-          badgeMeta.finAlerts = out.length;
-          document.getElementById('dotFin').style.background = out.some((x) => x.sev === 'crit') ? 'var(--crit)' : 'var(--ice)';
-        } catch {
-          document.getElementById('dotFin').style.background = 'var(--warn)';
-        }
-        return out;
+        } catch {}
       }
 
-      async function fetchSocialAppsNotifications() {
+      async function fetchFundoNotifications() {
+        const out = [];
+        const dot = document.getElementById('dotFundo');
+        try {
+          const { data: fsess } = await fundoSupabase.auth.getSession().catch(() => ({ data: {} }));
+          const sinceIso = new Date(seenState.fundoReadAt || (Date.now() - 86400000)).toISOString();
+          const specs = [
+            { tbl: 'ventas', cols: 'id,fecha,total,comprador,kilos,created_at', label: 'VENTA', title: (r) => `Nueva venta · ${fmtPen(r.total)}`, sub: (r) => [r.comprador, r.kilos ? `${r.kilos} kg` : '', r.fecha].filter(Boolean).join(' · ') },
+            { tbl: 'compras_productos', cols: 'id,fecha,total,proveedor,created_at', label: 'COMPRA', title: (r) => `Nueva compra · ${fmtPen(r.total)}`, sub: (r) => [r.proveedor, r.fecha].filter(Boolean).join(' · ') },
+            { tbl: 'tratamientos', cols: 'id,fecha,total,notas,created_at', label: 'TRATAMIENTO', title: (r) => `Tratamiento registrado · ${fmtPen(r.total)}`, sub: (r) => [r.notas, r.fecha].filter(Boolean).join(' · ') },
+            { tbl: 'gastos_especificos', cols: 'id,fecha,concepto,total,created_at', label: 'GASTO CULTIVO', title: (r) => `${r.concepto || 'Gasto específico'} · ${fmtPen(r.total)}`, sub: (r) => r.fecha || '' },
+            { tbl: 'gastos_generales', cols: 'id,fecha,concepto,total,created_at', label: 'GASTO GENERAL', title: (r) => `${r.concepto || 'Gasto general'} · ${fmtPen(r.total)}`, sub: (r) => r.fecha || '' },
+            { tbl: 'jornales', cols: 'id,fecha,labor,total,created_at', label: 'JORNAL', title: (r) => `Nuevo jornal${r.labor ? ' · ' + r.labor : ''}`, sub: (r) => `${fmtPen(r.total)}${r.fecha ? ' · ' + r.fecha : ''}` },
+            { tbl: 'ingresos_financieros', cols: 'id,fecha,concepto,total,created_at', label: 'INGRESO', title: (r) => `${r.concepto || 'Ingreso registrado'} · ${fmtPen(r.total)}`, sub: (r) => r.fecha || '' },
+            { tbl: 'alquileres_pagos', cols: 'id,fecha,monto,nro_cuota,created_at', label: 'ALQUILER', title: (r) => `Pago alquiler (${r.nro_cuota || 'Abono'}) · ${fmtPen(r.monto)}`, sub: (r) => r.fecha || '' },
+          ];
+          const results = await Promise.allSettled(
+            specs.map((s) => fundoSupabase.from(s.tbl).select(s.cols).gt('created_at', sinceIso).order('created_at', { ascending: false }).limit(8))
+          );
+          let okCount = 0, anyAuthErr = false;
+          results.forEach((res, idx) => {
+            if (res.status !== 'fulfilled') return;
+            const { data, error } = res.value || {};
+            if (error) {
+              if (/auth|jwt|permission|denied/i.test(error.message || '')) anyAuthErr = true;
+              return;
+            }
+            okCount++;
+            const spec = specs[idx];
+            (data || []).forEach((row) => {
+              const id = `fundo:${spec.tbl}:${row.id}`;
+              if (isDismissed(id)) return;
+              const ts = new Date(row.created_at || Date.now()).getTime();
+              if (ts <= (seenState.fundoReadAt || 0)) return;
+              out.push({
+                id,
+                src: 'fundo',
+                label: `FUNDO · ${spec.label}`,
+                sev: 'warn',
+                isNew: true,
+                ts,
+                title: spec.title(row),
+                sub: spec.sub(row),
+                href: '/fundoelcastillo/',
+                ext: false,
+              });
+            });
+          });
+          if (!fsess?.session && (anyAuthErr || okCount === 0)) {
+            badgeMeta.fundoState = 'auth';
+            dot.style.background = 'var(--ink3)';
+          } else {
+            badgeMeta.fundoState = 'ok';
+            dot.style.background = '#D4A359';
+          }
+        } catch {
+          badgeMeta.fundoState = 'auth';
+          dot.style.background = 'var(--ink3)';
+        }
+        return out.sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 15);
+      }
+
+      async function fetchPlan12LoginNotifications() {
         const out = [];
         const uid = currentSession?.user?.id;
+        const dot = document.getElementById('dotP12');
         if (!uid) return out;
-        let p12 = 0, lab = 0;
+        const watermark = seenState.plan12ReadAt || (Date.now() - 86400000);
 
+        // Path A: Global login tracker RPC (all users in Plan 12 if SQL installed)
         try {
-          const { data } = await supabase.from('plan12_friendships').select('id, created_at').eq('addressee', uid).eq('status', 'pending');
-          if (Array.isArray(data) && data.length) {
-            p12 = data.length;
-            out.push({
-              src: 'apps', label: 'PLAN 12 · SOCIAL', sev: 'ice', isNew: true,
-              ts: new Date(data[0].created_at || Date.now()).getTime(),
-              title: `${p12} solicitud${p12 > 1 ? 'es' : ''} de amistad en Plan 12`,
-              sub: 'Toca para revisar', href: '/plan12/', ext: false,
+          const { data, error } = await supabase.rpc('plan12_admin_recent_logins');
+          if (!error && Array.isArray(data)) {
+            badgeMeta.plan12Mode = 'global';
+            dot.style.background = '#3B82F6';
+            data.forEach((row) => {
+              const em = String(row.email || '').toLowerCase();
+              if (!em || em === OWNER_EMAIL) return;
+              const ts = new Date(row.last_sign_in_at || 0).getTime();
+              if (!ts || ts <= watermark) return;
+              const id = `p12:login:${row.user_id}:${ts}`;
+              if (isDismissed(id)) return;
+              const name = row.display_name || em.split('@')[0];
+              out.push({
+                id,
+                src: 'plan12',
+                label: 'PLAN 12 · LOGIN',
+                sev: 'ice',
+                isNew: true,
+                ts,
+                title: `${name} inició sesión en Plan 12`,
+                sub: `${em} · Acceso detectado`,
+                href: '/plan12/',
+                ext: false,
+              });
             });
+            return out.slice(0, 12);
           }
         } catch {}
 
+        // Path B: Automatic fallback — connected friends/profiles recent activity
         try {
-          const { data } = await supabase.from('acyzlab_friendships').select('id, created_at').eq('addressee', uid).eq('status', 'pending');
-          if (Array.isArray(data) && data.length) {
-            lab += data.length;
-            out.push({
-              src: 'apps', label: 'ACYZ LAB · SOCIAL', sev: 'ice', isNew: true,
-              ts: new Date(data[0].created_at || Date.now()).getTime(),
-              title: `${data.length} solicitud${data.length > 1 ? 'es' : ''} de amistad en Acyz Lab`,
-              sub: 'Toca para aceptar o rechazar', href: '/acyzlab/', ext: false,
+          badgeMeta.plan12Mode = 'friends';
+          const sinceIso = new Date(watermark).toISOString();
+          const { data, error } = await supabase
+            .from('plan12_profiles')
+            .select('user_id, email, display_name, code, updated_at')
+            .neq('user_id', uid)
+            .gt('updated_at', sinceIso)
+            .order('updated_at', { ascending: false })
+            .limit(12);
+          if (!error && Array.isArray(data)) {
+            dot.style.background = '#3B82F6';
+            data.forEach((row) => {
+              const ts = new Date(row.updated_at || 0).getTime();
+              if (!ts || ts <= watermark) return;
+              const id = `p12:act:${row.user_id}:${ts}`;
+              if (isDismissed(id)) return;
+              const name = row.display_name || row.code || 'Usuario';
+              out.push({
+                id,
+                src: 'plan12',
+                label: 'PLAN 12 · ACTIVO',
+                sev: 'ice',
+                isNew: true,
+                ts,
+                title: `${name} estuvo activo en Plan 12`,
+                sub: `${row.email || row.code || ''} · Actividad reciente`,
+                href: '/plan12/',
+                ext: false,
+              });
             });
+          } else {
+            dot.style.background = 'var(--ink3)';
           }
-        } catch {}
-
-        try {
-          const { data } = await supabase.from('acyzlab_duels').select('id, created_at').eq('rival', uid).eq('status', 'invited');
-          if (Array.isArray(data) && data.length) {
-            lab += data.length;
-            out.push({
-              src: 'apps', label: 'ACYZ LAB · DUELO', sev: 'warn', isNew: true,
-              ts: new Date(data[0].created_at || Date.now()).getTime(),
-              title: `${data.length} invitación${data.length > 1 ? 'es' : ''} a duelo en Acyz Lab`,
-              sub: 'Entrenamiento en vivo pendiente', href: '/acyzlab/', ext: false,
-            });
-          }
-        } catch {}
-
-        badgeMeta.plan12Alerts = p12;
-        badgeMeta.acyzlabAlerts = lab;
+        } catch {
+          dot.style.background = 'var(--ink3)';
+        }
         return out;
       }
 
@@ -2242,7 +2487,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
         if (!cfg?.email || !cfg?.password) {
           badgeMeta.raybState = 'unconfigured';
-          badgeMeta.raybAlerts = 0;
           dot.style.background = 'var(--ink3)';
           chipBtn.textContent = 'Conectar';
           tele.textContent = 'Sin vincular';
@@ -2272,22 +2516,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
             tele.textContent = 'CORS req.';
             tele.style.color = 'var(--warn)';
             teleSub.textContent = 'Ver snippet PHP';
-            out.push({
-              src: 'rayb', label: 'RAY-B · CONECTOR', sev: 'warn', isNew: false,
-              ts: Date.now(),
-              title: 'Falta habilitar CORS en ray-b.com/api/',
-              sub: 'Abre el botón "Ray-B" para copiar el bloque PHP de 6 líneas.',
-              href: 'https://ray-b.com/admin', ext: true,
-            });
             return out;
           }
 
-          let count = 0;
           if (sumRes.status === 'fulfilled' && sumRes.value?.ok) {
             const revs = sumRes.value.revs || [];
             revs.filter((r) => Number(r.open) > 0).forEach((r) => {
-              count += Number(r.open);
+              const id = `rayb:rev:${r.id || r.title}:${r.open}`;
+              if (isDismissed(id)) return;
               out.push({
+                id,
                 src: 'rayb', label: 'RAY-B · COMENTARIOS', sev: 'warn', isNew: true,
                 ts: Date.now(),
                 title: `${r.title} (${r.open} comentario${r.open > 1 ? 's' : ''} abierto${r.open > 1 ? 's' : ''})`,
@@ -2297,8 +2535,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
             });
             const liveBoards = (sumRes.value.boards || []).filter((b) => b.live);
             liveBoards.forEach((b) => {
+              const id = `rayb:board:${b.id || b.title}`;
+              if (isDismissed(id)) return;
               out.push({
-                src: 'rayb', label: 'RAY-B · SALA EN VIVO', sev: 'ok', isNew: true,
+                id,
+                src: 'rayb', label: 'RAY-B · SALA EN VIVO', sev: 'crit', isNew: true,
                 ts: Date.now(),
                 title: `Sala activa: ${b.title}`,
                 sub: b.video ? 'Videollamada en curso' : 'Pizarra colaborativa',
@@ -2309,23 +2550,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
           if (portRes.status === 'fulfilled' && portRes.value?.ok) {
             const nuevas = (portRes.value.people || []).filter((p) => !p.role && (p.state === 'nueva' || p.new));
             if (nuevas.length) {
-              count += nuevas.length;
-              out.push({
-                src: 'rayb', label: 'RAY-B · PORTAL', sev: 'crit', isNew: true,
-                ts: Date.now(),
-                title: `${nuevas.length} acceso${nuevas.length > 1 ? 's' : ''} nuevo${nuevas.length > 1 ? 's' : ''} en el portal`,
-                sub: 'Solicitudes por aprobar',
-                href: 'https://ray-b.com/admin', ext: true,
-              });
+              const sig = nuevas.map((p) => p.id || p.email || p.name || '').sort().join(',');
+              const id = `rayb:portal:${sig}`;
+              if (!isDismissed(id)) {
+                out.push({
+                  id,
+                  src: 'rayb', label: 'RAY-B · PORTAL', sev: 'crit', isNew: true,
+                  ts: Date.now(),
+                  title: `${nuevas.length} acceso${nuevas.length > 1 ? 's' : ''} nuevo${nuevas.length > 1 ? 's' : ''} en el portal`,
+                  sub: 'Solicitudes por aprobar',
+                  href: 'https://ray-b.com/admin', ext: true,
+                });
+              }
             }
           }
 
           badgeMeta.raybState = 'ok';
-          badgeMeta.raybAlerts = count;
-          dot.style.background = 'var(--ok)';
-          chipBtn.textContent = count > 0 ? `${count} pend.` : 'OK';
-          tele.textContent = count > 0 ? `${count} pend.` : 'En línea';
-          tele.style.color = count > 0 ? 'var(--warn)' : 'var(--ok)';
+          dot.style.background = '#E0354F';
+          chipBtn.textContent = out.length > 0 ? `${out.length} n.` : 'OK';
+          tele.textContent = out.length > 0 ? `${out.length} nueva${out.length > 1 ? 's' : ''}` : 'Sin novedades';
+          tele.style.color = out.length > 0 ? '#E0354F' : 'var(--ok)';
           teleSub.textContent = 'API conectada';
         } catch {
           badgeMeta.raybState = 'cors';
@@ -2339,65 +2583,117 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
       }
 
       function renderNotifications() {
+        recalcMetaFromNotifications();
         const filtered = notifications
           .filter((n) => activeNotifTab === 'all' || n.src === activeNotifTab)
-          .sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || (b.ts || 0) - (a.ts || 0));
+          .sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
-        const cc17Cnt = notifications.filter((n) => n.src === 'cc17' && n.isNew).length;
-        const finCnt = notifications.filter((n) => n.src === 'finanzas').length;
-        const appCnt = notifications.filter((n) => n.src === 'apps').length;
-        const totalAction = badgeMeta.cc17New + badgeMeta.finAlerts + badgeMeta.plan12Alerts + badgeMeta.acyzlabAlerts + badgeMeta.raybAlerts;
+        const totalNew = notifications.length;
 
-        document.getElementById('cntCc17').textContent = `${cc17Cnt} n.`;
-        document.getElementById('cntFin').textContent = String(finCnt);
-        document.getElementById('cntApps').textContent = String(appCnt);
+        document.getElementById('cntCc17').textContent = badgeMeta.cc17New > 0 ? `${badgeMeta.cc17New} n.` : '0';
+        document.getElementById('cntP12').textContent = badgeMeta.plan12New > 0 ? `${badgeMeta.plan12New} n.` : '0';
+
+        const fundoEl = document.getElementById('fundoChipVal');
+        if (badgeMeta.fundoState === 'auth') {
+          fundoEl.innerHTML = '<a href="/fundoelcastillo/" style="color:#D4A359;text-decoration:underline;font-weight:700">Entrar</a>';
+        } else {
+          fundoEl.textContent = badgeMeta.fundoNew > 0 ? `${badgeMeta.fundoNew} n.` : '0';
+        }
+
+        const raybBtn = document.getElementById('raybChipBtn');
+        if (badgeMeta.raybState === 'ok') {
+          raybBtn.textContent = badgeMeta.raybNew > 0 ? `${badgeMeta.raybNew} n.` : 'OK';
+        }
+
         document.getElementById('teleCc17').textContent = String(badgeMeta.cc17New);
         document.getElementById('cc17Ping').classList.toggle('live', badgeMeta.cc17New > 0);
-        document.getElementById('teleAlerts').textContent = String(totalAction);
-        document.getElementById('teleNetWorth').textContent = badgeMeta.finNetWorth !== null ? fmtPen(badgeMeta.finNetWorth) : 'S/ 0.00';
-        document.getElementById('teleFinSub').textContent = badgeMeta.finAlerts > 0 ? `${badgeMeta.finAlerts} alerta(s) activa(s)` : 'Sin alertas';
+        document.getElementById('teleAlerts').textContent = String(totalNew);
+
+        const nwVal = badgeMeta.finNetWorth !== null ? badgeMeta.finNetWorth : 0;
+        const finNeg = nwVal < 0;
+        const teleFinEl = document.getElementById('teleNetWorth');
+        teleFinEl.textContent = fmtPen(nwVal);
+        teleFinEl.classList.toggle('c-ok', !finNeg);
+        teleFinEl.classList.toggle('c-red', finNeg);
+        const teleFinCell = document.getElementById('teleFinCell');
+        if (teleFinCell) teleFinCell.style.setProperty('--cell-accent', finNeg ? '#E0354F' : '#2EE59D');
+        document.getElementById('teleFinSub').textContent = 'Patrimonio en vivo';
 
         const topPill = document.getElementById('topNotifCount');
-        topPill.textContent = String(totalAction);
-        topPill.classList.toggle('zero', totalAction === 0);
+        topPill.textContent = String(totalNew);
+        topPill.classList.toggle('zero', totalNew === 0);
 
         if (!filtered.length) {
-          notifList.innerHTML = `<div class="n-empty">${
-            activeNotifTab === 'rayb' && badgeMeta.raybState === 'unconfigured'
-              ? 'Pulsa "Ray-B" arriba para vincular comentarios, salas y portal.'
-              : 'Sin alertas pendientes en esta vista.'
-          }</div>`;
+          let msg = 'Todo al día · Sin notificaciones nuevas.';
+          if (activeNotifTab === 'rayb' && badgeMeta.raybState === 'unconfigured') {
+            msg = 'Pulsa "Ray-B" arriba para conectar comentarios, salas y portal.';
+          } else if (activeNotifTab === 'rayb' && badgeMeta.raybState === 'cors') {
+            msg = 'Falta habilitar CORS en ray-b.com/api/. Pulsa "Ray-B" para copiar el snippet PHP.';
+          } else if (activeNotifTab === 'fundo' && badgeMeta.fundoState === 'auth') {
+            msg = 'Inicia sesión una vez en /fundoelcastillo/ para recibir cambios en tiempo real aquí.';
+          } else if (activeNotifTab === 'plan12' && badgeMeta.plan12Mode === 'friends') {
+            msg = 'Sin actividad nueva de amigos. Pulsa "SQL" si quieres detectar logins de cualquier cuenta.';
+          }
+          notifList.innerHTML = `<div class="n-empty">${esc(msg)}</div>`;
           return;
         }
 
         notifList.innerHTML = filtered.map((n) => `
-          <a class="n-item sev-${n.sev || 'ice'} ${n.isNew ? 'is-new' : ''}" href="${esc(safeUrl(n.href))}" ${n.ext ? 'target="_blank" rel="noreferrer"' : ''}>
-            <div class="n-top">
-              <span class="n-src">${esc(n.label)}</span>
-              <span class="n-time">${n.ts ? ago(n.ts) : ''}</span>
-            </div>
-            <div class="n-title">${esc(n.title)}</div>
-            ${n.sub ? `<div class="n-sub">${esc(n.sub)}</div>` : ''}
-          </a>
+          <div class="n-item src-${esc(n.src || 'plan12')} sev-${n.sev || 'ice'}" data-notif-id="${esc(n.id)}">
+            <a class="n-link" href="${esc(safeUrl(n.href))}" ${n.ext ? 'target="_blank" rel="noreferrer"' : ''}>
+              <div class="n-top">
+                <span class="n-src">${esc(n.label)}</span>
+                <span class="n-time">${n.ts ? ago(n.ts) : ''}</span>
+              </div>
+              <div class="n-title">${esc(n.title)}</div>
+              ${n.sub ? `<div class="n-sub">${esc(n.sub)}</div>` : ''}
+            </a>
+            <button class="n-dismiss" type="button" data-dismiss-id="${esc(n.id)}" title="Marcar vista" aria-label="Marcar vista">✓</button>
+          </div>
         `).join('');
+
+        notifList.querySelectorAll('.n-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            const card = link.closest('.n-item');
+            const id = card?.dataset?.notifId;
+            const item = notifications.find((x) => x.id === id);
+            if (!item) return;
+            card.classList.add('dismissing');
+            markNotifSeen(item);
+          });
+        });
+        notifList.querySelectorAll('[data-dismiss-id]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const id = btn.dataset.dismissId;
+            const item = notifications.find((x) => x.id === id);
+            const card = btn.closest('.n-item');
+            if (!item) return;
+            if (card) card.classList.add('dismissing');
+            setTimeout(() => markNotifSeen(item), 180);
+          });
+        });
       }
 
       async function refreshAllNotifications(manual = false) {
         if (!isUnlocked) return;
         const ico = document.getElementById('refreshIco');
         ico.classList.add('refresh-spin');
-        const [c, f, a, r] = await Promise.all([
+        await pullCloudSeen();
+        const [c, , f, p, r] = await Promise.all([
           fetchCc17Notifications(),
-          fetchFinanzasNotifications(),
-          fetchSocialAppsNotifications(),
+          fetchFinanzasNetWorth(),
+          fetchFundoNotifications(),
+          fetchPlan12LoginNotifications(),
           fetchRaybNotifications(),
         ]);
-        notifications = [...c, ...f, ...a, ...r];
+        notifications = [...c, ...f, ...p, ...r];
         document.getElementById('lastSyncLbl').textContent = `ACT ${new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
         ico.classList.remove('refresh-spin');
         renderNotifications();
         renderApps();
-        if (manual) toast('TELEMETRÍA ACTUALIZADA');
+        if (manual) toast('NOVEDADES ACTUALIZADAS');
       }
 
       function focusAlerts() {
@@ -2410,13 +2706,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
       document.getElementById('refreshNotifsBtn').addEventListener('click', () => refreshAllNotifications(true));
       document.getElementById('jumpNotifBtn').addEventListener('click', focusAlerts);
       document.getElementById('teleAlertsCell').addEventListener('click', focusAlerts);
-      document.getElementById('markCc17ReadBtn').addEventListener('click', () => {
-        localStorage.setItem('cc17_visitas_vistas', String(Date.now()));
-        badgeMeta.cc17New = 0;
-        notifications = notifications.map((n) => (n.src === 'cc17' ? { ...n, isNew: false, sev: 'ice' } : n));
+      document.getElementById('markAllReadBtn').addEventListener('click', () => {
+        const now = Date.now();
+        notifications.forEach((n) => { seenState.dismissed[n.id] = now; });
+        seenState.cc17ReadAt = Math.max(seenState.cc17ReadAt || 0, now);
+        seenState.fundoReadAt = Math.max(seenState.fundoReadAt || 0, now);
+        seenState.plan12ReadAt = Math.max(seenState.plan12ReadAt || 0, now);
+        notifications = [];
+        recalcMetaFromNotifications();
+        saveSeenState();
         renderNotifications();
         renderApps();
-        toast('VISITAS CC17 MARCADAS');
+        toast('TODO MARCADO COMO VISTO');
       });
       document.querySelectorAll('#notifTabs .n-tab').forEach((tab) => {
         tab.addEventListener('click', () => {
@@ -2425,6 +2726,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
           activeNotifTab = tab.dataset.src;
           renderNotifications();
         });
+      });
+
+      // ---------- PLAN 12 GLOBAL LOGINS SQL MODAL ----------
+      const p12SqlModal = document.getElementById('p12SqlModal');
+      document.getElementById('openP12SqlBtn').addEventListener('click', () => {
+        document.getElementById('p12SqlStatus').textContent =
+          badgeMeta.plan12Mode === 'global'
+            ? 'Estado: Detección global ACTIVA (ves logins de cualquier usuario en Plan 12).'
+            : 'Estado: Modo amigos activo. Instala el SQL en Supabase para ver logins de cualquier cuenta.';
+        p12SqlModal.classList.add('open');
+      });
+      document.getElementById('closeP12SqlModal').addEventListener('click', () => p12SqlModal.classList.remove('open'));
+      p12SqlModal.addEventListener('click', (e) => { if (e.target === p12SqlModal) p12SqlModal.classList.remove('open'); });
+      document.getElementById('copyP12SqlBtn').addEventListener('click', async () => {
+        await navigator.clipboard.writeText(document.getElementById('p12SqlSnippet').textContent);
+        toast('SQL DE PLAN 12 COPIADO');
+      });
+      document.getElementById('testP12SqlBtn').addEventListener('click', async () => {
+        document.getElementById('p12SqlStatus').textContent = 'Probando RPC plan12_admin_recent_logins...';
+        await refreshAllNotifications(false);
+        document.getElementById('p12SqlStatus').textContent =
+          badgeMeta.plan12Mode === 'global'
+            ? 'Conectado: detección global de logins activa.'
+            : 'Aún no responde el RPC. Asegúrate de ejecutarlo en el SQL Editor de Supabase.';
       });
 
       // ---------- RAY-B BRIDGE MODAL ----------
@@ -2514,12 +2839,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
           toggleCmd(false);
           appEditModal.classList.remove('open');
           raybModal.classList.remove('open');
+          p12SqlModal.classList.remove('open');
           return;
         }
         if (
           !cmdModal.classList.contains('open') &&
           !appEditModal.classList.contains('open') &&
           !raybModal.classList.contains('open') &&
+          !p12SqlModal.classList.contains('open') &&
           !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) &&
           /^[1-9]$/.test(e.key)
         ) {
@@ -2801,6 +3128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
         if (av) { avEl.src = av; avEl.classList.add('show'); }
 
         apps = loadLocalApps();
+        loadLocalSeen();
         renderApps();
         pullCloudApps();
         refreshAllNotifications(false);
