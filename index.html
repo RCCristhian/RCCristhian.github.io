@@ -51,41 +51,26 @@
       a { color: inherit; text-decoration: none; }
       .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
-      /* ---------- LUSH ANIMATED AURORA & AMBIENT CANVAS ---------- */
-      .aurora-bg {
-        position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
-      }
-      .orb {
-        position: absolute; border-radius: 50%; filter: blur(115px); opacity: 0.16;
-        will-change: transform;
-      }
-      .orb-1 {
-        width: 560px; height: 560px; top: -180px; left: -120px;
-        background: radial-gradient(circle, #10B981, transparent 70%);
-        animation: drift1 18s ease-in-out infinite alternate;
-      }
-      .orb-2 {
-        width: 520px; height: 520px; top: 12%; right: -140px;
-        background: radial-gradient(circle, #E0354F, transparent 70%);
-        animation: drift2 22s ease-in-out infinite alternate;
-      }
-      .orb-3 {
-        width: 540px; height: 540px; bottom: -200px; left: 32%;
-        background: radial-gradient(circle, #3B82F6, transparent 70%);
-        animation: drift3 20s ease-in-out infinite alternate;
-      }
-      #ambientCanvas {
-        position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none;
+      /* ---------- STATIC CALM ARCHITECTURAL BACKDROP (Zero flicker) ---------- */
+      .static-bg {
+        position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background:
+          radial-gradient(52% 44% at 10% 8%, rgba(16, 185, 129, 0.09), transparent 68%),
+          radial-gradient(48% 42% at 92% 14%, rgba(224, 53, 79, 0.09), transparent 68%),
+          radial-gradient(55% 48% at 50% 96%, rgba(59, 130, 246, 0.08), transparent 72%),
+          var(--bg);
       }
 
-      @keyframes drift1 { to { transform: translate(60px, 45px) scale(1.06); } }
-      @keyframes drift2 { to { transform: translate(-55px, 60px) scale(1.05); } }
-      @keyframes drift3 { to { transform: translate(45px, -55px) scale(1.07); } }
       @keyframes spinSlow { to { transform: rotate(360deg); } }
       @keyframes spinRev { to { transform: rotate(-360deg); } }
       @keyframes riseIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
       @keyframes sheenPass { 0% { transform: translateX(-150%) skewX(-22deg); } 100% { transform: translateX(260%) skewX(-22deg); } }
       @keyframes spinBtn { to { transform: rotate(360deg); } }
+      @keyframes lineFlow { 0% { stroke-dashoffset: 320; } 100% { stroke-dashoffset: 0; } }
+      @keyframes eqGentle { 0%, 100% { transform: scaleY(0.72); } 50% { transform: scaleY(1); } }
+      @keyframes blockGlow { 0%, 100% { opacity: 0.32; } 50% { opacity: 0.92; } }
+      @keyframes sweepSoft { 0% { transform: translateY(110%); opacity: 0; } 30% { opacity: 0.65; } 70% { opacity: 0.65; } 100% { transform: translateY(-110%); opacity: 0; } }
+      @keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
       /* =====================================================================
          DUAL VISUAL PRELOADER (#preloaderOverlay)
@@ -391,19 +376,43 @@
       .flt:hover { border-color: var(--line-hi); color: #FFFFFF; background: rgba(255, 255, 255, 0.09); }
       .flt.active { background: #FFFFFF; border-color: #FFFFFF; color: #090C14; font-weight: 700; }
 
-      /* ---------- UNIFIED 3-COLUMN PIXEL-ALIGNED GRID FOR BOTH SECTIONS ---------- */
+      /* ---------- UNIFIED 3-COLUMN PIXEL-ALIGNED GRID FOR ALL SECTIONS ---------- */
+      .metrics-grid,
       .hero-grid,
       .dir-grid {
         display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px;
       }
       @media (min-width: 680px) {
+        .metrics-grid,
         .hero-grid,
         .dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       @media (min-width: 1060px) {
+        .metrics-grid,
         .hero-grid,
         .dir-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       }
+
+      /* Compact Live Visual Bars Strip */
+      .m-card {
+        padding: 16px 18px; border-radius: 18px;
+        background: var(--card); border: 1px solid var(--line);
+        display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+        transition: border-color 0.2s var(--ease);
+      }
+      .m-card:hover { border-color: var(--line-hi); }
+      .m-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .m-lbl { font-size: 12px; font-weight: 600; color: var(--ink3); }
+      .m-val { font-family: var(--font-num); font-size: 17px; font-weight: 700; color: #FFFFFF; }
+      .m-bars { display: flex; gap: 4px; height: 7px; width: 100%; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,0.06); }
+      .m-bar-seg {
+        height: 100%; border-radius: 99px;
+        transform-origin: left center;
+        transition: width 0.7s var(--ease);
+        animation: barGrow 0.9s var(--ease) both;
+      }
+      .m-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--ink2); }
+      .m-foot span.dim { color: var(--ink3); }
 
       /* Rich Graphic Project Card */
       .g-card {
@@ -685,12 +694,7 @@
     </style>
   </head>
   <body class="preload-lock">
-    <div class="aurora-bg" aria-hidden="true">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="orb orb-3"></div>
-    </div>
-    <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+    <div class="static-bg" aria-hidden="true"></div>
 
     <!-- =================================================================
          DUAL VISUAL PRELOADER (Visitors & Owner)
@@ -826,6 +830,56 @@
           </div>
           <span class="banner-cta">Ver ahora →</span>
         </div>
+
+        <!-- LIVE VISUAL METRIC BARS (3-Column Aligned) -->
+        <section class="ws-reveal d1" aria-label="Resumen visual">
+          <div class="metrics-grid">
+            <a class="m-card" href="/finanzas/">
+              <div class="m-top">
+                <span class="m-lbl">Flujo mensual · Finanzas</span>
+                <span class="m-val" id="mFinVal" style="color:#2EE59D">S/ 0.00</span>
+              </div>
+              <div class="m-bars">
+                <div class="m-bar-seg" id="mBarInc" style="width:50%;background:#2EE59D"></div>
+                <div class="m-bar-seg" id="mBarExp" style="width:12%;background:#E0354F"></div>
+              </div>
+              <div class="m-foot">
+                <span id="mFinSub">Ingresos vs gastos del mes</span>
+                <span class="dim" id="mFinSubs">Fijos: S/ 0/mes</span>
+              </div>
+            </a>
+
+            <a class="m-card" href="/cc17/">
+              <div class="m-top">
+                <span class="m-lbl">Actividad · CC17</span>
+                <span class="m-val" id="mCc17Val" style="color:#F59E0B">0 visitas</span>
+              </div>
+              <div class="m-bars">
+                <div class="m-bar-seg" id="mBarCc17" style="width:24%;background:linear-gradient(90deg,#F59E0B,#FBBF24)"></div>
+              </div>
+              <div class="m-foot">
+                <span id="mCc17Sub">Registro histórico de accesos</span>
+                <span class="dim" id="mCc17New">0 nuevas</span>
+              </div>
+            </a>
+
+            <div class="m-card">
+              <div class="m-top">
+                <span class="m-lbl">Ecosistema · Proyectos</span>
+                <span class="m-val" id="mProjVal">9 activos</span>
+              </div>
+              <div class="m-bars" id="mBarProj">
+                <div class="m-bar-seg" style="width:55%;background:#E0354F"></div>
+                <div class="m-bar-seg" style="width:23%;background:#2EE59D"></div>
+                <div class="m-bar-seg" style="width:22%;background:#3B82F6"></div>
+              </div>
+              <div class="m-foot" id="mProjFoot">
+                <span>Estudio · Personal · Fitness</span>
+                <span class="dim">En línea</span>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <!-- HERO PROJECTS (Top 3) -->
         <section id="heroSection" class="ws-reveal d1">
@@ -1011,7 +1065,7 @@
         default: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3"/></svg>',
       };
 
-      // Mature, architectural & smooth hover-animated graphics — unique for all 9 projects, ZERO blinking
+      // Smooth, refined animated architectural graphics — unique per project, ZERO flickering
       function getCardArtwork(app, col) {
         const uid = 'g_' + String(app.id || 'x').replace(/[^a-z0-9]/gi, '');
         if (app.id === 'finanzas') {
@@ -1019,14 +1073,14 @@
             <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
               <line x1="0" y1="36" x2="420" y2="36"/><line x1="0" y1="74" x2="420" y2="74"/><line x1="0" y1="112" x2="420" y2="112"/>
             </g>
-            <g class="anim-rise" opacity="0.22">
-              <rect x="26" y="92" width="16" height="58" rx="4" fill="${col}"/>
-              <rect x="52" y="76" width="16" height="74" rx="4" fill="${col}"/>
-              <rect x="78" y="84" width="16" height="66" rx="4" fill="${col}"/>
-              <rect x="104" y="56" width="16" height="94" rx="4" fill="${col}"/>
+            <g class="anim-rise" opacity="0.24">
+              <rect x="26" y="92" width="16" height="58" rx="4" fill="${col}" style="transform-origin:34px 150px;animation:eqGentle 5.5s ease-in-out infinite"/>
+              <rect x="52" y="74" width="16" height="76" rx="4" fill="${col}" style="transform-origin:60px 150px;animation:eqGentle 5.5s 0.7s ease-in-out infinite"/>
+              <rect x="78" y="84" width="16" height="66" rx="4" fill="${col}" style="transform-origin:86px 150px;animation:eqGentle 5.5s 1.4s ease-in-out infinite"/>
+              <rect x="104" y="54" width="16" height="96" rx="4" fill="${col}" style="transform-origin:112px 150px;animation:eqGentle 5.5s 2.1s ease-in-out infinite"/>
             </g>
             <path d="M0 120 C75 108, 128 76, 195 86 C258 96, 308 46, 368 32 L420 22 L420 150 L0 150 Z" fill="url(#${uid})"/>
-            <path d="M0 120 C75 108, 128 76, 195 86 C258 96, 308 46, 368 32 L420 22" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M0 120 C75 108, 128 76, 195 86 C258 96, 308 46, 368 32 L420 22" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="520" style="animation:lineFlow 2.2s var(--ease) forwards"/>
             <circle cx="368" cy="32" r="4.5" fill="${col}"/>
             <circle cx="368" cy="32" r="11" stroke="${col}" stroke-opacity="0.32" stroke-width="1.4"/>
             <defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.28"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
@@ -1036,21 +1090,24 @@
           return `<svg class="g-art-svg" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" fill="none">
             <g class="anim-rise">
               <rect x="176" y="18" width="156" height="96" rx="10" fill="rgba(255,255,255,0.03)" stroke="${col}" stroke-opacity="0.38" stroke-width="1.3"/>
-              <rect x="192" y="34" width="124" height="12" rx="4" fill="${col}" fill-opacity="0.26"/>
+              <rect x="192" y="34" width="124" height="12" rx="4" fill="${col}" fill-opacity="0.28"/>
               <rect x="192" y="54" width="76" height="44" rx="6" fill="${col}" fill-opacity="0.14" stroke="${col}" stroke-opacity="0.32"/>
               <rect x="276" y="54" width="40" height="44" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.16)"/>
+              <line x1="176" y1="64" x2="332" y2="64" stroke="${col}" stroke-opacity="0.35" stroke-width="1.5" style="animation:sweepSoft 6.5s ease-in-out infinite"/>
             </g>
             <path d="M0 140 L176 48" stroke="${col}" stroke-opacity="0.16" stroke-width="1.2"/>
           </svg>`;
         }
         if (app.id === 'cc17') {
           return `<svg class="g-art-svg" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" fill="none">
-            <g class="anim-rise" opacity="0.72">
+            <g class="anim-rise" opacity="0.78">
               <rect x="184" y="58" width="40" height="92" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
               <rect x="232" y="34" width="46" height="116" rx="4" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-opacity="0.46" stroke-width="1.3"/>
               <rect x="286" y="18" width="52" height="132" rx="4" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-opacity="0.62" stroke-width="1.4"/>
-              <path d="M298 36h28M298 50h28M298 64h28M298 78h28M244 50h22M244 64h22M244 78h22" stroke="${col}" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M298 36h28M298 50h28M298 64h28M298 78h28M244 50h22M244 64h22M244 78h22" stroke="${col}" stroke-opacity="0.6" stroke-width="1.8" stroke-linecap="round"/>
+              <rect x="287" y="19" width="50" height="18" fill="url(#${uid})" style="animation:sweepSoft 5.8s ease-in-out infinite"/>
             </g>
+            <defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0"/><stop offset="50%" stop-color="${col}" stop-opacity="0.35"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
           </svg>`;
         }
         if (app.id === 'plan12') {
@@ -1059,36 +1116,42 @@
               ${Array.from({ length: 12 }, (_, i) => {
                 const x = 152 + (i % 6) * 32;
                 const y = i < 6 ? 24 : 58;
-                const fillOp = (0.14 + (i / 12) * 0.42).toFixed(2);
-                return `<rect x="${x}" y="${y}" width="24" height="24" rx="6" fill="${col}" fill-opacity="${fillOp}" stroke="${col}" stroke-opacity="0.42" stroke-width="1.1"/>`;
+                const delay = (i * 0.25).toFixed(2);
+                return `<rect x="${x}" y="${y}" width="24" height="24" rx="6" fill="${col}" fill-opacity="0.35" stroke="${col}" stroke-opacity="0.5" stroke-width="1.1" style="animation:blockGlow 4.2s ${delay}s ease-in-out infinite"/>`;
               }).join('')}
             </g>
           </svg>`;
         }
         if (app.id === 'acyzlab') {
           return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" fill="none">
-            <g class="anim-rise" opacity="0.72">
+            <g class="anim-rise" opacity="0.78">
               <circle cx="272" cy="60" r="44" stroke="rgba(255,255,255,0.08)" stroke-width="5"/>
-              <circle cx="272" cy="60" r="44" stroke="${col}" stroke-width="5" stroke-dasharray="185 95" stroke-linecap="round"/>
+              <g style="transform-origin:272px 60px;animation:spinSlow 18s linear infinite">
+                <circle cx="272" cy="60" r="44" stroke="${col}" stroke-width="5" stroke-dasharray="175 105" stroke-linecap="round"/>
+              </g>
               <circle cx="272" cy="60" r="28" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
-              <circle cx="272" cy="60" r="28" stroke="${col}" stroke-opacity="0.6" stroke-width="4" stroke-dasharray="120 70" stroke-linecap="round"/>
+              <g style="transform-origin:272px 60px;animation:spinRev 14s linear infinite">
+                <circle cx="272" cy="60" r="28" stroke="${col}" stroke-opacity="0.65" stroke-width="4" stroke-dasharray="115 75" stroke-linecap="round"/>
+              </g>
             </g>
           </svg>`;
         }
         if (app.id === 'plano') {
           return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" fill="none">
-            <g class="anim-shift" stroke="${col}" stroke-opacity="0.52" stroke-width="1.3">
+            <g class="anim-shift" stroke="${col}" stroke-opacity="0.55" stroke-width="1.3">
               <rect x="184" y="16" width="146" height="88" rx="4" fill="${col}" fill-opacity="0.06"/>
-              <path d="M184 58h72v46M256 16v42h74M218 16v24M292 58v46"/>
-              <path d="M256 72a14 14 0 0 1 14-14" stroke-opacity="0.8"/>
-              <path d="M218 40a14 14 0 0 0 14 14" stroke-opacity="0.8"/>
+              <path d="M184 58h72v46M256 16v42h74M218 16v24M292 58v46" stroke-dasharray="280" style="animation:lineFlow 2.6s var(--ease) forwards"/>
+              <path d="M256 72a14 14 0 0 1 14-14" stroke-opacity="0.85"/>
+              <path d="M218 40a14 14 0 0 0 14 14" stroke-opacity="0.85"/>
             </g>
           </svg>`;
         }
         if (app.id === 'recorridos') {
           return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" fill="none">
-            <g class="anim-shift" opacity="0.72">
-              <ellipse cx="268" cy="60" rx="68" ry="26" stroke="${col}" stroke-opacity="0.55" stroke-width="1.4"/>
+            <g class="anim-shift" opacity="0.76">
+              <g style="transform-origin:268px 60px;animation:spinSlow 28s linear infinite">
+                <ellipse cx="268" cy="60" rx="68" ry="26" stroke="${col}" stroke-opacity="0.55" stroke-width="1.4"/>
+              </g>
               <ellipse cx="268" cy="60" rx="42" ry="42" stroke="${col}" stroke-opacity="0.28" stroke-width="1.2"/>
               <path d="M200 60h136M268 18v84" stroke="${col}" stroke-opacity="0.22" stroke-width="1"/>
               <circle cx="268" cy="60" r="6" fill="${col}" fill-opacity="0.85"/>
@@ -1098,9 +1161,9 @@
         if (app.id === 'fundo') {
           return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="none" fill="none">
             <g class="anim-shift" stroke="${col}" stroke-width="1.35" fill="none">
-              <path d="M120 120 C165 82, 220 96, 268 58 C302 32, 332 34, 360 22" stroke-opacity="0.65"/>
-              <path d="M150 120 C192 90, 238 102, 282 70 C312 48, 338 48, 360 38" stroke-opacity="0.45"/>
-              <path d="M180 120 C218 98, 256 108, 296 84 C322 68, 344 66, 360 56" stroke-opacity="0.30"/>
+              <path d="M120 120 C165 82, 220 96, 268 58 C302 32, 332 34, 360 22" stroke-opacity="0.68" stroke-dasharray="320" style="animation:lineFlow 2.4s var(--ease) forwards"/>
+              <path d="M150 120 C192 90, 238 102, 282 70 C312 48, 338 48, 360 38" stroke-opacity="0.46" stroke-dasharray="320" style="animation:lineFlow 2.8s var(--ease) forwards"/>
+              <path d="M180 120 C218 98, 256 108, 296 84 C322 68, 344 66, 360 56" stroke-opacity="0.32"/>
               <path d="M210 120 C244 106, 276 112, 314 96 C332 88, 348 84, 360 76" stroke-opacity="0.20"/>
               <rect x="278" y="34" width="38" height="24" rx="4" fill="${col}" fill-opacity="0.16" stroke-opacity="0.7"/>
             </g>
@@ -1109,13 +1172,13 @@
         if (app.id === 'ingles') {
           return `<svg class="g-art-svg" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" fill="none">
             <g class="anim-rise" fill="${col}">
-              <rect x="192" y="48" width="10" height="32" rx="5" fill-opacity="0.28"/>
-              <rect x="212" y="30" width="10" height="62" rx="5" fill-opacity="0.48"/>
-              <rect x="232" y="20" width="10" height="80" rx="5" fill-opacity="0.72"/>
-              <rect x="252" y="36" width="10" height="50" rx="5" fill-opacity="0.52"/>
-              <rect x="272" y="24" width="10" height="72" rx="5" fill-opacity="0.68"/>
-              <rect x="292" y="42" width="10" height="40" rx="5" fill-opacity="0.38"/>
-              <rect x="312" y="52" width="10" height="24" rx="5" fill-opacity="0.24"/>
+              <rect x="192" y="48" width="10" height="32" rx="5" fill-opacity="0.30" style="transform-origin:197px 64px;animation:eqGentle 3.4s 0.0s ease-in-out infinite"/>
+              <rect x="212" y="30" width="10" height="62" rx="5" fill-opacity="0.50" style="transform-origin:217px 61px;animation:eqGentle 3.4s 0.3s ease-in-out infinite"/>
+              <rect x="232" y="20" width="10" height="80" rx="5" fill-opacity="0.74" style="transform-origin:237px 60px;animation:eqGentle 3.4s 0.6s ease-in-out infinite"/>
+              <rect x="252" y="36" width="10" height="50" rx="5" fill-opacity="0.54" style="transform-origin:257px 61px;animation:eqGentle 3.4s 0.9s ease-in-out infinite"/>
+              <rect x="272" y="24" width="10" height="72" rx="5" fill-opacity="0.70" style="transform-origin:277px 60px;animation:eqGentle 3.4s 1.2s ease-in-out infinite"/>
+              <rect x="292" y="42" width="10" height="40" rx="5" fill-opacity="0.40" style="transform-origin:297px 62px;animation:eqGentle 3.4s 1.5s ease-in-out infinite"/>
+              <rect x="312" y="52" width="10" height="24" rx="5" fill-opacity="0.26" style="transform-origin:317px 64px;animation:eqGentle 3.4s 1.8s ease-in-out infinite"/>
             </g>
           </svg>`;
         }
@@ -1183,7 +1246,7 @@
       let hasBooted = false;
       let currentSession = null;
       let notifications = [];
-      let badgeMeta = { finNetWorth: null, cc17New: 0, raybNew: 0, fundoNew: 0, plan12New: 0 };
+      let badgeMeta = { finNetWorth: null, finMonthInc: 0, finMonthExp: 0, finRecurring: 0, cc17New: 0, cc17Total: 0, raybNew: 0, fundoNew: 0, plan12New: 0 };
       let seenState = { dismissed: {}, cc17ReadAt: 0, fundoReadAt: 0, plan12ReadAt: 0 };
       let pollTimer = null;
       let preloaderBusy = false;
@@ -1229,7 +1292,7 @@
             : 'Verificando acceso privado...';
         loaderSub.textContent = msg;
 
-        const dur = mode === 'owner' ? 860 : 780;
+        const dur = mode === 'owner' ? 1750 : 1550;
         return new Promise((resolve) => {
           const start = performance.now();
           const tick = (now) => {
@@ -1245,7 +1308,7 @@
                 document.body.classList.remove('preload-lock');
                 preloaderBusy = false;
                 resolve();
-              }, 90);
+              }, 180);
             }
           };
           requestAnimationFrame(tick);
@@ -1539,6 +1602,23 @@
           });
           const debtOwed = (finData.debts || []).filter((d) => d.direction === 'i_owe').reduce((s, d) => s + toPri(Math.max(0, d.totalAmount - d.paidAmount), d.currency), 0);
           badgeMeta.finNetWorth = Math.round((assets - cardDebt - debtOwed) * 100) / 100;
+
+          const curMonth = new Date().toISOString().slice(0, 7);
+          let mInc = 0, mExp = 0;
+          (finData.transactions || []).forEach((t) => {
+            if (!String(t.date || '').startsWith(curMonth)) return;
+            const v = toPri(t.amount, t.currency);
+            if (t.type === 'income') mInc += v;
+            else if (t.type === 'expense') mExp += v;
+          });
+          let recM = 0;
+          (finData.bills || []).filter((b) => b.status === 'pending' && b.frequency !== 'once').forEach((b) => {
+            const v = toPri(b.amount, b.currency);
+            recM += b.frequency === 'weekly' ? (v * 52) / 12 : b.frequency === 'biweekly' ? (v * 24) / 12 : b.frequency === 'bimonthly' ? v / 2 : b.frequency === 'yearly' ? v / 12 : v;
+          });
+          badgeMeta.finMonthInc = Math.round(mInc * 100) / 100;
+          badgeMeta.finMonthExp = Math.round(mExp * 100) / 100;
+          badgeMeta.finRecurring = Math.round(recM * 100) / 100;
         } catch {}
       }
 
@@ -1554,6 +1634,7 @@
           let visits = [];
           try { const p = JSON.parse(logRow?.description || '[]'); if (Array.isArray(p)) visits = p.filter((v) => !v.isAdmin); } catch {}
           visits.sort((a, b) => (b.time || 0) - (a.time || 0));
+          badgeMeta.cc17Total = visits.length;
           const wm = Math.max(Number(localStorage.getItem('cc17_visitas_vistas') || 0), seenState.cc17ReadAt || 0);
           visits.forEach((v) => {
             const ts = Number(v.time) || 0;
@@ -1667,8 +1748,44 @@
         return out;
       }
 
+      function renderVisualMetrics() {
+        const inc = badgeMeta.finMonthInc || 0;
+        const exp = badgeMeta.finMonthExp || 0;
+        const tot = Math.max(1, inc + exp);
+        const incPct = inc + exp > 0 ? Math.max(6, Math.round((inc / tot) * 100)) : 50;
+        const expPct = inc + exp > 0 ? Math.max(6, 100 - incPct) : 12;
+        const mFinVal = document.getElementById('mFinVal');
+        const nw = badgeMeta.finNetWorth !== null ? badgeMeta.finNetWorth : 0;
+        mFinVal.textContent = fmtPen(nw);
+        mFinVal.style.color = nw < 0 ? '#E0354F' : '#2EE59D';
+        document.getElementById('mBarInc').style.width = `${incPct}%`;
+        document.getElementById('mBarExp').style.width = `${expPct}%`;
+        document.getElementById('mFinSub').textContent = `+${fmtPen(inc)} · -${fmtPen(exp)}`;
+        document.getElementById('mFinSubs').textContent = `Fijos: ${fmtPen(badgeMeta.finRecurring)}/mes`;
+
+        const cTot = badgeMeta.cc17Total || 0;
+        const cNew = badgeMeta.cc17New || 0;
+        document.getElementById('mCc17Val').textContent = `${cTot} visita${cTot === 1 ? '' : 's'}`;
+        document.getElementById('mBarCc17').style.width = `${Math.min(100, Math.max(12, cTot * 4))}%`;
+        document.getElementById('mCc17New').textContent = cNew > 0 ? `${cNew} nueva${cNew > 1 ? 's' : ''}` : 'Al día';
+
+        const est = apps.filter((a) => a.cat === 'estudio').length;
+        const per = apps.filter((a) => a.cat === 'personal').length;
+        const fit = apps.filter((a) => a.cat === 'fitness').length;
+        const oth = Math.max(0, apps.length - est - per - fit);
+        const n = Math.max(1, apps.length);
+        document.getElementById('mProjVal').textContent = `${apps.length} activos`;
+        document.getElementById('mBarProj').innerHTML = [
+          { w: (est / n) * 100, c: '#E0354F' },
+          { w: (per / n) * 100, c: '#2EE59D' },
+          { w: (fit / n) * 100, c: '#3B82F6' },
+          { w: (oth / n) * 100, c: '#38BDF8' },
+        ].filter((s) => s.w > 0).map((s) => `<div class="m-bar-seg" style="width:${s.w.toFixed(1)}%;background:${s.c}"></div>`).join('');
+      }
+
       function renderNotifications() {
         recalcMeta();
+        renderVisualMetrics();
         const total = notifications.length;
         const bellBtn = document.getElementById('openNotifBtn');
         const bellCount = document.getElementById('bellCount');
@@ -1814,7 +1931,7 @@
         if (e.key === 'Escape') { toggleCmd(false); toggleDrawer(false); appEditModal.classList.remove('open'); }
       });
 
-      // ---------- INTERACTIVE GATE PARALLAX & FLOATING LIGHT PARTICLES ----------
+      // ---------- INTERACTIVE GATE PARALLAX (No flickering background particles) ----------
       (() => {
         const gv = document.getElementById('gateVisual');
         const ga = document.getElementById('gateArt');
@@ -1825,38 +1942,6 @@
           ga.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
         });
         gv.addEventListener('pointerleave', () => { ga.style.transform = ''; });
-
-        const canvas = document.getElementById('ambientCanvas');
-        const ctx = canvas.getContext('2d');
-        let w = 0, h = 0, pts = [];
-        const colors = ['rgba(46,229,157,0.45)', 'rgba(224,53,79,0.40)', 'rgba(56,189,248,0.42)', 'rgba(245,158,11,0.38)'];
-        function resize() {
-          w = canvas.width = window.innerWidth;
-          h = canvas.height = window.innerHeight;
-          const count = Math.min(34, Math.max(16, Math.floor((w * h) / 48000)));
-          pts = Array.from({ length: count }, (_, i) => ({
-            x: Math.random() * w, y: Math.random() * h,
-            vx: (Math.random() - 0.5) * 0.25, vy: -0.12 - Math.random() * 0.22,
-            r: 1.2 + Math.random() * 2.2, c: colors[i % colors.length],
-          }));
-        }
-        window.addEventListener('resize', resize);
-        resize();
-        function frame() {
-          if (!document.hidden) {
-            ctx.clearRect(0, 0, w, h);
-            for (const p of pts) {
-              p.x += p.vx; p.y += p.vy;
-              if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-              if (p.x < -10) p.x = w + 10;
-              if (p.x > w + 10) p.x = -10;
-              ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-              ctx.fillStyle = p.c; ctx.fill();
-            }
-          }
-          requestAnimationFrame(frame);
-        }
-        frame();
       })();
 
       // ---------- AUTH SESSION GATE ----------
