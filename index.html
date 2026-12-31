@@ -8,7 +8,7 @@
     <meta name="description" content="Espacio privado de proyectos." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
-    <link rel="modulepreload" href="./scene.js?v=3" />
+    <link rel="modulepreload" href="./scene.js?v=4" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
@@ -35,6 +35,8 @@ a{color:inherit;text-decoration:none}
 #tags{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s .2s}
 .is-owner:not(.preload-lock) #tags{opacity:1}
 .tag{position:absolute;left:0;top:0;width:max-content;max-width:max(64px,calc(var(--r)*.26px));text-align:center;line-height:1.2;color:#D5D8DD;pointer-events:auto;cursor:pointer}
+.tag svg{display:block;width:calc(var(--r)*.066px);min-width:18px;margin:0 auto 5px;color:var(--ac);transition:transform .4s var(--ease)}
+.tag.on svg{transform:scale(1.25) translateY(-3px)}
 .tag b{display:block;font-size:15px;font-weight:600;text-wrap:balance}
 .tag small{display:none;font-size:14px;margin-top:3px;color:var(--ink)}
 .tag.new b::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--acc);vertical-align:middle}
@@ -42,18 +44,26 @@ a{color:inherit;text-decoration:none}
 .tag.on small{display:block;animation:in .35s var(--ease) .08s backwards}
 .no-3d #tags{display:none}
 #ringSpot,#gateSpot{display:grid;place-items:center}
-.core{width:calc(var(--r)*.72px);aspect-ratio:1;border-radius:50%;border:0;background:#10141D;box-shadow:inset 0 0 0 2px #596178,inset 0 0 0 9px #10141D,inset 0 0 0 10px #2F3646;color:var(--ink);cursor:pointer;pointer-events:auto;opacity:0;transform:scale(.8);transition:opacity .5s,transform .6s var(--ease),background .25s,box-shadow .3s}
+.core{width:calc(var(--r)*.82px);aspect-ratio:1;border-radius:50%;border:0;background:#10141D;box-shadow:inset 0 0 0 2px #596178,inset 0 0 0 9px #10141D,inset 0 0 0 10px #2F3646;color:var(--ink);cursor:pointer;pointer-events:auto;opacity:0;transform:scale(.8);transition:opacity .5s,transform .6s var(--ease),background .25s,box-shadow .3s}
 .entered .core{opacity:1;transform:none}
 .core:hover{background:#171C28}
 .core:active{transform:scale(.97)}
 .core:focus-visible{border-radius:50%}
 .core.go{box-shadow:inset 0 0 0 4px var(--acc),inset 0 0 0 11px #10141D,inset 0 0 0 12px rgba(253,104,166,.55)}
 .core svg{width:30%;margin:auto;display:block}
-.core span{display:grid;justify-items:center;padding:0 8%;animation:in .3s var(--ease)}
-.core b{font-size:calc(var(--r)*.19px);line-height:1;font-weight:700;letter-spacing:-.02em}
-.core b.name{font-size:max(15px,calc(var(--r)*.072px));line-height:1.15;letter-spacing:0;text-wrap:balance}
-.core small{font-size:max(13px,calc(var(--r)*.045px));color:var(--ink2);margin:3px 0}
-.core.go small{color:#FFB3D3}
+.core span{display:grid;justify-items:center;padding:0 11%}
+.core .in>*{animation:in .4s var(--ease) backwards}.core .in>:nth-child(2){animation-delay:.05s}.core .in>:nth-child(3){animation-delay:.09s}.core .in>:nth-child(n+4){animation-delay:.13s}
+.core b{font-size:calc(var(--r)*.2px);line-height:1;font-weight:700;letter-spacing:-.02em}
+.core b.name{font-size:max(14px,calc(var(--r)*.052px));line-height:1.15;letter-spacing:0;text-wrap:balance}
+.core b.val{font-size:max(19px,calc(var(--r)*.092px));margin:7px 0 6px;white-space:nowrap}
+.core small{font-size:max(12px,calc(var(--r)*.038px));line-height:1.35;color:var(--ink2);margin-top:3px}
+.core small i{font-style:normal;font-weight:600}
+.core .clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
+.core em{font-style:normal;font-size:max(12px,calc(var(--r)*.037px));font-weight:700;margin-top:calc(var(--r)*.034px);padding:.4em 1.15em;border-radius:99px;background:var(--acc-deep);color:#fff}
+.core:hover em{background:#E00366}
+.d-bars{width:calc(var(--r)*.42px);height:calc(var(--r)*.13px);display:flex;align-items:flex-end;gap:3px;margin:8px 0 4px;border-bottom:1px solid var(--line-hi)}
+.d-bars i{flex:1;background:var(--ac);border-radius:2px 2px 0 0;transform-origin:bottom}
+.in .d-bars i{animation:up .6s var(--ease) calc(.1s + var(--i)*20ms) backwards}
 .no-3d .core{width:220px}
 .topbar{opacity:0;transition:opacity .4s}.entered .topbar{opacity:1}
 .gate .logo{opacity:0;transition:opacity .4s}.entered .logo{opacity:1}
@@ -108,38 +118,10 @@ a{color:inherit;text-decoration:none}
 .bell-count{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:6px;background:var(--acc-deep);color:#fff;font-size:12px;font-weight:700;place-items:center}
 .bell-count.show{display:grid}
 .avatar{display:none;width:36px;height:36px;border-radius:10px;object-fit:cover}
-.hero{min-height:calc(100svh - 68px);padding:24px var(--pad);display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center;pointer-events:none!important}
-#ringSpot{height:min(calc(100svh - 116px),820px);min-height:440px}
-.hero-in>*{opacity:0}
-#appView.entered .hero-in>*{animation:in .8s var(--ease) calc(.1s + var(--n,0)*.09s) forwards}
-.hero h1{font-size:clamp(28px,3.3vw,46px);line-height:1.05}
-#heroMain{display:grid;margin-top:28px}
-#heroMain>*{grid-area:1/1;transition:opacity .25s,transform .45s var(--ease)}
-#heroMain a,#heroMain button{pointer-events:auto}
-.has-detail .calm{opacity:0;transform:translateX(-14px);pointer-events:none}.has-detail .calm *{pointer-events:none!important}
-.net{display:block;color:var(--ink2);width:fit-content}
-.net b{display:block;font-size:clamp(32px,3.4vw,46px);line-height:1.1;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin-top:2px}
-.hint{margin-top:22px;color:var(--ink2);max-width:34ch}
-.hint .t{display:none}
-@media(hover:none){.hint .t{display:inline}.hint .m{display:none}}
-#detail{opacity:0;min-height:330px;pointer-events:none}
-.has-detail #detail{opacity:1;pointer-events:auto}
-#detail.show>*{animation:open .5s var(--ease) backwards}
-#detail.show>:nth-child(2){animation-delay:.04s}#detail.show>:nth-child(3){animation-delay:.08s}#detail.show>:nth-child(n+4){animation-delay:.13s}
-@keyframes open{from{opacity:0;transform:translateX(26px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0 -10% 0 0)}}
-#detail h2{font-size:26px;line-height:1.15}
-#detail p{color:var(--ink2);margin-top:4px}
-#detail dl{margin-top:18px}
-#detail dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
-#detail dt{color:var(--ink2)}#detail dd{font-weight:700;font-size:17px}
+.hero{min-height:calc(100svh - 68px);padding:16px var(--pad);display:grid;align-items:center;pointer-events:none!important}
+#ringSpot{height:min(calc(100svh - 100px),900px);min-height:460px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .up{color:var(--ok)}.down{color:#F0798A}
-#detail ul{list-style:none;margin-top:18px}
-#detail li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
-#detail li b{font-weight:600}#detail li span{color:var(--ink2);white-space:nowrap}
-.d-num{font-size:34px;font-weight:700;margin-top:16px;line-height:1.2}.d-num span{font-size:15px;font-weight:400;color:var(--ink2)}
-.d-bars{height:84px;display:flex;align-items:flex-end;gap:5px;margin:12px 0 10px;border-bottom:1px solid var(--line-hi)}
-.d-bars i{flex:1;background:var(--ac);border-radius:3px 3px 0 0;transform-origin:bottom}
-.show .d-bars i{animation:up .6s var(--ease) calc(.12s + var(--i)*22ms) backwards}
 @keyframes up{from{transform:scaleY(0)}}
 
 main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--pad) 90px;display:grid;gap:clamp(48px,6vw,84px)}
@@ -183,7 +165,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 /* Evolución */
 .evo{padding:4px 0 0}
 .evo-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:6px 20px;margin-bottom:14px}
-.evo-head h2{font-size:clamp(22px,2.1vw,30px);line-height:1.15}.evo-head p{color:var(--ink2);margin-top:4px}
+.evo-head h2{font-size:clamp(22px,2.1vw,30px);line-height:1.15}#mNet{display:block;font-size:clamp(34px,3.6vw,52px);line-height:1.1;letter-spacing:-.02em;margin-top:4px}.evo-head p{color:var(--ink2);margin-top:4px}
 #mRead{font-weight:600;font-variant-numeric:tabular-nums;min-height:1.5em}
 #chNet{position:relative;touch-action:pan-y}
 #chNet svg{display:block;width:100%;height:clamp(170px,24vw,280px);border-bottom:1px solid var(--line-hi);clip-path:inset(-4px 100% -4px 0);transition:clip-path 1.7s var(--ease)}
@@ -258,12 +240,10 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
   .panels,.proj-grid{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:979px){
-  /* En celular: saludo, aro y debajo el adelanto */
-  .hero{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:22px;min-height:0}
-  .hero-in{display:contents}
-  #ringSpot{order:2;height:min(calc(100vw - 20px),560px);min-height:0;margin:14px calc(10px - var(--pad)) 0}
-  #heroMain{order:3;margin-top:14px}
-  #detail{min-height:236px}
+  /* En celular el aro ocupa todo el ancho */
+  .hero{min-height:0;padding:14px 0 6px}
+  #ringSpot{height:min(calc(100vw - 8px),calc(100svh - 110px),640px);min-height:0}
+  .core .extra{display:none}
   .tag b{font-size:12px}.tag.on{max-width:84px}.tag.on b{font-size:14px}.tag.on small{font-size:12px}
   .tag.new b::after{width:6px;height:6px;margin-left:4px}
   #gateView{grid-template-columns:1fr;align-content:start;gap:18px}
@@ -310,23 +290,14 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       </header>
 
       <section class="hero">
-        <div class="hero-in">
-          <h1 class="wide" id="greetTxt">Hola, Cristhian</h1>
-          <div id="heroMain" style="--n:1">
-            <div class="calm">
-              <a class="net" href="/finanzas/">Tu patrimonio hoy<b id="mNet">…</b></a>
-              <p class="hint"><span class="m">Pasa por</span><span class="t">Toca</span> una tajada del aro para ver qué hay dentro.</p>
-            </div>
-            <div id="detail" inert aria-live="polite"></div>
-          </div>
-        </div>
+        <h1 class="sr">ACYZ.SPACE</h1>
         <div id="ringSpot"><button class="core" id="coreBtn" type="button"></button></div>
       </section>
 
       <main>
         <section class="wrap" aria-label="Tus números">
           <div class="panel evo" style="background:none;border:0;padding:0;min-height:0;margin-bottom:36px">
-            <div class="evo-head"><div><h2 class="wide">Tu patrimonio</h2><p id="mDiff"></p></div><span id="mRead"></span></div>
+            <div class="evo-head"><div><h2 class="wide">Tu patrimonio</h2><b id="mNet">…</b><p id="mDiff"></p></div><span id="mRead"></span></div>
             <div id="chNet"></div>
           </div>
           <div class="panels">
@@ -466,7 +437,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 
-      import { createStage } from './scene.js?v=3';
+      import { createStage } from './scene.js?v=4';
 
       const SUPABASE_URL = 'https://cegnqgqftdiramaoebsy.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_oOBGRvcqeH1QxFnG7zIY0g_A_eNAk6u';
@@ -588,9 +559,23 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       let stage = null;
       try { stage = createStage(canvas); } catch { document.body.classList.add('no-3d'); }
       const MAX_SLICES = 12;
+      const ICONS = {
+        finanzas: '<path d="M4 20V13M10 20V9M16 20V5M21 20H3"/>',
+        rayb: '<path d="M5 21V6l8-3v18M13 9l6 2v10M3 21h18M8.5 9v0M8.5 13v0M8.5 17v0"/>',
+        cc17: '<path d="M7 21V3h10v18M4 21h16M7 8h10M7 12.5h10M7 17h10"/>',
+        plan12: '<path d="M7 7v10M4 9.5v5M17 7v10M20 9.5v5M7 12h10"/>',
+        acyzlab: '<path d="M10 3v6l-5.4 9.3A1.8 1.8 0 0 0 6.200 21h11.600a1.800 1.800 0 0 0 1.600-2.700L14 9V3M8.500 3h7M7.500 15h9"/>',
+        plano: '<path d="M4 4h16v16H4zM4 11h6M14 4v7M14 15v5M10 11v3"/>',
+        recorridos: '<circle cx="12" cy="12" r="3"/><path d="M20 9.500C22 14 17 17 12 17S2 14 4 9.500M4 9.500 2.500 12M4 9.500l3 1"/>',
+        fundo: '<path d="M12 21v-9M12 12C12 7.500 9 5.500 4.500 5.500 4.500 10 7.500 12 12 12ZM12 14.500c0-4 2.700-5.500 7.500-5.500 0 4-3 5.500-7.500 5.500Z"/>',
+        ingles: '<path d="M4 5h16v11H10l-4.500 4V16H4zM8.500 9h7M8.500 12h4.500"/>',
+        personal: '<circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4 3.400-6.500 7.500-6.500s7.500 2.500 7.500 6.500"/>',
+        estudio: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
+        fitness: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+        otros: '<path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/>',
+      };
+      const iconFor = (a) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[a.id] || ICONS[a.cat] || ICONS.otros}</svg>`;
       const stageItems = () => apps.slice(0, MAX_SLICES).map((a) => ({ id: a.id, accent: getAppAccent(a) }));
-      const detailEl = document.getElementById('detail');
-      const heroMain = document.getElementById('heroMain');
       let openId = null;
       let closeTimer = null;
       let swapTimer = null;
@@ -616,45 +601,30 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       new ResizeObserver(placeStage).observe(document.body);
       addEventListener('resize', placeStage);
 
-      const latest = (src) => notifications.filter((n) => n.src === src).slice(0, 3);
+      const latest = (src) => notifications.filter((n) => n.src === src);
       // Adelanto de cada proyecto: lo más útil que se sabe de él sin entrar.
-      function detailHtml(app) {
-        let body = '';
-        if (app.id === 'finanzas') {
-          const p = badgeMeta.finParts || { subs: 0, fixed: 0, cuotas: 0 };
-          body = `<dl>
-            <div><dt>Patrimonio</dt><dd>${badgeMeta.finNetWorth === null ? '…' : fmtPen(badgeMeta.finNetWorth)}</dd></div>
-            <div><dt>Entró este mes</dt><dd class="up">${fmtPen(badgeMeta.finMonthInc)}</dd></div>
-            <div><dt>Salió este mes</dt><dd class="down">${fmtPen(badgeMeta.finMonthExp)}</dd></div>
-            <div><dt>Pagas cada mes</dt><dd>${fmtPen(p.subs + p.fixed + p.cuotas)}</dd></div></dl>`;
-        } else if (app.id === 'cc17' && badgeMeta.cc17Days) {
+      function previewHtml(app) {
+        if (app.id === 'finanzas') return `<b class="val">${badgeMeta.finNetWorth === null ? '…' : fmtPen(badgeMeta.finNetWorth)}</b>
+          <small class="extra">Entró <i class="up">${fmtPen(badgeMeta.finMonthInc)}</i></small><small class="extra">Salió <i class="down">${fmtPen(badgeMeta.finMonthExp)}</i></small>`;
+        if (app.id === 'cc17' && badgeMeta.cc17Days) {
           const top = Math.max(1, ...badgeMeta.cc17Days.map((d) => d.n));
-          const last = latest('cc17')[0];
-          body = `<div class="d-num">${badgeMeta.cc17Days.reduce((a, d) => a + d.n, 0)} <span>visitas en 14 días</span></div>
-            <div class="d-bars" aria-hidden="true">${badgeMeta.cc17Days.map((d, i) => `<i style="--i:${i};height:${Math.max(4, (d.n / top) * 100)}%"></i>`).join('')}</div>
-            ${last ? `<p>${esc(last.title)}, ${esc(ago(last.ts))}</p>` : ''}`;
-        } else {
-          const list = latest(app.id);
-          if (list.length) body = `<ul>${list.map((n) => `<li><b>${esc(n.title)}</b><span>${esc(ago(n.ts))}</span></li>`).join('')}</ul>`;
-          else if (['rayb', 'fundo', 'plan12'].includes(app.id)) body = '<p>Sin novedades por ahora.</p>';
+          return `<div class="d-bars" aria-hidden="true">${badgeMeta.cc17Days.map((d, i) => `<i style="--i:${i};height:${Math.max(5, (d.n / top) * 100)}%"></i>`).join('')}</div>
+            <small>${badgeMeta.cc17Days.reduce((a, d) => a + d.n, 0)} visitas en 14 días</small>`;
         }
-        return `<h2 class="wide">${esc(app.title)}</h2><p class="d-sub">${esc(app.sub || '')}</p>${body}`;
-      }
-      function renderDetail() {
-        const app = apps.find((a) => a.id === openId);
-        if (!app) return;
-        const html = detailHtml(app);
-        if (detailEl._html !== html) { detailEl._html = html; detailEl.innerHTML = html; }
+        const last = latest(app.id)[0];
+        if (last) return `<small class="clip">${esc(last.title)}</small><small class="extra">${esc(ago(last.ts))}</small>`;
+        return `<small class="clip">${esc(app.sub || '')}</small>`;
       }
       // El botón del centro cambia según la tajada: abre el proyecto o, en reposo, las novedades.
       const coreBtn = document.getElementById('coreBtn');
       function renderCore() {
         const app = apps.find((a) => a.id === openId);
         const n = notifications.length;
-        const html = app ? `<small>Abrir</small><b class="name">${esc(app.title)}</b>`
+        const html = app ? `<b class="name">${esc(app.title)}</b>${previewHtml(app)}<em>Abrir</em>`
           : n ? `<b>${n}</b><small>${n === 1 ? 'novedad' : 'novedades'}</small>` : '<b class="name">Al día</b><small>Sin novedades</small>';
         coreBtn.classList.toggle('go', !!app);
-        if (coreBtn._html !== html) { coreBtn._html = html; coreBtn.innerHTML = `<span>${html}</span>`; }
+        if (app) coreBtn.style.setProperty('--ac', getAppAccent(app));
+        if (coreBtn._html !== html) { coreBtn._html = html; coreBtn.innerHTML = `<span class="${coreBtn._id === openId ? '' : 'in'}">${html}</span>`; coreBtn._id = openId; }
       }
       coreBtn.addEventListener('click', () => {
         const app = apps.find((a) => a.id === openId);
@@ -669,21 +639,13 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         openId = id;
         stage?.hover(id);
         tagsEl.querySelectorAll('.tag').forEach((t) => t.classList.toggle('on', t.dataset.id === id));
-        heroMain.classList.toggle('has-detail', !!id);
-        detailEl.inert = !id;
         renderCore();
-        if (!id) return;
-        detailEl.style.setProperty('--ac', getAppAccent(apps.find((a) => a.id === id)));
-        renderDetail();
-        detailEl.classList.remove('show');
-        void detailEl.offsetWidth;
-        detailEl.classList.add('show');
       }
       const closeSoon = (ms = 2500) => { clearTimeout(closeTimer); closeTimer = setTimeout(() => focusApp(null), ms); };
       function renderTags() {
         const html = apps.slice(0, MAX_SLICES).map((a) => {
           const live = badgeFor(a);
-          return `<a class="tag ${live && a.id !== 'finanzas' ? 'new' : ''} ${a.id === openId ? 'on' : ''}" data-id="${esc(a.id)}" href="${esc(safeUrl(a.url))}" ${a.external ? 'target="_blank" rel="noreferrer"' : ''} style="--ac:${getAppAccent(a)}"><b>${esc(a.title)}</b><small>${esc(live || CAT_LABELS[a.cat] || '')}</small></a>`;
+          return `<a class="tag ${live && a.id !== 'finanzas' ? 'new' : ''} ${a.id === openId ? 'on' : ''}" data-id="${esc(a.id)}" href="${esc(safeUrl(a.url))}" ${a.external ? 'target="_blank" rel="noreferrer"' : ''} style="--ac:${getAppAccent(a)}">${iconFor(a)}<b>${esc(a.title)}</b><small>${esc(live || CAT_LABELS[a.cat] || '')}</small></a>`;
         }).join('');
         if (tagsEl._html === html) return;
         tagsEl._html = html;
@@ -718,8 +680,6 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
           else if (openId) closeSoon();
         });
         stageEl.addEventListener('pointerleave', () => { stage.point(0, 0); if (openId && lastPointer === 'mouse') closeSoon(); });
-        detailEl.addEventListener('pointerenter', () => clearTimeout(closeTimer));
-        detailEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') closeSoon(); });
         // Con el dedo, el primer toque abre la tajada y el segundo entra al proyecto.
         stageEl.addEventListener('click', (e) => {
           if (!isUnlocked || (e.detail === 0 && e.target.closest('.tag'))) return;
@@ -878,7 +838,6 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         }
         stage?.setProjects(stageItems());
         renderTags();
-        renderDetail();
         renderCore();
         projGrid.querySelectorAll('[data-live]').forEach((el) => {
           const app = apps.find((a) => a.id === el.dataset.live);
@@ -1407,10 +1366,6 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { threshold: 0.25 });
         document.querySelectorAll('.panel').forEach((el) => io.observe(el));
       }
-      function updateGreeting() {
-        const h = new Date().getHours();
-        document.getElementById('greetTxt').textContent = h < 12 ? 'Buenos días, Cristhian' : h < 19 ? 'Buenas tardes, Cristhian' : 'Buenas noches, Cristhian';
-      }
       function revealGateDOM() {
         appView.classList.remove('unlocked', 'entered');
         document.body.classList.remove('is-owner');
@@ -1429,9 +1384,8 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         appView.classList.remove('entered');
         void appView.offsetWidth;
         appView.classList.add('entered');
-        updateGreeting();
-        watchCharts();
 
+        watchCharts();
         const av = session.user.user_metadata?.avatar_url;
         const avEl = document.getElementById('userAvatar');
         if (av) { avEl.src = av; avEl.classList.add('show'); }

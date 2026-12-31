@@ -46,27 +46,30 @@ class Sector {
     const n = 6 * 2 * (SEG + 1) + 12;
     this.pos = new Float32Array(n * 3);
     this.nor = new Float32Array(n * 3);
+    this.inf = new Float32Array(n * 4); // radio, distancia a cada lado y si es la cara de frente
     const idx = [];
     for (let e = 0; e < 6; e++) for (let s = 0; s < SEG; s++) {
       const a = e * 2 * (SEG + 1) + s * 2;
-      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
     }
     const c = 12 * (SEG + 1);
-    for (let k = 1; k < 5; k++) idx.push(c, c + k, c + k + 1, c + 6, c + 6 + k + 1, c + 6 + k);
+    for (let k = 1; k < 5; k++) idx.push(c, c + k + 1, c + k, c + 6, c + 6 + k, c + 6 + k + 1);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(this.nor, 3));
+    g.setAttribute('aInf', new THREE.BufferAttribute(this.inf, 4));
     g.setIndex(idx);
     this.mesh = new THREE.Mesh(g, material);
     this.mesh.frustumCulled = false;
   }
   /** Ángulos en sentido horario desde arriba. */
   set(a0, a1, ri, ro) {
-    const { depth: d, bevel: b, gap, pos, nor } = this;
+    const { depth: d, bevel: b, gap, pos, nor, inf } = this;
     const P = [[ri + b, d / 2], [ro - b, d / 2], [ro, d / 2 - b], [ro, -d / 2], [ri, -d / 2], [ri, d / 2 - b]];
     const cut = (r) => Math.min((a1 - a0) / 2, Math.asin(Math.min(1, gap / 2 / r)));
-    let o = 0;
-    const put = (r, z, a, nr, nz, nt) => {
+    let o = 0, f = 0;
+    const put = (r, z, a, nr, nz, nt, front = 0) => {
+      inf[f++] = r; inf[f++] = r * (a - a0) - gap / 2; inf[f++] = r * (a1 - a) - gap / 2; inf[f++] = front;
       const s = Math.sin(a), c = Math.cos(a);
       pos[o] = r * s; pos[o + 1] = r * c; pos[o + 2] = z;
       nor[o] = nr * s + nt * c; nor[o + 1] = nr * c - nt * s; nor[o + 2] = nz;
@@ -78,13 +81,48 @@ class Sector {
       const nr = -(q[1] - p[1]) / l, nz = (q[0] - p[0]) / l;
       for (let s = 0; s <= SEG; s++) for (const v of [p, q]) {
         const k = cut(v[0]);
-        put(v[0], v[1], lerp(a0 + k, a1 - k, s / SEG), nr, nz, 0);
+        put(v[0], v[1], lerp(a0 + k, a1 - k, s / SEG), nr, nz, 0, e === 0 ? 1 : 0);
       }
     }
     for (const side of [0, 1]) for (const v of P) put(v[0], v[1], side ? a1 - cut(v[0]) : a0 + cut(v[0]), 0, 0, side ? 1 : -1);
     this.mesh.geometry.attributes.position.needsUpdate = true;
     this.mesh.geometry.attributes.normal.needsUpdate = true;
+    this.mesh.geometry.attributes.aInf.needsUpdate = true;
   }
+}
+
+// Material de las tajadas: panel grabado, marcas finas en el borde y luz del color del proyecto
+function sliceMaterial(accent, envMap) {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.5, envMap, envMapIntensity: 0.012 });
+  const u = { uAc: { value: accent }, uRo: { value: 1 }, uOpen: { value: 0 }, uLit: { value: 0 }, uFine: { value: 1 } };
+  m.userData.u = u;
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aInf; varying vec4 vInf;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvInf = aInf;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec4 vInf; uniform vec3 uAc; uniform float uRo, uOpen, uLit, uFine;
+        float ln(float d, float w){ float p = fwidth(d); return 1. - smoothstep(w, w + p * 1.3, abs(d)); }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (vInf.w > .5) {
+          float r = vInf.x, side = min(vInf.y, vInf.z);
+          float t = clamp((r - ${RI.toFixed(3)}) / (uRo - ${RI.toFixed(3)}), 0., 1.);
+          diffuseColor.rgb *= mix(.62, 1.2, t);
+          // luz del proyecto que sube desde el borde interior
+          totalEmissiveRadiance += uAc * uLit * pow(1. - t, 2.4) * (.12 + .15 * uOpen);
+          // panel grabado dentro de la tajada
+          float b = min(side, min(r - ${(RI + 0.045).toFixed(3)}, uRo - .066 - r)) - .018;
+          totalEmissiveRadiance += mix(vec3(.3, .36, .5), uAc, .25 + .55 * uOpen) * ln(b, .0008) * uFine * (.16 + .3 * uOpen);
+          diffuseColor.rgb *= b > 0. ? mix(1., .8, uFine) : 1.;
+          // marcas finas en la banda exterior
+          float mid = (vInf.y - vInf.z) * .5 / r;
+          float q = mid / .0291;
+          float tick = 1. - smoothstep(.07, .07 + fwidth(q) * 1.2, abs(fract(q) - .5));
+          float band = step(uRo - .05, r) * step(r, uRo - .026) * step(.026, side);
+          totalEmissiveRadiance += mix(vec3(.34, .4, .54), uAc, uLit * (.35 + .65 * uOpen)) * tick * band * (.3 + .7 * uOpen);
+        }`);
+  };
+  return m;
 }
 
 export function createStage(canvas) {
@@ -131,7 +169,7 @@ export function createStage(canvas) {
   });
 
   // ---------- Tajadas ----------
-  const BODY = new THREE.Color(0x2a3347), BODY_ON = new THREE.Color(0x4a587c), OFF = new THREE.Color(0x333946);
+  const BODY = new THREE.Color(0x222a3c), BODY_ON = new THREE.Color(0x333e5c), OFF = new THREE.Color(0x333946);
   let slices = [];
   let signature = '';
   function setProjects(list) {
@@ -140,7 +178,7 @@ export function createStage(canvas) {
     signature = sig;
     slices.forEach((s) => [s.body, s.strip].forEach((x) => { ring.remove(x.mesh); x.mesh.geometry.dispose(); x.mesh.material.dispose(); }));
     slices = list.map((p, i) => {
-      const body = new Sector(new THREE.MeshStandardMaterial({ color: BODY, roughness: 0.4, metalness: 0.5, envMap, envMapIntensity: 0.012 }));
+      const body = new Sector(sliceMaterial(new THREE.Color(p.accent), envMap));
       const strip = new Sector(new THREE.MeshBasicMaterial(), 0.01, 0.002);
       ring.add(body.mesh, strip.mesh);
       return { id: p.id, i, open: 0, body, strip, accent: new THREE.Color(p.accent), a0: 0, a1: 0, mid: 0 };
@@ -171,6 +209,11 @@ export function createStage(canvas) {
       s.mid = (s.a0 + s.a1) / 2;
       const ro = lerp(RI + 0.05, RO, k) + s.open * 0.075;
       s.body.set(s.a0, s.a1, RI, ro);
+      const u = s.body.mesh.material.userData.u;
+      u.uRo.value = ro;
+      u.uOpen.value = s.open;
+      u.uLit.value = lit;
+      u.uFine.value = spot.r < 230 ? 0 : 1; // en celular el panel grabado estorbaría a los nombres
       s.strip.set(s.a0, s.a1, RI + 0.012, RI + 0.026 + s.open * 0.012);
       const z = s.open * 0.1 - (1 - k) * 0.3;
       s.body.mesh.position.z = z;
@@ -299,7 +342,7 @@ export function createStage(canvas) {
   return {
     setProjects,
     /** Dónde va el centro del aro y su radio, en píxeles dentro del lienzo. */
-    place(x, y, r, logoAt) { spot = { x, y, r }; brand = logoAt || null; wake(); },
+    place(x, y, r, logoAt) { spot = { x, y, r }; dirty = true; brand = logoAt || null; wake(); },
     /** Tajada bajo el puntero, 'centro' si está sobre el logo, o null. */
     pick(clientX, clientY) {
       const b = canvas.getBoundingClientRect();
