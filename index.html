@@ -8,7 +8,7 @@
     <meta name="description" content="Espacio privado de proyectos." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
-    <link rel="modulepreload" href="./scene.js?v=4" />
+    <link rel="modulepreload" href="./scene.js?v=5" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
@@ -66,42 +66,46 @@ a{color:inherit;text-decoration:none}
 .in .d-bars i{animation:up .6s var(--ease) calc(.1s + var(--i)*20ms) backwards}
 .no-3d .core{width:220px}
 .topbar{opacity:0;transition:opacity .4s}.entered .topbar{opacity:1}
-.gate .logo{opacity:0;transition:opacity .4s}.entered .logo{opacity:1}
+.gate-brand{opacity:0;transition:opacity .4s}.entered .gate-brand{opacity:1}
 
 /* ---------- Carga ---------- */
-#preloader{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;justify-content:flex-end;padding:var(--pad);background:linear-gradient(transparent 45%,rgba(11,14,20,.88));transition:opacity .7s var(--ease),visibility 0s .7s}
+#preloader{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;justify-content:flex-end;padding:var(--pad);transition:opacity .7s var(--ease),visibility 0s .7s}
 #preloader.is-open{opacity:0;visibility:hidden}
 .pre-word{display:flex;font-stretch:125%;font-weight:800;font-size:clamp(28px,4.6vw,72px);line-height:1;letter-spacing:-.025em;overflow:hidden;padding-bottom:.06em}
 .pre-word i{font-style:normal;display:block;transform:translateY(112%)}
-#preloader.run .pre-word i{animation:rise calc(var(--dur)*.3) var(--ease) calc(var(--dur)*(.06 + var(--n)*.035)) forwards}
+#preloader.run .pre-word i{animation:rise calc(var(--dur)*.18) var(--ease) calc(var(--dur)*(.05 + var(--n)*.018)) forwards}
 #preloader.is-open .pre-word{transform:translateY(24px);transition:transform .7s var(--ease)}
+/* Al nacer el aro, los textos de carga se retiran */
+#preloader.run>:not(.pre-logo){animation:leave .5s var(--ease) calc(var(--dur)*.61) forwards}
+#preloader.quick>*{visibility:hidden}
+@keyframes leave{to{opacity:0;transform:translateY(14px)}}
 @keyframes rise{to{transform:none}}
 #preloader{cursor:pointer}
 .no-3d .pre-logo{display:block}.pre-logo{display:none;width:150px;margin:auto}
 .pre-line{height:3px;margin:clamp(16px,2.4vw,30px) 0 14px;background:var(--line);overflow:hidden}
 .pre-line i{display:block;height:100%;background:linear-gradient(90deg,var(--acc-deep),var(--acc),var(--acc-soft));transform:scaleX(0);transform-origin:left}
-#preloader.run .pre-line i{animation:fill var(--dur) cubic-bezier(.45,.05,.25,1) forwards}
+#preloader.run .pre-line i{animation:fill calc(var(--dur)*.62) cubic-bezier(.45,.05,.25,1) forwards}
 #preloader[data-mode=denied] .pre-line i{background:var(--red)}
 @keyframes fill{to{transform:scaleX(1)}}
 .pre-foot{display:flex;justify-content:space-between;align-items:baseline;color:var(--ink2);font-size:clamp(14px,1.3vw,18px)}
 .pre-foot b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 
 /* ---------- Entrada privada ---------- */
-#gateView{position:relative;z-index:20;min-height:100svh;display:grid;grid-template-columns:minmax(300px,430px) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center;padding:var(--pad);pointer-events:none}
-#gateSpot{height:min(76svh,780px)}
+#gateView{position:relative;z-index:20;height:100svh;min-height:540px;display:grid;align-items:center;pointer-events:none}
+#gateSpot{height:min(calc(100svh - 100px),900px);min-height:460px}
 #gateView.hidden{display:none}
-.gate{width:min(430px,100%);pointer-events:auto}
-.gate>*:not(.logo){opacity:0}
-#gateView.entered .gate>*:not(.logo){animation:in .8s var(--ease) .1s forwards}
-@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.gate svg.logo{width:84px;margin-bottom:26px}
-.gate h1{font-size:clamp(34px,4.4vw,54px);line-height:1.02}
-.gate p{margin:16px 0 30px;color:var(--ink2);font-size:17px;max-width:36ch}
-.btn-google{width:100%;height:56px;border:0;border-radius:12px;background:var(--ink);color:#0B0E14;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;transition:background .2s}
-.btn-google:hover{background:#fff}
-.btn-google:disabled{opacity:.65;cursor:wait}
-.gate-alert{display:none;margin-top:14px;padding:13px 15px;border-radius:12px;background:#35141B;border:1px solid #7A2435;color:#FFB9C3;font-size:14px}
+.gate-brand{position:absolute;top:0;left:var(--pad);height:68px}
+#loginBtn svg:first-child{width:calc(var(--r)*.13px);min-width:26px;margin:0 0 .5em}
+#loginBtn>span{padding:0 6%}
+.core em.g-in{font-size:max(14px,calc(var(--r)*.042px));display:flex;align-items:center;gap:.55em;background:var(--ink);color:#0B0E14;white-space:nowrap;padding:.6em 1.1em}
+.core:hover em.g-in{background:#fff}.g-in svg{width:1.25em!important;height:1.25em;margin:0!important;min-width:0!important}.g-in span{display:inline!important;padding:0!important}
+#loginBtn:hover{box-shadow:inset 0 0 0 4px var(--acc),inset 0 0 0 11px #10141D,inset 0 0 0 12px rgba(253,104,166,.55)}
+#loginBtn:disabled{opacity:.7;cursor:wait}
+.gate-alert{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(440px,calc(100% - 32px));text-align:center;pointer-events:auto;padding:13px 15px;border-radius:12px;background:#35141B;border:1px solid #7A2435;color:#FFB9C3;font-size:14px}
 .gate-alert.show{display:block}
+.login-low{display:none;position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));height:56px;border:0;border-radius:14px;background:var(--ink);color:#0B0E14;font-size:16px;font-weight:700;align-items:center;justify-content:center;gap:11px;cursor:pointer;pointer-events:auto;opacity:0;transform:translateY(16px);transition:opacity .5s .2s,transform .6s var(--ease) .2s}
+.entered .login-low{opacity:1;transform:none}
+.login-low:active{background:#fff}.login-low:disabled{opacity:.7}
 
 /* ---------- Panel ---------- */
 #appView{display:none;position:relative;z-index:20;pointer-events:none}
@@ -246,8 +250,12 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
   .core .extra{display:none}
   .tag b{font-size:12px}.tag.on{max-width:84px}.tag.on b{font-size:14px}.tag.on small{font-size:12px}
   .tag.new b::after{width:6px;height:6px;margin-left:4px}
-  #gateView{grid-template-columns:1fr;align-content:start;gap:18px}
-  #gateSpot{order:-1;height:min(88vw,46svh)}
+  #gateSpot{height:min(calc(100vw - 8px),calc(100svh - 190px),640px);min-height:0}
+  #gateView{padding:68px 0 96px}
+  .login-low{display:flex;max-width:440px;margin:0 auto}
+  .core em.g-in{display:none}
+  #loginBtn b.name{font-size:max(15px,calc(var(--r)*.07px))}
+  .gate-alert{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
     </style>
   </head>
@@ -263,19 +271,27 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
     </div>
 
     <section id="gateView">
-      <div class="gate">
-        <svg class="logo" viewBox="40 40 1466 1270" aria-hidden="true"><polygon points="779,58 1125,648 1000,620 957,550 693,550 742,459 905,459 779,241 557,620 433,648" fill="#ff0476"/><polygon points="445,667 565,643 779,766 998,643 1113,667 779,860" fill="#fe2484"/><polygon points="440,694 767,881 767,1260 685,1128 685,925 520,832" fill="#cb025b"/><polygon points="409,690 540,916 460,965 409,877 221,1198 591,1198 545,1113 626,1068 753,1291 60,1291" fill="#cb0259"/><polygon points="791,881 1142,680 1204,787 967,1198 1320,1198 1477,1291 804,1291 1085,804 870,929 870,1128 791,1263" fill="#ffffff"/><polygon points="1218,809 1486,1269 1323,1172 1163,901" fill="#fd68a6"/></svg>
-        <h1 class="wide">Espacio privado</h1>
-        <p>Aquí solo entra su dueño. Usa la cuenta autorizada para continuar.</p>
-        <button class="btn-google" id="loginBtn" type="button"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+      <div class="brand gate-brand"><svg  viewBox="40 40 1466 1270" aria-hidden="true"><polygon points="779,58 1125,648 1000,620 957,550 693,550 742,459 905,459 779,241 557,620 433,648" fill="#ff0476"/><polygon points="445,667 565,643 779,766 998,643 1113,667 779,860" fill="#fe2484"/><polygon points="440,694 767,881 767,1260 685,1128 685,925 520,832" fill="#cb025b"/><polygon points="409,690 540,916 460,965 409,877 221,1198 591,1198 545,1113 626,1068 753,1291 60,1291" fill="#cb0259"/><polygon points="791,881 1142,680 1204,787 967,1198 1320,1198 1477,1291 804,1291 1085,804 870,929 870,1128 791,1263" fill="#ffffff"/><polygon points="1218,809 1486,1269 1323,1172 1163,901" fill="#fd68a6"/></svg><span class="wide">ACYZ.SPACE</span></div>
+      <h1 class="sr">Espacio privado</h1>
+      <div id="gateSpot">
+        <button class="core" id="loginBtn" type="button" aria-label="Ingresar con Google"><span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <b class="name">Espacio privado</b>
+          <em class="g-in"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
               <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
               <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-            </svg><span id="loginBtnTxt">Ingresar con Google</span></button>
-        <div class="gate-alert" id="gateAlert" role="alert"></div>
+            </svg><span class="login-txt" data-txt="Ingresar">Ingresar</span></em>
+        </span></button>
       </div>
-      <div id="gateSpot"><button class="core" id="gateCore" type="button" aria-label="Ingresar con Google"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
+      <button class="login-low" id="loginLow" type="button"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg><span class="login-txt" data-txt="Ingresar con Google">Ingresar con Google</span></button>
+      <div class="gate-alert" id="gateAlert" role="alert"></div>
     </section>
 
     <div id="appView">
@@ -437,7 +453,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 
-      import { createStage } from './scene.js?v=4';
+      import { createStage } from './scene.js?v=5';
 
       const SUPABASE_URL = 'https://cegnqgqftdiramaoebsy.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_oOBGRvcqeH1QxFnG7zIY0g_A_eNAk6u';
@@ -541,7 +557,13 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       const appView = document.getElementById('appView');
       const gateAlert = document.getElementById('gateAlert');
       const loginBtn = document.getElementById('loginBtn');
-      const loginBtnTxt = document.getElementById('loginBtnTxt');
+      // En celular hay un segundo botón abajo; los dos hacen y dicen lo mismo
+      const loginLow = document.getElementById('loginLow');
+      const setLogin = (busy) => {
+        loginBtn.disabled = loginLow.disabled = busy;
+        document.querySelectorAll('.login-txt').forEach((el) => { el.textContent = busy ? 'Conectando…' : el.dataset.txt; });
+      };
+      loginLow.addEventListener('click', () => loginBtn.click());
       const projGrid = document.getElementById('projGrid');
       const notifDrawer = document.getElementById('notifDrawer');
       const drawerBg = document.getElementById('drawerBg');
@@ -594,9 +616,9 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         const top = b.top + scrollY;
         stageEl.style.height = `${Math.max(innerHeight, Math.round(top + b.height + 24))}px`;
         document.documentElement.style.setProperty('--r', Math.min(b.width, b.height) / 2);
-        const l = document.querySelector(el.id === 'ringSpot' ? '.brand svg' : '.gate .logo').getBoundingClientRect();
+        const l = document.querySelector(el.id === 'ringSpot' ? '.brand svg' : '.gate-brand svg').getBoundingClientRect();
         // 881/… es la altura del eje del logo dentro de su dibujo
-        stage?.place(b.left + b.width / 2, top + b.height / 2, Math.min(b.width, b.height) / 2, { x: l.left + l.width / 2, y: l.top + (el.id === 'ringSpot' ? 0 : scrollY) + l.height * ((881 - 40) / 1270), w: l.width });
+        stage?.place(b.left + b.width / 2, top + b.height / 2, Math.min(b.width, b.height) / 2, { x: l.left + l.width / 2, y: l.top + 0 + l.height * ((881 - 40) / 1270), w: l.width });
       }
       new ResizeObserver(placeStage).observe(document.body);
       addEventListener('resize', placeStage);
@@ -632,7 +654,6 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       });
       coreBtn.addEventListener('pointerenter', () => { clearTimeout(closeTimer); clearTimeout(swapTimer); swapId = null; });
       coreBtn.addEventListener('pointerleave', (e) => { if (openId && e.pointerType === 'mouse') closeSoon(); });
-      document.getElementById('gateCore').addEventListener('click', () => loginBtn.click());
       function focusApp(id) {
         clearTimeout(closeTimer);
         if (id === openId) return;
@@ -703,7 +724,8 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         if (!apps.length) apps = mode === 'owner' ? loadLocalApps() : DEFAULT_APPS.map((a) => ({ ...a }));
         // Al volver desde un proyecto la carga es corta; la primera vez se ve completa.
         const quick = cameBack() && mode === 'owner';
-        const seconds = quick || !stage ? 1.5 : 5.2;
+        const seconds = !stage ? 1.5 : quick ? 1.9 : 5.1;
+        preloader.classList.toggle('quick', quick);
         window.scrollTo(0, 0);
         preloader.dataset.mode = mode;
         preloader.style.setProperty('--dur', `${seconds}s`);
@@ -718,7 +740,8 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         void preloader.offsetWidth;
         preloader.classList.add('run');
         preNote.textContent = mode === 'owner' ? 'Bienvenido, Cristhian' : mode === 'denied' ? 'Cuenta sin permiso' : 'Espacio privado';
-        const onProgress = (p) => { preCount.textContent = String(Math.round(p * 100)); };
+        // La cuenta termina cuando nace el aro: desde ahí el protagonista es él
+        const onProgress = (p) => { preCount.textContent = String(Math.round(Math.min(1, p / 0.62) * 100)); };
         if (stage) {
           stage.setProjects(stageItems());
           // Si la pestaña queda en segundo plano el dibujo se pausa; la entrada no puede depender de eso.
@@ -1373,6 +1396,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         gateView.classList.remove('hidden', 'entered');
         void gateView.offsetWidth;
         gateView.classList.add('entered');
+        setLogin(false);
       }
       function revealAppDOM(session) {
         currentSession = session;
@@ -1443,16 +1467,14 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
       });
 
       loginBtn.addEventListener('click', async () => {
-        loginBtn.disabled = true;
-        loginBtnTxt.textContent = 'Conectando con Google...';
+        setLogin(true);
         gateAlert.classList.remove('show');
         const { error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
           options: { redirectTo: window.location.origin + '/', queryParams: { prompt: 'select_account' } },
         });
         if (error) {
-          loginBtn.disabled = false;
-          loginBtnTxt.textContent = 'Ingresar con Google';
+          setLogin(false);
           gateAlert.textContent = 'No se pudo iniciar sesión: ' + error.message;
           gateAlert.classList.add('show');
         }

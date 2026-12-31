@@ -168,6 +168,25 @@ export function createStage(canvas) {
     return { s, a, w };
   });
 
+  // ---------- Punto del que nace el aro, y ondas de pulso ----------
+  const pulse = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 2.7), new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uDot: { value: 0 }, uA: { value: new THREE.Vector2() }, uB: { value: new THREE.Vector2() } }, // ondas: radio y fuerza
+    vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `
+      varying vec2 p; uniform float uDot; uniform vec2 uA, uB;
+      float wave(float r, vec2 w){ float d = r - w.x; float f = fwidth(r); return w.y * (exp(-max(-d, 0.) * 13.) * step(d, 0.) * .4 + (1. - smoothstep(f, f * 2.5, abs(d)))); }
+      void main(){
+        float r = length(p);
+        float dot_ = uDot > 0. ? (1. - smoothstep(uDot - fwidth(r), uDot + fwidth(r), r)) + .55 * exp(-r / (uDot * 1.6)) : 0.;
+        gl_FragColor = vec4(1., .016, .463, clamp(dot_ + (wave(r, uA) + wave(r, uB)) * (1. - smoothstep(1.02, 1.3, r)), 0., 1.));
+      }`,
+  }));
+  pulse.position.z = 0.1;
+  pulse.renderOrder = 5;
+  root.add(pulse);
+  const PINK = new THREE.Color(0xff0476);
+
   // ---------- Tajadas ----------
   const BODY = new THREE.Color(0x222a3c), BODY_ON = new THREE.Color(0x333e5c), OFF = new THREE.Color(0x333946);
   let slices = [];
@@ -189,7 +208,7 @@ export function createStage(canvas) {
 
   let hover = null, dirty = true;
   const markPos = { a: 0, w: 0 };
-  function layout(fan, dt) {
+  function layout(age, dt) {
     const n = slices.length;
     if (!n) return;
     const step = TAU / n;
@@ -203,11 +222,12 @@ export function createStage(canvas) {
     const rest = -step / 2;
     const shift = den > 0 ? lerp(rest, num / den, Math.min(1, den)) : rest;
     slices.forEach((s, i) => {
-      const k = outExpo((fan * (1.1 + n * 0.09) - i * 0.09) / 1.1);
-      s.a0 = (raw[i][0] + shift) * k;
-      s.a1 = (raw[i][1] + shift) * k;
+      // Primero es un anillo fino; después cada tajada crece hacia afuera, una tras otra
+      const k = outExpo((age - 0.5 - i * (0.62 / n)) / 0.8);
+      s.a0 = raw[i][0] + shift;
+      s.a1 = raw[i][1] + shift;
       s.mid = (s.a0 + s.a1) / 2;
-      const ro = lerp(RI + 0.05, RO, k) + s.open * 0.075;
+      const ro = lerp(RI + 0.03, RO, k) + s.open * 0.075;
       s.body.set(s.a0, s.a1, RI, ro);
       const u = s.body.mesh.material.userData.u;
       u.uRo.value = ro;
@@ -215,12 +235,13 @@ export function createStage(canvas) {
       u.uLit.value = lit;
       u.uFine.value = spot.r < 230 ? 0 : 1; // en celular el panel grabado estorbaría a los nombres
       s.strip.set(s.a0, s.a1, RI + 0.012, RI + 0.026 + s.open * 0.012);
-      const z = s.open * 0.1 - (1 - k) * 0.3;
+      const z = s.open * 0.1 - (1 - k) * 0.12;
       s.body.mesh.position.z = z;
       s.strip.mesh.position.z = z + 0.067;
-      s.body.mesh.visible = s.strip.mesh.visible = k > 0.01;
+      s.body.mesh.visible = s.strip.mesh.visible = age > 0;
       s.body.mesh.material.color.lerpColors(BODY, BODY_ON, s.open);
       s.strip.mesh.material.color.lerpColors(OFF, s.accent, lit * (0.7 + 0.3 * s.open));
+      if (k < 1) s.strip.mesh.material.color.lerp(PINK, 1 - k);
     });
     const on = slices.find((s) => s.id === hover);
     const f = Math.min(1, dt * 9);
@@ -247,10 +268,8 @@ export function createStage(canvas) {
     wake();
   }
   new ResizeObserver(resize).observe(canvas);
-  function frameCamera(k) {
-    const vh = Math.min(innerHeight, H);
-    const cx = lerp(W / 2, spot.x, k), cy = lerp(vh * 0.42, spot.y, k);
-    const r = lerp(Math.min(W * 0.46, vh * 0.34), spot.r, k);
+  function frameCamera() {
+    const { x: cx, y: cy, r } = spot;
     Object.assign(view, { cx, cy, r });
     camera.position.set(0, 0, ((VIEW / r) * (H / 2)) / Math.tan(THREE.MathUtils.degToRad(12)));
     camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
@@ -258,10 +277,10 @@ export function createStage(canvas) {
   }
 
   // ---------- Bucle: se detiene si no se ve ----------
-  const FAN0 = 2.2; // segundo en que el aro empieza a abrirse
+  const BORN = 3.15; // segundo en que el aro nace del punto
   const build = { t: 0, len: 5.2, quick: false, running: false, done: false, resolve: null, onProgress: null };
-  let since = 9;
-  let litGoal = 0, lit = 0, fanGoal = 1, spin = 0;
+  let since = 9, rest = 0, colour = 0;
+  let litGoal = 0, lit = 0, spin = 0;
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   const listeners = new Set();
   let raf = 0, last = 0, visible = true;
@@ -272,55 +291,71 @@ export function createStage(canvas) {
     last = now;
     if (build.running) build.t += Math.min(0.2, real);
     const t = build.t;
-    const start = build.quick ? 0 : FAN0;
-    const fan = build.done ? 1 : clamp01((t - start) / (build.quick ? 1.1 : 1.9));
-    const move = build.done ? 1 : inOut((t - (build.len - 1.5)) / 1.5);
-    const snap = build.quick || build.done || t > 1.75;
+    const age = build.done ? 99 : t - (build.quick ? 0.15 : BORN); // edad del aro
+    const born = age <= 0 ? 0 : 1 - Math.pow(1 - clamp01(age / 0.85), 4);
+    const snap = build.quick || build.done || t > 1.35;
     lit += ((snap ? litGoal : 0) - lit) * Math.min(1, dt * 3.5);
+
+    colour += ((snap ? 1 : 0) - colour) * Math.min(1, dt * 5);
 
     // Logo: las piezas llegan de lejos, encajan y se enciende el color
     logo.parts.forEach((p) => {
-      const a = build.quick || build.done ? 0 : 1 - outExpo((t - 0.1 - p.i * 0.11) / 1.5);
-      p.mesh.position.copy(p.dir).multiplyScalar(a * 1.9);
-      p.mesh.position.z = a * (p.i % 2 ? 2.4 : -2.4);
+      const a = build.quick || build.done ? 0 : 1 - outExpo((t - 0.05 - p.i * 0.07) / 1.15);
+      p.mesh.position.copy(p.dir).multiplyScalar(a * 1.1);
+      p.mesh.position.z = a * (p.i % 2 ? 1.2 : -1.2);
       p.mesh.rotation.set(a * 2.2, a * -2.8, a * 1.4);
       p.mesh.scale.setScalar(Math.max(0.001, 1 - a));
-      p.face.color.lerpColors(p.dim, p.vivid, lit);
+      p.face.color.lerpColors(p.dim, p.vivid, colour);
       p.side.color.copy(p.face.color);
       p.side.emissive.copy(p.face.color).multiplyScalar(0.18);
     });
     spin += (dt * TAU) / 15;
     // Gira completo, pero se demora cuando está de frente para que siempre se lea
-    const lead = build.quick || build.done ? 0 : Math.pow(1 - clamp01(t / 2.4), 3) * -TAU * 1.5;
+    const lead = build.quick || build.done ? 0 : Math.pow(1 - clamp01(t / 1.8), 3) * -TAU;
     logo.group.rotation.y = spin - 0.86 * Math.sin(spin) + lead;
 
-    let moving = fan < 1 || dirty;
+    let moving = !build.done || dirty;
     slices.forEach((s) => {
       const goal = hover === s.id ? 1 : 0;
       if (Math.abs(goal - s.open) > 0.001) { s.open += (goal - s.open) * Math.min(1, dt * 8.5); moving = true; } else s.open = goal;
     });
-    if (moving || Math.abs(lit - litGoal) > 0.004 || hover || markPos.w > 0.01) layout(fan * fanGoal, dt);
+    if (moving || Math.abs(lit - litGoal) > 0.004 || hover || markPos.w > 0.01) layout(age, dt);
     dirty = false;
     inner.rotation.z -= dt * 0.22;
-    inner.visible = fan > 0;
-    const grow = outExpo(fan) * (0.12 + 0.88 * lit);
-    if (fan < 1 || Math.abs(lit - litGoal) > 0.002 || !arcs.ready) { arcs.forEach((q) => q.s.set(q.a, q.a + Math.max(0.001, q.w * grow), 0.528, 0.535)); arcs.ready = build.done; }
-    ticks.material.opacity = fan * lerp(0.16, 0.34, lit);
-    ring.rotation.z = (1 - outExpo(fan)) * 0.9;
+    inner.visible = age > 0.3;
+    const grow = outExpo((age - 0.3) / 1.2) * (0.12 + 0.88 * lit);
+    if (!build.done || Math.abs(lit - litGoal) > 0.002 || !arcs.ready) { arcs.forEach((q) => q.s.set(q.a, q.a + Math.max(0.001, q.w * grow), 0.528, 0.535)); arcs.ready = build.done; }
+    ticks.material.opacity = clamp01((age - 0.9) / 0.8) * lerp(0.16, 0.34, lit);
+    ring.scale.setScalar(Math.max(0.0001, born));
+    ring.rotation.z = (1 - outExpo(age / 1.7)) * 1.1;
+    // El punto rosa late donde estaba el logo y se abre en onda al nacer el aro
+    const pu = pulse.material.uniforms;
+    const wait = build.done || build.quick ? -1 : t - (BORN - 0.75);
+    pu.uDot.value = age > 0 ? 0.034 * Math.max(0, 1 - age / 0.25) : wait > 0 ? 0.034 * outExpo(wait / 0.35) * (1 + 0.28 * Math.sin(wait * 13)) : 0;
+    if (!build.done) pu.uA.value.set(born * 1.25, age > 0 ? 0.75 * Math.max(0, 1 - age / 1.1) : 0);
+    // En la entrada privada el aro respira: dos ondas suaves que salen del centro
+    if (build.done) {
+      rest += dt;
+      [pu.uA, pu.uB].forEach((q, i) => {
+        const c = ((rest + i * 0.55) % 3.6) / 2.4;
+        q.value.set(0.42 + 0.88 * (1 - Math.pow(1 - clamp01(c), 2)), litGoal || c > 1 ? 0 : (i ? 0.2 : 0.42) * Math.sin(Math.min(1, c * 5) * Math.PI / 2) * (1 - c));
+      });
+    } else pu.uB.value.y = 0;
 
     pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 3);
     pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 3);
     root.rotation.set(-0.1 + pointer.sy * 0.09, -0.17 + pointer.sx * 0.12, 0);
     root.updateMatrixWorld();
-    frameCamera(move);
+    frameCamera();
     // El logo deja el centro libre y vuela hasta la cabecera
-    const fly = build.done ? 1 : inOut((t - (build.len - 1.75)) / 1.6);
+    const fly = build.done || build.quick ? 1 : inOut((t - 1.65) / 0.95);
     if (build.done) since += dt;
     logo.group.visible = since < 0.45;
     if (brand && logo.group.visible) {
       const px = VIEW / view.r;
+      const logoSize = (Math.min(150, view.r * 0.5) * px) / 0.823; // discreto: 150 px de ancho como máximo
       logo.group.position.set(fly * (brand.x - view.cx) * px, fly * (view.cy - brand.y) * px, 0.1 * (1 - fly));
-      logo.group.scale.setScalar(lerp(build.quick ? 1 : lerp(1.75, 1, inOut((t - 1.7) / 1.1)), (brand.w * px) / 0.823, fly));
+      logo.group.scale.setScalar(lerp(logoSize, (brand.w * px) / 0.823, fly));
       logo.group.rotation.y = lerp(logo.group.rotation.y, 0, fly);
     }
     renderer.render(scene, camera);
@@ -361,10 +396,12 @@ export function createStage(canvas) {
     },
     /** Muestra la carga completa (o la corta) y termina con el aro en su sitio. */
     build({ quick = false, lit: on = false, onProgress } = {}) {
-      Object.assign(build, { t: 0, quick, len: quick ? 1.5 : 5.2, running: true, done: false, onProgress });
+      Object.assign(build, { t: 0, quick, len: quick ? 1.9 : 5.1, running: true, done: false, onProgress });
       litGoal = on ? 1 : 0;
       lit = 0;
       since = 0;
+      colour = 0;
+      rest = 2.4;
       hover = null;
       spin = 0;
       slices.forEach((s) => { s.open = 0; });
@@ -373,7 +410,7 @@ export function createStage(canvas) {
       wake();
       return new Promise((res) => { build.resolve = res; });
     },
-    skip() { if (build.running) build.t = Math.max(build.t, build.len - 1.5); },
+    skip() { if (build.running) build.t = Math.max(build.t, BORN - 0.4); },
     /** Termina la carga de golpe (pestaña en segundo plano o equipo muy lento). */
     finish() { if (build.running) { build.t = build.len; build.running = false; build.done = true; dirty = true; wake(); } },
     hover(id) { if (hover !== id) { hover = id; wake(); } },
