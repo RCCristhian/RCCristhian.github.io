@@ -143,6 +143,7 @@ const BACK = {
 function makeCircuit() {
   const uniforms = {
     uTime: { value: 0 }, uGrow: { value: 0 }, uBase: { value: 0 }, uPulse: { value: 0 },
+    uDeep: { value: 1 }, // 1 = con planos de profundidad (entrada); 0 = un solo plano y más suave (panel)
     uShift: { value: new THREE.Vector2() }, // cuánto se desliza el fondo con el puntero
     uSel: { value: new THREE.Vector3() }, uAc: { value: new THREE.Color() }, // tajada abierta: ángulo, medio ancho y fuerza
   };
@@ -151,11 +152,11 @@ function makeCircuit() {
     vertexShader: 'attribute vec4 aT; attribute vec3 aK; uniform vec2 uShift; varying vec4 vT; varying vec3 vK; void main(){ vT = aT; vK = aK; gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy + uShift * aK.z, position.z, 1.); }',
     fragmentShader: `
       varying vec4 vT; varying vec3 vK; // recorrido, largo, distancia al eje en px, semilla | ángulo, grosor, plano
-      uniform float uTime, uGrow, uBase, uPulse; uniform vec3 uSel, uAc;
+      uniform float uTime, uGrow, uBase, uPulse, uDeep; uniform vec3 uSel, uAc;
       void main(){
         float s = vT.x, L = vT.y, d = abs(vT.z);
         float shown = 1. - smoothstep(uGrow - .12, uGrow, s);
-        float z = vK.z, near = 1. - z;
+        float z = vK.z * uDeep, near = 1. - z;
         float core = 1. - smoothstep(vK.y, vK.y + 1. + z * .5, d);
         float P = L + 2.2 + vT.w * 1.6;
         float back = mod(uTime * (.62 + .3 * vT.w) * (1. - .45 * z) + vT.w * 17., P) - s; // distancia por detrás del pulso
@@ -167,9 +168,9 @@ function makeCircuit() {
         float halo = exp(-d * d * .09) * .2 * light;
         vec3 col = mix(vec3(.62, .67, .78), vec3(1.), clamp(light * 1.6, 0., 1.));
         col = mix(col, uAc, sel * .85 * (1. - light));
-        float a = shown * clamp(core * (uBase * mix(1.25, .42, z) + sel * .55 * near + light) + halo, 0., 1.);
+        float a = shown * clamp(core * (uBase * mix(1.25, .42, z) + sel * .55 * near + light) + halo, 0., 1.) * mix(.8, 1., uDeep) * (vK.z > .7 ? uDeep : 1.);
         // Las de adelante tapan lo que pasa por detrás, con un pequeño margen
-        float cover = shown * (1. - smoothstep(4., 5.5, d)) * step(z, .7) * (1. - a);
+        float cover = shown * (1. - smoothstep(4., 5.5, d)) * step(vK.z, .7) * (1. - a);
         gl_FragColor = vec4((col * a + vec3(.043, .055, .078) * cover) / max(a + cover, .001), a + cover);
       }`,
   }));
@@ -488,7 +489,7 @@ export function createStage(canvas) {
     cu.uTime.value += dt;
     const reach = build.done ? 1 : inOut((age - 0.8) / (build.quick ? 0.9 : 1.15));
     cu.uGrow.value = build.done ? 99 : reach * (circuit.longest + 0.4);
-    cu.uBase.value = lerp(0.3, 0.2, lit);
+    cu.uBase.value = lerp(0.3, 0.16, lit);
     cu.uPulse.value += ((build.done ? lerp(0.95, 0.6, lit) : 0) - cu.uPulse.value) * Math.min(1, dt * 2);
     const sel = slices.find((s) => s.id === hover);
     if (sel) { cu.uAc.value.copy(sel.accent); cu.uSel.value.set(sel.mid, (sel.a1 - sel.a0) / 2, sel.open); }
@@ -509,8 +510,11 @@ export function createStage(canvas) {
 
     pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 3);
     pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 3);
-    cu.uShift.value.set(pointer.sx * -0.085, pointer.sy * 0.06);
-    root.rotation.set(-0.1 + pointer.sy * 0.09, -0.17 + pointer.sx * 0.12, 0);
+    // En la entrada el aro se inclina con el puntero; en el panel queda de frente, quieto y centrado
+    const free = lit > 0.995 ? 0 : 1 - lit;
+    cu.uDeep.value = free;
+    cu.uShift.value.set(pointer.sx * -0.085 * free, pointer.sy * 0.06 * free);
+    root.rotation.set((-0.1 + pointer.sy * 0.09) * free, (-0.17 + pointer.sx * 0.12) * free, 0);
     root.updateMatrixWorld();
     frameCamera();
     // El logo deja el centro libre y vuela hasta la cabecera
