@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#06080C" stroke="#232A38" stroke-width="1.5"/>
-  <path d="M12 18V12H18M46 12H52V18M52 46V52H46M18 52H12V46" stroke="#64D2FF" stroke-opacity="0.55" stroke-width="1.4" stroke-linecap="square"/>
-  <path d="M32 14L47 47H40.2L32 28.4L23.8 47H17L32 14Z" fill="#F4F6FA"/>
-  <path d="M24.8 40H39.2" stroke="#06080C" stroke-width="3.2" stroke-linecap="square"/>
-  <circle cx="32" cy="39.5" r="2.7" fill="#64D2FF"/>
-  <circle cx="32" cy="14" r="1.6" fill="#64D2FF"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1550 1550"><rect width="1550" height="1550" rx="340" fill="#0B0E14"/><g transform="translate(163 215) scale(.79)"><polygon points="779,58 1125,648 1000,620 957,550 693,550 742,459 905,459 779,241 557,620 433,648" fill="#ff0476"/><polygon points="445,667 565,643 779,766 998,643 1113,667 779,860" fill="#fe2484"/><polygon points="440,694 767,881 767,1260 685,1128 685,925 520,832" fill="#cb025b"/><polygon points="409,690 540,916 460,965 409,877 221,1198 591,1198 545,1113 626,1068 753,1291 60,1291" fill="#cb0259"/><polygon points="791,881 1142,680 1204,787 967,1198 1320,1198 1477,1291 804,1291 1085,804 870,929 870,1128 791,1263" fill="#ffffff"/><polygon points="1218,809 1486,1269 1323,1172 1163,901" fill="#fd68a6"/></g></svg>
