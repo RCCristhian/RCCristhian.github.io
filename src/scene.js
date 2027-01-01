@@ -5,8 +5,19 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 const BG = 0x0b0e14;
 const TAU = Math.PI * 2;
-const RI = 0.57, RO = 1; // radio interior y exterior del aro
-const VIEW = 1.2; // radio que debe caber en el espacio reservado
+const RO = 1; // radio exterior del aro
+// Aspecto de fábrica (es el de la entrada de /misael/). acyz.space lo cambia con setTheme().
+const DEFAULT = {
+  bg: BG, body: 0x222a3c, bodyOn: 0x333e5c,
+  ri: 0.57, // radio interior del aro
+  view: 1.2, // radio que debe caber en el espacio reservado
+  mark: 1.128, // dónde va la marca de la tajada abierta; 0 = sin marca
+  panel: 1, // panel grabado y marcas finas dentro de cada tajada
+  scale: true, // rayitas alrededor del aro
+  glow: 0.12, hot: 0.12, // luz de una tajada en reposo y de una con novedades
+  dim: 0.7, // fuerza de la banda interior en reposo
+  calm: false, // en reposo dibuja a la mitad de velocidad (pantallas siempre encendidas)
+};
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const lerp = THREE.MathUtils.lerp;
 const outExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp01(t)));
@@ -94,24 +105,24 @@ class Sector {
 // Material de las tajadas: panel grabado, marcas finas en el borde y luz del color del proyecto
 function sliceMaterial(accent, envMap) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.5, envMap, envMapIntensity: 0.012 });
-  const u = { uAc: { value: accent }, uRo: { value: 1 }, uOpen: { value: 0 }, uLit: { value: 0 }, uFine: { value: 1 } };
+  const u = { uAc: { value: accent }, uRo: { value: 1 }, uOpen: { value: 0 }, uLit: { value: 0 }, uFine: { value: 1 }, uRi: { value: 0.57 }, uGlow: { value: 0.12 }, uBand: { value: 1 } };
   m.userData.u = u;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aInf; varying vec4 vInf;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvInf = aInf;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec4 vInf; uniform vec3 uAc; uniform float uRo, uOpen, uLit, uFine;
+        varying vec4 vInf; uniform vec3 uAc; uniform float uRo, uOpen, uLit, uFine, uRi, uGlow, uBand;
         float ln(float d, float w){ float p = fwidth(d); return 1. - smoothstep(w, w + p * 1.3, abs(d)); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         if (vInf.w > .5) {
           float r = vInf.x, side = min(vInf.y, vInf.z);
-          float t = clamp((r - ${RI.toFixed(3)}) / (uRo - ${RI.toFixed(3)}), 0., 1.);
+          float t = clamp((r - uRi) / (uRo - uRi), 0., 1.);
           diffuseColor.rgb *= mix(.62, 1.2, t);
           // luz del proyecto que sube desde el borde interior
-          totalEmissiveRadiance += uAc * uLit * pow(1. - t, 2.4) * (.12 + .15 * uOpen);
+          totalEmissiveRadiance += uAc * uLit * pow(1. - t, 2.4) * (uGlow + .15 * uOpen);
           // panel grabado dentro de la tajada
-          float b = min(side, min(r - ${(RI + 0.045).toFixed(3)}, uRo - .066 - r)) - .018;
+          float b = min(side, min(r - uRi - .045, uRo - .066 - r)) - .018;
           totalEmissiveRadiance += mix(vec3(.3, .36, .5), uAc, .25 + .55 * uOpen) * ln(b, .0008) * uFine * (.16 + .3 * uOpen);
           diffuseColor.rgb *= b > 0. ? mix(1., .8, uFine) : 1.;
           // marcas finas en la banda exterior
@@ -119,7 +130,7 @@ function sliceMaterial(accent, envMap) {
           float q = mid / .0291;
           float tick = 1. - smoothstep(.07, .07 + fwidth(q) * 1.2, abs(fract(q) - .5));
           float band = step(uRo - .05, r) * step(r, uRo - .026) * step(.026, side);
-          totalEmissiveRadiance += mix(vec3(.34, .4, .54), uAc, uLit * (.35 + .65 * uOpen)) * tick * band * (.3 + .7 * uOpen);
+          totalEmissiveRadiance += mix(vec3(.34, .4, .54), uAc, uLit * (.35 + .65 * uOpen)) * tick * band * uBand * (.3 + .7 * uOpen);
         }`);
   };
   return m;
@@ -164,7 +175,7 @@ function makeCircuit() {
   mesh.frustumCulled = false;
   mesh.renderOrder = -1;
   mesh.position.z = -0.4; // detrás del aro
-  let longest = 1;
+  let longest = 1, filled = false;
   /** px = tamaño de un píxel; box = espacio libre desde el centro hacia cada lado, en unidades. */
   function rebuild(px, box) {
     const pos = [], aT = [], aK = [], idx = [];
@@ -239,15 +250,16 @@ function makeCircuit() {
     g.setIndex(idx);
     mesh.geometry.dispose();
     mesh.geometry = g;
-    mesh.visible = idx.length > 0;
+    filled = idx.length > 0;
   }
-  return { mesh, uniforms, rebuild, get longest() { return longest; } };
+  return { mesh, uniforms, rebuild, get longest() { return longest; }, get filled() { return filled; } };
 }
 
 export function createStage(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setClearColor(BG);
   renderer.toneMapping = THREE.NoToneMapping; // sin filtro: los colores del logo salen exactos
+  const T = { ...DEFAULT };
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer);
   const envMap = pm.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -309,9 +321,10 @@ export function createStage(canvas) {
   const PINK = new THREE.Color(0xff0476);
 
   // ---------- Tajadas ----------
-  const BODY = new THREE.Color(0x222a3c), BODY_ON = new THREE.Color(0x333e5c), OFF = new THREE.Color(0x333946);
+  const BODY = new THREE.Color(T.body), BODY_ON = new THREE.Color(T.bodyOn), OFF = new THREE.Color(0x333946);
   let slices = [];
   let signature = '';
+  let hot = new Set(); // proyectos con novedades
   function setProjects(list) {
     const sig = list.map((p) => p.id + p.accent).join('|');
     if (sig === signature) return;
@@ -321,7 +334,7 @@ export function createStage(canvas) {
       const body = new Sector(sliceMaterial(new THREE.Color(p.accent), envMap));
       const strip = new Sector(new THREE.MeshBasicMaterial(), 0.01, 0.002);
       ring.add(body.mesh, strip.mesh);
-      return { id: p.id, i, open: 0, body, strip, accent: new THREE.Color(p.accent), a0: 0, a1: 0, mid: 0 };
+      return { id: p.id, i, open: 0, hot: hot.has(p.id) ? 1 : 0, body, strip, accent: new THREE.Color(p.accent), a0: 0, a1: 0, mid: 0 };
     });
     dirty = true;
     wake();
@@ -348,20 +361,24 @@ export function createStage(canvas) {
       s.a0 = raw[i][0] + shift;
       s.a1 = raw[i][1] + shift;
       s.mid = (s.a0 + s.a1) / 2;
+      const RI = T.ri;
       const ro = lerp(RI + 0.03, RO, k) + s.open * 0.075;
       s.body.set(s.a0, s.a1, RI, ro);
       const u = s.body.mesh.material.userData.u;
       u.uRo.value = ro;
       u.uOpen.value = s.open;
       u.uLit.value = lit;
-      u.uFine.value = spot.r < 230 ? 0 : 1; // en celular el panel grabado estorbaría a los nombres
+      u.uRi.value = RI;
+      u.uBand.value = T.panel;
+      u.uGlow.value = lerp(T.glow, T.hot, s.hot);
+      u.uFine.value = spot.r < 230 ? 0 : T.panel; // en celular el panel grabado estorbaría a los nombres
       s.strip.set(s.a0, s.a1, RI + 0.012, RI + 0.026 + s.open * 0.012);
       const z = s.open * 0.1 - (1 - k) * 0.12;
       s.body.mesh.position.z = z;
       s.strip.mesh.position.z = z + 0.067;
       s.body.mesh.visible = s.strip.mesh.visible = age > 0;
       s.body.mesh.material.color.lerpColors(BODY, BODY_ON, s.open);
-      s.strip.mesh.material.color.lerpColors(OFF, s.accent, lit * (0.7 + 0.3 * s.open));
+      s.strip.mesh.material.color.lerpColors(OFF, s.accent, lit * lerp(T.dim, 1, Math.max(s.open, s.hot * (T.hot > T.glow ? 1 : 0))));
       if (k < 1) s.strip.mesh.material.color.lerp(PINK, 1 - k);
     });
     const on = slices.find((s) => s.id === hover);
@@ -371,8 +388,8 @@ export function createStage(canvas) {
       markPos.a += Math.atan2(Math.sin(on.mid - markPos.a), Math.cos(on.mid - markPos.a)) * f;
     }
     markPos.w += ((on ? (on.a1 - on.a0) / 2 : 0) - markPos.w) * f;
-    mark.mesh.visible = markPos.w > 0.01;
-    mark.set(markPos.a - markPos.w, markPos.a + markPos.w, 1.128, 1.14);
+    mark.mesh.visible = T.mark > 0 && markPos.w > 0.01;
+    mark.set(markPos.a - markPos.w, markPos.a + markPos.w, T.mark, T.mark + 0.012);
   }
 
   // ---------- Encuadre ----------
@@ -389,17 +406,17 @@ export function createStage(canvas) {
     wake();
   }
   new ResizeObserver(resize).observe(canvas);
-  let circuitKey = '';
+  let circuitKey = '', circuitOn = true;
   function frameCamera() {
     const { x: cx, y: cy, r } = spot;
     const key = [W, H, cx, cy, r, spot.top, spot.bottom].map(Math.round).join();
     if (key !== circuitKey) {
       circuitKey = key;
-      const px = VIEW / r;
+      const px = T.view / r;
       circuit.rebuild(px, { l: cx * px, r: (W - cx) * px, t: (cy - spot.top) * px, b: (spot.bottom - cy) * px });
     }
     Object.assign(view, { cx, cy, r });
-    camera.position.set(0, 0, ((VIEW / r) * (H / 2)) / Math.tan(THREE.MathUtils.degToRad(12)));
+    camera.position.set(0, 0, ((T.view / r) * (H / 2)) / Math.tan(THREE.MathUtils.degToRad(12)));
     circuit.mesh.scale.setScalar(1 - circuit.mesh.position.z / camera.position.z); // compensa que está más lejos
     camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
     camera.updateMatrixWorld();
@@ -414,6 +431,7 @@ export function createStage(canvas) {
   let raf = 0, last = 0, visible = true;
   function frame(now) {
     raf = 0;
+    if (T.calm && build.done && !hover && !dirty && now - last < 30 && markPos.w < 0.01 && since > 1 && slices.every((s) => !s.open)) { if (visible && !document.hidden) wake(); return; }
     const real = (now - last) / 1000 || 0.016;
     const dt = Math.min(0.05, real);
     last = now;
@@ -446,13 +464,17 @@ export function createStage(canvas) {
     slices.forEach((s) => {
       const goal = hover === s.id ? 1 : 0;
       if (Math.abs(goal - s.open) > 0.001) { s.open += (goal - s.open) * Math.min(1, dt * 8.5); moving = true; } else s.open = goal;
+      const h = hot.has(s.id) ? 1 : 0;
+      if (Math.abs(h - s.hot) > 0.004) { s.hot += (h - s.hot) * Math.min(1, dt * 3); moving = true; } else if (s.hot !== h) { s.hot = h; moving = true; }
     });
     if (moving || Math.abs(lit - litGoal) > 0.004 || hover || markPos.w > 0.01) layout(age, dt);
     dirty = false;
     inner.rotation.z -= dt * 0.22;
     inner.visible = age > 0.3;
     const grow = outExpo((age - 0.3) / 1.2) * (0.12 + 0.88 * lit);
-    if (!build.done || Math.abs(lit - litGoal) > 0.002 || !arcs.ready) { arcs.forEach((q) => q.s.set(q.a, q.a + Math.max(0.001, q.w * grow), 0.528, 0.535)); arcs.ready = build.done; }
+    if (!build.done || Math.abs(lit - litGoal) > 0.002 || !arcs.ready) { arcs.forEach((q) => q.s.set(q.a, q.a + Math.max(0.001, q.w * grow), T.ri - 0.042, T.ri - 0.035)); arcs.ready = build.done; }
+    ticks.visible = T.scale;
+    circuit.mesh.visible = circuitOn && circuit.filled;
     ticks.material.opacity = clamp01((age - 0.9) / 0.8) * lerp(0.16, 0.34, lit);
     ring.scale.setScalar(Math.max(0.0001, born));
     ring.rotation.z = (1 - outExpo(age / 1.7)) * 1.1;
@@ -487,7 +509,7 @@ export function createStage(canvas) {
     if (build.done) since += dt;
     logo.group.visible = since < 0.45;
     if (brand && logo.group.visible) {
-      const px = VIEW / view.r;
+      const px = T.view / view.r;
       const logoSize = (Math.min(150, view.r * 0.5) * px) / 0.823; // discreto: 150 px de ancho como máximo
       logo.group.position.set(fly * (brand.x - view.cx) * px, fly * (view.cy - brand.y) * px, 0.1 * (1 - fly));
       logo.group.scale.setScalar(lerp(logoSize, (brand.w * px) / 0.823, fly));
@@ -511,6 +533,21 @@ export function createStage(canvas) {
   resize();
   return {
     setProjects,
+    /** Cambia los colores y las proporciones del aro; lo que no se indique queda como de fábrica. */
+    setTheme(t = {}) {
+      Object.assign(T, DEFAULT, t);
+      renderer.setClearColor(T.bg);
+      BODY.set(T.body);
+      BODY_ON.set(T.bodyOn);
+      arcs.ready = false;
+      circuitKey = '';
+      dirty = true;
+      wake();
+    },
+    /** Proyectos con novedades: brillan más que el resto. */
+    setHot(ids) { hot = new Set(ids); wake(); },
+    /** Apaga las líneas de adorno cuando la página pone las suyas. */
+    setCircuit(on) { circuitOn = on; wake(); },
     /** Dónde va el centro del aro y su radio, en píxeles dentro del lienzo. */
     place(x, y, r, logoAt, top = 0, bottom = H) { spot = { x, y, r, top, bottom }; dirty = true; brand = logoAt || null; wake(); },
     /** Tajada bajo el puntero, 'centro' si está sobre el logo, o null. */
@@ -523,8 +560,8 @@ export function createStage(canvas) {
       if (!ray.ray.intersectPlane(plane, hit)) return null;
       root.worldToLocal(hit);
       const r = Math.hypot(hit.x, hit.y);
-      if (r < RI * 0.9) return 'centro';
-      if (r < RI || r > RO + 0.08) return null;
+      if (r < T.ri * 0.9) return 'centro';
+      if (r < T.ri || r > RO + 0.08) return null;
       const a = Math.atan2(hit.x, hit.y);
       const s = slices.find((q) => { const d = Math.atan2(Math.sin(a - q.mid), Math.cos(a - q.mid)); return Math.abs(d) <= (q.a1 - q.a0) / 2; });
       return s ? s.id : null;
@@ -552,11 +589,12 @@ export function createStage(canvas) {
     onFrame(fn) { listeners.add(fn); },
     /** Centro de cada tajada en pantalla, para colocar su nombre. */
     anchors() {
-      const u = view.r / VIEW; // píxeles por unidad
+      const u = view.r / T.view; // píxeles por unidad
       const fine = spot.r >= 230;
       return slices.map((s) => {
         const ro = RO + s.open * 0.075;
-        const rin = RI + (fine ? 0.063 : 0.035), rout = ro - (fine ? 0.084 : 0.058), side = fine ? 0.042 : 0.024;
+        const thin = !T.panel;
+        const rin = T.ri + (fine && !thin ? 0.063 : 0.035), rout = ro - (thin ? 0.02 : fine ? 0.084 : 0.058), side = fine && !thin ? 0.042 : 0.024;
         const r = (rin + rout) / 2;
         const cx = Math.sin(s.mid) * r, cy = Math.cos(s.mid) * r;
         tmp.set(cx, cy, 0.07 + s.open * 0.1).applyMatrix4(root.matrixWorld).project(camera);

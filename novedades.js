@@ -1,7 +1,7 @@
 // Novedades del centro de control: qué pasó en cada página y qué ya se vio.
 // - Lo visto se guarda en la cuenta (Supabase), así que es lo mismo en la tablet, el celular y la PC.
 // - Si una página no responde se dice; nunca se muestra «Al día» sin haberlo comprobado.
-const KEY = 'acyz_vistas_v3', OLD = 'acyz_notif_seen_v2', CC17 = 'cc17_visitas_vistas', DAY = 864e5;
+const KEY = 'acyz_vistas_v3', OLD = 'acyz_notif_seen_v2', CC17 = 'cc17_visitas_vistas', LAST = 'acyz_recientes', DAY = 864e5;
 const RAYB = 'https://ray-b.com/api/novedades.php';
 export const NAMES = { finanzas: 'Finanzas', cc17: 'CC17', fundo: 'Fundo', plan12: 'Plan 12', rayb: 'Ray-B' };
 const SRC = Object.keys(NAMES);
@@ -143,8 +143,17 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
   const isNew = (s, n) => n.ts > (seen.at[s] ?? Infinity) && !seen.d[n.id];
   const list = () => SRC.flatMap((s) => raw[s].filter((n) => isNew(s, n)).map((n) => ({ ...n, src: s }))).sort((a, b) => b.ts - a.ts);
 
+  /** Lo último que pasó, visto o no, de los dos últimos días: para tenerlo a la vista. Los pagos salen solo mientras siguen pendientes. */
+  function recent() {
+    const byId = new Map((read(LAST) || []).filter((n) => state[n.src]).map((n) => [n.id, n]));
+    for (const s of SRC) for (const n of raw[s]) byId.set(n.id, { ...n, src: s });
+    const all = [...byId.values()].filter((n) => n.ts > Date.now() - 2 * DAY || (n.ts && isNew(n.src, n))).sort((a, b) => b.ts - a.ts);
+    save(LAST, JSON.stringify(all.filter((n) => n.src !== 'finanzas').slice(0, 30)));
+    return all.map((n) => ({ ...n, fresh: isNew(n.src, n) }));
+  }
+
   return {
-    load, state, list,
+    load, state, list, recent,
     async refresh() {
       await sync(); // primero lo visto en los otros equipos
       await Promise.all(SRC.map(async (s) => {
