@@ -297,6 +297,10 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
   #loginBtn b.name{font-size:max(15px,calc(var(--r)*.07px))}
   .gate-alert{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
+/* Portada: solo el círculo, a pedido del dueño. Los números y la lista de proyectos siguen en el código; para volver a mostrarlos, quitar estas líneas. */
+main{display:none}
+#appView .hero{min-height:calc(100svh - 68px);padding-top:0;padding-bottom:0}
+@media(min-height:600px){#stage{max-height:100svh}}
     </style>
   </head>
   <body class="preload-lock">
@@ -780,14 +784,18 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         try { return document.referrer && new URL(document.referrer).origin === location.origin && performance.getEntriesByType('navigation')[0]?.type !== 'reload'; } catch { return false; }
       };
       preloader.addEventListener('click', () => stage?.skip());
+      // En el celular, con la sesión ya iniciada, se entra directo y sin animación.
+      const isPhone = () => matchMedia('(max-width: 979px)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
       async function runPreloader(mode = 'gate', onBeforeOpen = null) {
         if (preloaderBusy) return;
         preloaderBusy = true;
         if (!apps.length) apps = mode === 'owner' ? loadLocalApps() : DEFAULT_APPS.map((a) => ({ ...a }));
         // Al volver desde un proyecto la carga es corta; la primera vez se ve completa.
-        const quick = cameBack() && mode === 'owner';
+        const instant = mode === 'owner' && isPhone();
+        const quick = instant || (cameBack() && mode === 'owner');
         const seconds = !stage ? 1.5 : quick ? 1.9 : 5.1;
         preloader.classList.toggle('quick', quick);
+        preloader.style.transition = instant ? 'none' : '';
         window.scrollTo(0, 0);
         preloader.dataset.mode = mode;
         preloader.style.setProperty('--dur', `${seconds}s`);
@@ -806,12 +814,14 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
         const onProgress = (p) => { preCount.textContent = String(Math.round(Math.min(1, p / 0.62) * 100)); };
         if (stage) {
           stage.setProjects(stageItems());
+          const built = stage.build({ quick, lit: mode === 'owner', onProgress });
+          if (instant) stage.finish();
           // Si la pestaña queda en segundo plano el dibujo se pausa; la entrada no puede depender de eso.
-          await Promise.race([
-            stage.build({ quick, lit: mode === 'owner', onProgress }),
+          else await Promise.race([
+            built,
             new Promise((res) => setTimeout(res, seconds * 1000 + 4000)).then(() => stage.finish()),
           ]);
-        } else {
+        } else if (!instant) {
           await new Promise((res) => {
             const t0 = performance.now();
             const id = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / 1500); onProgress(p); if (p === 1) { clearInterval(id); res(); } }, 30);

@@ -3,6 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // En el celular, con la sesión ya iniciada, se entra directo y sin animación.
+      // Si ./app/ devuelve aquí (sesión vencida), no se reintenta: se muestra la entrada.
+      window.isPhone = Math.min(screen.width, innerWidth) < 980 || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      try {
+        var last = +sessionStorage.getItem('misael_directo') || 0;
+        if (isPhone && localStorage.getItem('misael_auth') && Date.now() - last > 15000) {
+          sessionStorage.setItem('misael_directo', Date.now());
+          location.replace('./app/');
+        }
+      } catch (e) { /* sin memoria: entrada normal */ }
+    </script>
     <meta name="theme-color" content="#0B0E14" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Finanzas de Misael</title>
@@ -365,7 +377,7 @@ a{color:inherit;text-decoration:none}
         const res = await wait(supabase.rpc('misael_fin_ok'), 8000);
         if (res && !res.error && res.data === true) {
           const name = String(session.user.user_metadata?.full_name || '').trim().split(/\s+/)[0];
-          await runPreloader('owner', name ? `Bienvenido, ${name}` : 'Bienvenido');
+          if (!window.isPhone) await runPreloader('owner', name ? `Bienvenido, ${name}` : 'Bienvenido');
           location.replace('./app/');
           return;
         }
