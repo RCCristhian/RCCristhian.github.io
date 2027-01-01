@@ -216,6 +216,8 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 .n-title{font-weight:600;margin-top:2px}.n-sub{font-size:14px;color:var(--ink2)}
 .n-dismiss,.m-close{flex:none;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--ink2);cursor:pointer;font-size:15px}
 .n-dismiss:hover,.m-close:hover{color:var(--ink);border-color:var(--line-hi)}
+.n-state{display:block;margin:12px 0 0;padding:11px 13px;border-radius:10px;background:var(--panel-2);color:var(--ink2);font-size:14px}.n-state b{color:var(--ink)}.n-state.bad{box-shadow:inset 3px 0 0 var(--amber)}
+.core .warn{color:#F0B866}
 .n-empty{padding:44px 16px;text-align:center;color:var(--ink2)}
 .refresh-spin{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -424,6 +426,7 @@ html,body{background:#050812}
         <button class="n-tab" data-src="rayb" type="button">Ray-B</button>
         <button class="n-tab" data-src="fundo" type="button">Fundo</button>
         <button class="n-tab" data-src="plan12" type="button">Plan 12</button>
+        <button class="n-tab" data-src="finanzas" type="button">Finanzas</button>
       </div>
 
       <div class="dr-list" id="notifList">
@@ -508,7 +511,8 @@ html,body{background:#050812}
 
     <script type="module">
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-      import * as acceso from './acceso.js?v=1';
+      import * as acceso from './acceso.js?v=3';
+      import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=1';
 
       const cameFromGoogle = acceso.cameFromGoogle(); // se mira antes de que Supabase limpie la dirección
       const ARO = window.LOOK === 'aro';
@@ -520,11 +524,8 @@ html,body{background:#050812}
       const OWNER_EMAIL = 'acyz.arc@gmail.com';
       const APPS_STORAGE_KEY = 'acyz_hud_apps_v1';
       const APPS_CLOUD_URL = 'https://textdb.dev/api/data/acyzhudapps2026v1x9k4m2';
-      const SEEN_STORAGE_KEY = 'acyz_notif_seen_v2';
-      const SEEN_CLOUD_URL = 'https://textdb.dev/api/data/acyzhudseen2026v2k8p3m1';
       const FIN_STORAGE_KEY = 'cf_finance_data_v4';
       const FIN_CLOUD_URL = 'https://textdb.dev/api/data/cfrccristhian2026blankv4p7k3';
-      const RAYB_STORAGE_KEY = 'acyz_rayb_bridge';
 
       const supabase = await acceso.supabaseClient();
       const fundoSupabase = createClient(FUNDO_SUPABASE_URL, FUNDO_SUPABASE_KEY);
@@ -602,8 +603,7 @@ html,body{background:#050812}
       let isUnlocked = false;
       let currentSession = null;
       let notifications = [];
-      let badgeMeta = { finNetWorth: null, finMonthInc: 0, finMonthExp: 0, finRecurring: 0, cc17New: 0, cc17Total: 0, raybNew: 0, fundoNew: 0, plan12New: 0 };
-      let seenState = { dismissed: {}, cc17ReadAt: 0, fundoReadAt: 0, plan12ReadAt: 0 };
+      let badgeMeta = { finNetWorth: null, finMonthInc: 0, finMonthExp: 0, finRecurring: 0, cc17New: 0, raybNew: 0, fundoNew: 0, plan12New: 0 };
       let pollTimer = null;
       let preloaderBusy = false;
 
@@ -705,11 +705,18 @@ html,body{background:#050812}
       }
       // El botón del centro cambia según la tajada: abre el proyecto o, en reposo, las novedades.
       const coreBtn = document.getElementById('coreBtn');
+      const hhmm = (t) => new Date(t).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit', hour12: true });
+      /** Qué páginas no respondieron o, si todas respondieron, a qué hora se comprobó. */
+      function idleNote() {
+        if (!news.checked()) return '';
+        const bad = news.failing().map((s) => NEWS_NAMES[s]);
+        return bad.length ? `<small class="warn">No responde: ${esc(bad.join(', '))}</small>` : `<small>Revisado ${hhmm(news.lastOk())}</small>`;
+      }
       function renderCore() {
         const app = apps.find((a) => a.id === openId);
         const n = notifications.length;
         const html = app ? `<b class="name">${esc(app.title)}</b>${previewHtml(app)}<em>Abrir</em>`
-          : n ? `<b>${n}</b><small>${n === 1 ? 'novedad' : 'novedades'}</small>` : '<b class="name">Al día</b><small>Sin novedades</small>';
+          : n ? `<b>${n}</b><small>${n === 1 ? 'novedad' : 'novedades'}</small>${idleNote()}` : `<b class="name">${!news.checked() ? 'Revisando' : news.failing().length ? 'Sin confirmar' : 'Al día'}</b>${news.checked() && !news.failing().length ? '<small>Sin novedades</small>' : ''}${idleNote()}`;
         coreBtn.classList.toggle('go', !!app);
         if (app) coreBtn.style.setProperty('--ac', getAppAccent(app));
         if (coreBtn._html !== html) { coreBtn._html = html; coreBtn.innerHTML = `<span class="${coreBtn._id === openId ? '' : 'in'}">${html}</span>`; coreBtn._id = openId; }
@@ -787,7 +794,7 @@ html,body{background:#050812}
           const id = stage.pick(e.clientX, e.clientY);
           const app = apps.find((a) => a.id === id);
           if (app && (lastPointer === 'mouse' || openId === id)) openApp(app);
-          else focusApp(app ? id : null);
+          else { focusApp(app ? id : null); if (app) closeSoon(12000); }
         });
       }
       addEventListener('keydown', (e) => { if (e.key === 'Escape' && openId) focusApp(null); });
@@ -1017,77 +1024,42 @@ html,body{background:#050812}
         await saveApps(apps.filter((a) => a.id !== id));
       });
 
-      // ---------- SILENT BACKGROUND SEEN STORE & UNSEEN NOTIFICATIONS ----------
-      function pruneDismissed(map) {
-        return Object.fromEntries(Object.entries(map || {}).sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0)).slice(0, 250));
-      }
-      function loadLocalSeen() {
-        const base = Date.now() - 86400000;
-        let parsed = null;
-        try { parsed = JSON.parse(localStorage.getItem(SEEN_STORAGE_KEY) || 'null'); } catch {}
-        const legacyCc17 = Number(localStorage.getItem('cc17_visitas_vistas') || 0);
-        seenState = {
-          dismissed: pruneDismissed(parsed?.dismissed || {}),
-          cc17ReadAt: Math.max(Number(parsed?.cc17ReadAt) || 0, legacyCc17),
-          fundoReadAt: Number(parsed?.fundoReadAt) || base,
-          plan12ReadAt: Number(parsed?.plan12ReadAt) || base,
-        };
-      }
-      async function pullCloudSeen() {
-        try {
-          const r = await fetch(`${SEEN_CLOUD_URL}?t=${Date.now()}`, { cache: 'no-store' });
-          if (!r.ok) return;
-          const raw = (await r.text()).trim();
-          if (!raw) return;
-          const remote = JSON.parse(raw.startsWith('{') ? raw : decodeB64(raw));
-          if (!remote || typeof remote !== 'object') return;
-          const merged = { ...(seenState.dismissed || {}) };
-          Object.entries(remote.dismissed || {}).forEach(([k, v]) => { merged[k] = Math.max(Number(merged[k]) || 0, Number(v) || 0); });
-          seenState.dismissed = pruneDismissed(merged);
-          seenState.cc17ReadAt = Math.max(seenState.cc17ReadAt || 0, Number(remote.cc17ReadAt) || 0, Number(localStorage.getItem('cc17_visitas_vistas') || 0));
-          seenState.fundoReadAt = Math.max(seenState.fundoReadAt || 0, Number(remote.fundoReadAt) || 0);
-          seenState.plan12ReadAt = Math.max(seenState.plan12ReadAt || 0, Number(remote.plan12ReadAt) || 0);
-          localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(seenState));
-        } catch {}
-      }
-      function saveSeenState() {
-        seenState.dismissed = pruneDismissed(seenState.dismissed);
-        localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(seenState));
-        if (seenState.cc17ReadAt) localStorage.setItem('cc17_visitas_vistas', String(seenState.cc17ReadAt));
-        try {
-          fetch(SEEN_CLOUD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: encodeB64(JSON.stringify(seenState)), keepalive: true }).catch(() => {});
-        } catch {}
-      }
-      const isDismissed = (id) => Boolean(id && seenState.dismissed?.[id]);
-
+      // ---------- NOVEDADES (la lógica está en novedades.js) ----------
+      const news = createNews({
+        supabase, fundo: fundoSupabase,
+        finance: async () => { const d = await fetchFinanzasNetWorth(); if (!d) throw new Error('sin datos'); return d; },
+        onVisits(visits) {
+          const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+          badgeMeta.cc17Days = Array.from({ length: 14 }, (_, i) => {
+            const from = new Date(day0); from.setDate(from.getDate() - 13 + i);
+            const to = new Date(from); to.setDate(to.getDate() + 1);
+            return { date: from, n: visits.filter((v) => v.time >= from.getTime() && v.time < to.getTime()).length };
+          });
+        },
+      });
       function recalcMeta() {
-        badgeMeta.cc17New = notifications.filter((n) => n.src === 'cc17').length;
-        badgeMeta.raybNew = notifications.filter((n) => n.src === 'rayb').length;
-        badgeMeta.fundoNew = notifications.filter((n) => n.src === 'fundo').length;
-        badgeMeta.plan12New = notifications.filter((n) => n.src === 'plan12').length;
+        notifications = news.list();
+        for (const s of ['cc17', 'rayb', 'fundo', 'plan12']) badgeMeta[`${s}New`] = notifications.filter((n) => n.src === s).length;
       }
       function markNotifSeen(item) {
         if (!item?.id) return;
-        seenState.dismissed[item.id] = Date.now();
-        notifications = notifications.filter((n) => n.id !== item.id);
-        recalcMeta();
-        saveSeenState();
+        news.dismiss(item.id);
         renderNotifications();
         renderApps();
       }
 
       async function fetchFinanzasNetWorth() {
         try {
-          let finData = null;
+          let finData = null, fresh = false;
           try {
             const r = await fetch(`${FIN_CLOUD_URL}?t=${Date.now()}`, { cache: 'no-store' });
             if (r.ok) {
               const raw = (await r.text()).trim();
-              if (raw) finData = JSON.parse(raw.startsWith('{') ? raw : decodeB64(raw));
+              if (raw) { finData = JSON.parse(raw.startsWith('{') ? raw : decodeB64(raw)); fresh = true; }
             }
           } catch {}
           if (!finData) { try { finData = JSON.parse(localStorage.getItem(FIN_STORAGE_KEY) || 'null'); } catch {} }
-          if (!finData || !Array.isArray(finData.accounts)) { badgeMeta.finNetWorth = 0; return; }
+          if (!finData || !Array.isArray(finData.accounts)) return null;
           const rates = finData.settings?.ratesPerUsd || { USD: 1, PEN: 3.75, COP: 4200, MXN: 19.5, EUR: 0.92 };
           const pri = finData.settings?.primaryCurrency || 'PEN';
           const toPri = (amt, cur) => ((Number(amt) || 0) / (rates[cur || pri] || 1)) * (rates[pri] || 1);
@@ -1138,139 +1110,8 @@ html,body{background:#050812}
           badgeMeta.finMonthInc = Math.round(mInc * 100) / 100;
           badgeMeta.finMonthExp = Math.round(mExp * 100) / 100;
           badgeMeta.finRecurring = Math.round(recM * 100) / 100;
-        } catch {}
-      }
-
-      async function fetchCc17Notifications() {
-        const out = [];
-        try {
-          const { data, error } = await supabase.from('tasks').select('id, description').in('id', ['system_access_logs', 'system_tablero_v2']);
-          if (error || !data) return out;
-          const logRow = data.find((r) => r.id === 'system_access_logs');
-          const sysRow = data.find((r) => r.id === 'system_tablero_v2');
-          let eqNames = {};
-          try { const s = JSON.parse(sysRow?.description || '{}'); eqNames = s?.v?.eqn || s?.eqn || {}; } catch {}
-          let visits = [];
-          try { const p = JSON.parse(logRow?.description || '[]'); if (Array.isArray(p)) visits = p.filter((v) => !v.isAdmin); } catch {}
-          visits.sort((a, b) => (b.time || 0) - (a.time || 0));
-          badgeMeta.cc17Total = visits.length;
-          const day0 = new Date(); day0.setHours(0, 0, 0, 0);
-          badgeMeta.cc17Days = Array.from({ length: 14 }, (_, i) => {
-            const from = new Date(day0); from.setDate(from.getDate() - 13 + i);
-            const to = new Date(from); to.setDate(to.getDate() + 1);
-            return { date: from, n: visits.filter((v) => v.time >= from.getTime() && v.time < to.getTime()).length };
-          });
-          const wm = Math.max(Number(localStorage.getItem('cc17_visitas_vistas') || 0), seenState.cc17ReadAt || 0);
-          visits.forEach((v) => {
-            const ts = Number(v.time) || 0;
-            if (ts <= wm) return;
-            const id = `cc17:${ts}:${v.eq || v.tag || ''}`;
-            if (isDismissed(id)) return;
-            const name = (v.eq && eqNames[v.eq]) || v.tag || 'Visitante';
-            const place = [v.city, v.country].filter(Boolean).join(', ') || 'Ubicación n/d';
-            const dev = v.device === 'Móvil' ? 'Celular' : (v.device || 'Equipo');
-            out.push({ id, src: 'cc17', label: 'CC17 · Nueva visita', ts, title: `${name} ingresó desde ${dev}`, sub: `${place}${v.os ? ' · ' + v.os : ''}`, href: '/cc17/', ext: false });
-          });
-        } catch {}
-        return out.slice(0, 12);
-      }
-
-      async function fetchFundoNotifications() {
-        const out = [];
-        try {
-          const sinceIso = new Date(seenState.fundoReadAt || (Date.now() - 86400000)).toISOString();
-          const specs = [
-            { tbl: 'ventas', cols: 'id,fecha,total,comprador,kilos,created_at', label: 'Fundo · Venta', title: (r) => `Nueva venta · ${fmtPen(r.total)}`, sub: (r) => [r.comprador, r.kilos ? `${r.kilos} kg` : '', r.fecha].filter(Boolean).join(' · ') },
-            { tbl: 'compras_productos', cols: 'id,fecha,total,proveedor,created_at', label: 'Fundo · Compra', title: (r) => `Nueva compra · ${fmtPen(r.total)}`, sub: (r) => [r.proveedor, r.fecha].filter(Boolean).join(' · ') },
-            { tbl: 'tratamientos', cols: 'id,fecha,total,notas,created_at', label: 'Fundo · Tratamiento', title: (r) => `Tratamiento · ${fmtPen(r.total)}`, sub: (r) => [r.notas, r.fecha].filter(Boolean).join(' · ') },
-            { tbl: 'gastos_especificos', cols: 'id,fecha,concepto,total,created_at', label: 'Fundo · Gasto', title: (r) => `${r.concepto || 'Gasto cultivo'} · ${fmtPen(r.total)}`, sub: (r) => r.fecha || '' },
-            { tbl: 'gastos_generales', cols: 'id,fecha,concepto,total,created_at', label: 'Fundo · Gasto', title: (r) => `${r.concepto || 'Gasto general'} · ${fmtPen(r.total)}`, sub: (r) => r.fecha || '' },
-            { tbl: 'jornales', cols: 'id,fecha,labor,total,created_at', label: 'Fundo · Jornal', title: (r) => `Nuevo jornal${r.labor ? ' · ' + r.labor : ''}`, sub: (r) => `${fmtPen(r.total)}${r.fecha ? ' · ' + r.fecha : ''}` },
-            { tbl: 'ingresos_financieros', cols: 'id,fecha,concepto,total,created_at', label: 'Fundo · Ingreso', title: (r) => `${r.concepto || 'Ingreso'} · ${fmtPen(r.total)}`, sub: (r) => r.fecha || '' },
-            { tbl: 'alquileres_pagos', cols: 'id,fecha,monto,nro_cuota,created_at', label: 'Fundo · Alquiler', title: (r) => `Pago alquiler · ${fmtPen(r.monto)}`, sub: (r) => r.fecha || '' },
-          ];
-          const results = await Promise.allSettled(
-            specs.map((s) => fundoSupabase.from(s.tbl).select(s.cols).gt('created_at', sinceIso).order('created_at', { ascending: false }).limit(8))
-          );
-          results.forEach((res, idx) => {
-            if (res.status !== 'fulfilled' || res.value?.error) return;
-            const spec = specs[idx];
-            (res.value.data || []).forEach((row) => {
-              const id = `fundo:${spec.tbl}:${row.id}`;
-              if (isDismissed(id)) return;
-              const ts = new Date(row.created_at || Date.now()).getTime();
-              if (ts <= (seenState.fundoReadAt || 0)) return;
-              out.push({ id, src: 'fundo', label: spec.label, ts, title: spec.title(row), sub: spec.sub(row), href: '/fundoelcastillo/', ext: false });
-            });
-          });
-        } catch {}
-        return out.sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 15);
-      }
-
-      async function fetchPlan12Notifications() {
-        const out = [];
-        const uid = currentSession?.user?.id;
-        if (!uid) return out;
-        const wm = seenState.plan12ReadAt || (Date.now() - 86400000);
-        try {
-          const { data, error } = await supabase.rpc('plan12_admin_recent_logins');
-          if (!error && Array.isArray(data)) {
-            data.forEach((row) => {
-              const em = String(row.email || '').toLowerCase();
-              if (!em || em === OWNER_EMAIL) return;
-              const ts = new Date(row.last_sign_in_at || 0).getTime();
-              if (!ts || ts <= wm) return;
-              const id = `p12:login:${row.user_id}:${ts}`;
-              if (isDismissed(id)) return;
-              out.push({ id, src: 'plan12', label: 'Plan 12 · Acceso', ts, title: `${row.display_name || em.split('@')[0]} inició sesión`, sub: em, href: '/plan12/', ext: false });
-            });
-            return out.slice(0, 12);
-          }
-        } catch {}
-        try {
-          const { data, error } = await supabase.from('plan12_profiles').select('user_id, email, display_name, code, updated_at').neq('user_id', uid).gt('updated_at', new Date(wm).toISOString()).order('updated_at', { ascending: false }).limit(12);
-          if (!error && Array.isArray(data)) {
-            data.forEach((row) => {
-              const ts = new Date(row.updated_at || 0).getTime();
-              if (!ts || ts <= wm) return;
-              const id = `p12:act:${row.user_id}:${ts}`;
-              if (isDismissed(id)) return;
-              out.push({ id, src: 'plan12', label: 'Plan 12 · Actividad', ts, title: `${row.display_name || row.code || 'Usuario'} entró a Plan 12`, sub: row.email || '', href: '/plan12/', ext: false });
-            });
-          }
-        } catch {}
-        return out;
-      }
-
-      async function fetchRaybNotifications() {
-        const out = [];
-        let cfg = null;
-        try { cfg = JSON.parse(localStorage.getItem(RAYB_STORAGE_KEY) || 'null'); } catch {}
-        if (!cfg?.email || !cfg?.password) return out;
-        try {
-          const [sumRes, portRes] = await Promise.allSettled([
-            fetch('https://ray-b.com/api/panel_extra.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: cfg.email, password: cfg.password, action: 'summary' }) }).then((r) => r.json()),
-            fetch('https://ray-b.com/api/portal.php?a=admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: cfg.email, password: cfg.password, action: 'list' }) }).then((r) => r.json()),
-          ]);
-          if (sumRes.status === 'fulfilled' && sumRes.value?.ok) {
-            (sumRes.value.revs || []).filter((r) => Number(r.open) > 0).forEach((r) => {
-              const id = `rayb:rev:${r.id || r.title}:${r.open}`;
-              if (!isDismissed(id)) out.push({ id, src: 'rayb', label: 'Ray-B · Comentarios', ts: Date.now(), title: `${r.title} (${r.open} pendiente${r.open > 1 ? 's' : ''})`, sub: r.client || 'Revisión de entrega', href: 'https://ray-b.com/admin#revisiones', ext: true });
-            });
-            (sumRes.value.boards || []).filter((b) => b.live).forEach((b) => {
-              const id = `rayb:board:${b.id || b.title}`;
-              if (!isDismissed(id)) out.push({ id, src: 'rayb', label: 'Ray-B · Sala en vivo', ts: Date.now(), title: `Sala activa: ${b.title}`, sub: b.video ? 'Videollamada en curso' : 'Pizarra colaborativa', href: 'https://ray-b.com/admin', ext: true });
-            });
-          }
-          if (portRes.status === 'fulfilled' && portRes.value?.ok) {
-            const nuevas = (portRes.value.people || []).filter((p) => !p.role && (p.state === 'nueva' || p.new));
-            if (nuevas.length) {
-              const id = `rayb:portal:${nuevas.map((p) => p.id || p.email || p.name || '').sort().join(',')}`;
-              if (!isDismissed(id)) out.push({ id, src: 'rayb', label: 'Ray-B · Portal', ts: Date.now(), title: `${nuevas.length} solicitud${nuevas.length > 1 ? 'es' : ''} nueva${nuevas.length > 1 ? 's' : ''}`, sub: 'Pendiente de aprobar', href: 'https://ray-b.com/admin', ext: true });
-            }
-          }
-        } catch {}
-        return out;
+          return fresh ? finData : null;
+        } catch { return null; }
       }
 
       const setText = (id, txt) => { const el = document.getElementById(id); if (el.textContent !== txt) el.textContent = txt; };
@@ -1342,6 +1183,14 @@ html,body{background:#050812}
           <div class="axis"><span>${esc(day(d[0]))}</span><span>máximo ${vTop} en un día</span><span>hoy</span></div>` : '');
       }
 
+      /** Estado de cada página: la que falla o necesita que entres se ve arriba de la lista. */
+      function sourcesHtml() {
+        const rows = [
+          ...news.failing().map((s) => `<div class="n-state bad"><b>${NEWS_NAMES[s]}</b> no responde${news.state[s].at ? ` desde las ${hhmm(news.state[s].at)}` : ''}. Se reintenta solo.</div>`),
+          ...news.needLogin().map((s) => `<a class="n-state" href="/fundoelcastillo/"><b>${NEWS_NAMES[s]}</b>: entra una vez con tu cuenta en este equipo para que avise. →</a>`),
+        ];
+        return rows.join('');
+      }
       function renderNotifications() {
         recalcMeta();
         renderVisualMetrics();
@@ -1356,10 +1205,10 @@ html,body{background:#050812}
 
         const filtered = notifications.filter((n) => activeNotifTab === 'all' || n.src === activeNotifTab).sort((a, b) => (b.ts || 0) - (a.ts || 0));
         if (!filtered.length) {
-          notifList.innerHTML = '<div class="n-empty">Todo visto. No hay novedades.</div>';
+          notifList.innerHTML = `${sourcesHtml()}<div class="n-empty">${news.failing().length ? 'No hay más novedades en las páginas que respondieron.' : 'Todo visto. No hay novedades.'}</div>`;
           return;
         }
-        notifList.innerHTML = filtered.map((n) => `
+        notifList.innerHTML = sourcesHtml() + filtered.map((n) => `
           <div class="n-item src-${esc(n.src)}" data-notif-id="${esc(n.id)}">
             <a class="n-link" href="${esc(safeUrl(n.href))}" ${n.ext ? 'target="_blank" rel="noreferrer"' : ''}>
               <div class="n-top">
@@ -1394,24 +1243,20 @@ html,body{background:#050812}
         });
       }
 
+      let refreshing = false;
       async function refreshAllNotifications(manual = false) {
-        if (!isUnlocked) return;
+        if (!isUnlocked || refreshing) return;
+        refreshing = true;
         const ico = document.getElementById('refreshIco');
         ico.classList.add('refresh-spin');
-        await pullCloudSeen();
-        const [c, , f, p, r] = await Promise.all([
-          fetchCc17Notifications(),
-          fetchFinanzasNetWorth(),
-          fetchFundoNotifications(),
-          fetchPlan12Notifications(),
-          fetchRaybNotifications(),
-        ]);
-        notifications = [...c, ...f, ...p, ...r];
+        await news.refresh();
         document.getElementById('lastSyncLbl').textContent = `Actualizado ${new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
         ico.classList.remove('refresh-spin');
+        refreshing = false;
+        if (!isUnlocked) return;
         renderNotifications();
         renderApps();
-        if (manual) toast('Notificaciones actualizadas');
+        if (manual) toast(news.failing().length ? 'Hay páginas que no responden' : 'Novedades actualizadas');
       }
 
       function toggleDrawer(open) {
@@ -1423,14 +1268,7 @@ html,body{background:#050812}
       drawerBg.addEventListener('click', () => toggleDrawer(false));
       document.getElementById('refreshNotifsBtn').addEventListener('click', () => refreshAllNotifications(true));
       document.getElementById('markAllReadBtn').addEventListener('click', () => {
-        const now = Date.now();
-        notifications.forEach((n) => { seenState.dismissed[n.id] = now; });
-        seenState.cc17ReadAt = Math.max(seenState.cc17ReadAt || 0, now);
-        seenState.fundoReadAt = Math.max(seenState.fundoReadAt || 0, now);
-        seenState.plan12ReadAt = Math.max(seenState.plan12ReadAt || 0, now);
-        notifications = [];
-        recalcMeta();
-        saveSeenState();
+        news.dismissAll();
         renderNotifications();
         renderApps();
         toast('Todo marcado como visto');
@@ -1528,9 +1366,10 @@ html,body{background:#050812}
         if (av) { avEl.src = av; avEl.classList.add('show'); }
 
         acceso.watch();
+        keepAwake();
         setTimeout(() => { if (isUnlocked) acceso.offerFace(); }, 900);
         apps = loadLocalApps();
-        loadLocalSeen();
+        news.load();
         renderApps();
         pullCloudApps();
         refreshAllNotifications(false);
@@ -1596,8 +1435,30 @@ html,body{background:#050812}
       boot();
 
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && isUnlocked) refreshAllNotifications(false);
+        if (document.visibilityState === 'visible' && isUnlocked) { refreshAllNotifications(false); keepAwake(); }
       });
+      addEventListener('online', () => refreshAllNotifications(false));
+
+      // ---------- SIEMPRE A LA VISTA (tablet) ----------
+      // La pantalla no se apaga mientras el círculo esté abierto; si el equipo no lo permite, no pasa nada.
+      let awake = null;
+      async function keepAwake() {
+        if (!acceso.isTablet() || !isUnlocked || awake || document.visibilityState !== 'visible') return;
+        try { awake = await navigator.wakeLock.request('screen'); awake.addEventListener('release', () => { awake = null; }); } catch { awake = null; }
+      }
+      // Si se publica una versión nueva, se pone sola cuando nadie está usando la pantalla.
+      let lastUse = Date.now(), version = '';
+      ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => { lastUse = Date.now(); keepAwake(); }, true));
+      setInterval(async () => {
+        if (document.visibilityState !== 'visible') return;
+        try {
+          const r = await fetch('/index.html', { cache: 'no-cache' });
+          if (!r.ok) return;
+          const t = await r.text();
+          if (!version) { version = t; return; }
+          if (t !== version && isUnlocked && Date.now() - lastUse > 120000 && !document.querySelector('.modal-bg.open,#notifDrawer.open,#pinLock.open')) location.reload();
+        } catch { /* sin conexión: se prueba después */ }
+      }, 600000);
 
       loginBtn.addEventListener('click', async () => {
         if (!pinOk) { gateAlert.classList.remove('show'); openPin(); return; }

@@ -64,8 +64,11 @@ if (!get(LOGIN) && !cameFromGoogle()) {
 }
 
 // ---------- Abierto o bloqueado ----------
-// El celular se bloquea a los 15 minutos sin uso; la PC, a las 8 horas.
-const grace = () => (isTouch() ? 15 : 480) * 60000;
+// El celular se bloquea a los 15 minutos sin uso; la PC, a las 8 horas. En la tablet, que es el centro de control
+// y está siempre abierta, se pide una vez por semana, se use o no. En la de Misael, la tablet es como el celular.
+/** Tablet: pantalla táctil grande. El iPad se presenta como Mac, pero con pantalla táctil. */
+export const isTablet = () => !MISAEL && isTouch() && navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) >= 700;
+const grace = () => (isTablet() ? 7 * 1440 : isTouch() ? 15 : 480) * 60000;
 export function isOpen() {
   const at = Number(get(OPEN));
   return at > 0 && at <= Date.now() + 60000 && Date.now() - at < grace();
@@ -343,7 +346,7 @@ function check() {
 function used() {
   if (!watching || asking) return;
   if (!isOpen()) { check(); return; }
-  if (Date.now() - lastTouch > 15000) { lastTouch = Date.now(); touch(); }
+  if (!isTablet() && Date.now() - lastTouch > 15000) { lastTouch = Date.now(); touch(); }
 }
 /** Vuelve a bloquear tras un rato sin uso. */
 export function watch() {
@@ -353,9 +356,10 @@ export function watch() {
   addEventListener('pointerdown', used, true);
   addEventListener('keydown', used, true);
   addEventListener('pageshow', check);
+  setInterval(() => { if (isTablet() && document.visibilityState === 'visible') check(); }, 60000); // nadie la toca, pero se ve
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') check();
-    else if (watching && !asking && isOpen()) touch();
+    else if (!isTablet() && watching && !asking && isOpen()) touch();
   });
 }
 export const unwatch = () => { watching = false; };
