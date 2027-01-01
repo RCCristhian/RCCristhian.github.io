@@ -8,7 +8,6 @@
     <meta name="description" content="Espacio privado de proyectos." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
-    <link rel="modulepreload" href="./humano.js?v=1" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
@@ -108,43 +107,8 @@ a{color:inherit;text-decoration:none}
 .low-g{display:flex;align-items:center;gap:11px}
 .login-low:active{background:#fff}.login-low:disabled{opacity:.7}
 
-/* ---------- PIN de entrada ---------- */
+/* ---------- El PIN y Face ID están en acceso.js ---------- */
 #gateView:not(.pin-ok) .for-g,#gateView.pin-ok .for-pin{display:none!important}
-#pinLock{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(7,9,13,.72);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
-#pinLock.open{opacity:1;visibility:visible;transition:opacity .3s}
-.pin-card{position:relative;width:min(340px,100%);padding:30px 28px 22px;border-radius:24px;background:#10141D;border:1px solid #2F3646;text-align:center;outline:0;transform:translateY(18px) scale(.97);transition:transform .45s var(--ease)}
-.open .pin-card{transform:none}
-.pin-close{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink3);cursor:pointer;display:grid;place-items:center}
-.pin-close:hover{color:var(--ink)}.pin-close svg{width:18px;height:18px}
-.pin-card h2{font-size:21px;font-weight:700;line-height:1.2}
-.pin-card p{font-size:14px;color:var(--ink2);margin-top:6px}
-.pin-stage{position:relative;width:250px;height:132px;margin:8px auto 4px}
-.pin-stage>svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--ok);stroke-width:1.5;stroke-dasharray:60;stroke-dashoffset:60;opacity:0}
-.pin-box{--x:calc(var(--i)*66px);--y:40px;position:absolute;left:0;top:0;width:52px;height:52px;border-radius:14px;background:#171C28;border:1.5px solid #353D50;display:grid;place-items:center;transform:translate(var(--x),var(--y));transition:transform .6s var(--ease),border-color .25s,background .25s,opacity .3s}
-.pin-box::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform .25s var(--ease)}
-.pin-box.active{border-color:#FD68A6}.pin-box.filled{border-color:var(--acc)}.pin-box.filled::after{transform:none}
-.grid .pin-box{--x:calc(56px + var(--gx)*86px);--y:calc(3px + var(--gy)*74px)}
-.grid .pin-stage>svg{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .4s .35s}
-.ok .pin-stage>svg{opacity:0;transition:opacity .15s}
-.ok .pin-box{--x:99px;--y:40px;opacity:0;border-color:var(--ok);transition:transform .35s var(--ease),opacity .2s .25s}
-.pin-done{position:absolute;left:93px;top:34px;width:64px;height:64px;border-radius:18px;background:var(--ok);color:#08130D;display:grid;place-items:center;transform:scale(0);opacity:0}
-.pin-done svg{width:34px;height:34px;stroke-dasharray:24;stroke-dashoffset:24}
-.ok .pin-done{transform:none;opacity:1;transition:transform .5s .2s var(--ease),opacity .15s .2s}
-.ok .pin-done svg{stroke-dashoffset:0;transition:stroke-dashoffset .35s .4s}
-.ok .pin-done::after{content:"";position:absolute;inset:0;border-radius:18px;border:2px solid var(--ok);animation:pinWave .9s .3s ease-out both}
-@keyframes pinWave{from{opacity:.8}to{transform:scale(2);opacity:0}}
-.error .pin-box{border-color:var(--red)}.error .pin-stage{animation:pinShake .4s}
-@keyframes pinShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.pin-key{height:54px;border-radius:14px;border:1px solid #2B3242;background:#171C28;color:var(--ink);font-size:21px;font-weight:600;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;transition:background .15s,border-color .15s,transform .15s}
-.pin-key:hover{background:#1F2635;border-color:#46506A}.pin-key:active{transform:scale(.95);background:#2A3347}
-.pin-key svg{width:23px;height:23px;color:var(--ink2)}
-.grid .pin-pad,.waiting .pin-pad{opacity:.35;pointer-events:none;transition:opacity .3s}
-.pin-card .pin-msg{min-height:20px;margin-top:12px;color:#FFB9C3}
-@media(max-width:979px){#pinLock{place-items:end center;padding:0 10px calc(10px + env(safe-area-inset-bottom))}.pin-card{width:min(400px,100%);transform:translateY(60px)}}
-/* Con teclado físico bastan los cuadritos */
-@media(min-width:980px) and (hover:hover) and (pointer:fine){.pin-pad{display:none}}
-@media(max-height:620px){.pin-card{padding:18px 24px 12px}.pin-key{height:44px}.pin-stage{margin:-4px auto -6px}}
 
 /* ---------- Panel ---------- */
 #appView{display:none;position:relative;z-index:20;pointer-events:none}
@@ -297,16 +261,26 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
   #loginBtn b.name{font-size:max(15px,calc(var(--r)*.07px))}
   .gate-alert{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
-/* ---------- Portada: busto de luz y una sección en cada montaña ---------- */
 /* Los números y la lista de proyectos siguen en el código; para volver a mostrarlos, quitar main{display:none}. */
 main{display:none}
+#lookBtn svg{width:19px;height:19px}
+@media(max-width:400px){.topbar{gap:8px}.top-actions{gap:6px}.brand{font-size:14px;gap:8px}.brand svg{width:30px}.t-btn{padding:0 11px}}
+@media(max-width:600px){#openNotifBtn{position:relative}#openNotifBtn .bell-count{position:absolute;top:-7px;right:-6px;min-width:18px;height:18px;padding:0 5px;font-size:11px}}
+@media(max-width:380px){.topbar .brand{font-size:0}}
+    </style>
+    <!-- Dos portadas: «humano» (busto y montañas) y «aro». Se carga solo la elegida, que queda guardada en cada equipo. -->
+    <style id="cssAro">
+#appView .hero{min-height:calc(100svh - 68px);padding-top:0;padding-bottom:0}
+@media(min-height:600px){#stage{max-height:100svh}}
+    </style>
+    <style id="cssHumano">
+/* ---------- Portada: busto de luz y una sección en cada montaña ---------- */
 html,body{background:#050812}
 #stage{position:fixed;inset:0;height:100vh;height:100lvh;background:#050812}
 #scene{touch-action:none}
 #appView .hero{min-height:calc(100svh - 68px);padding:0}
 #ringSpot,#gateSpot{display:none}
 .topbar{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
-@media(max-width:374px){.topbar{gap:8px}.brand{font-size:14px;gap:8px}.brand svg{width:30px}.top-actions{gap:6px}}
 #tags{transition:opacity .9s .1s}
 .tag,.tag.on{position:absolute;left:0;top:0;width:max-content;max-width:150px;min-height:44px;padding:8px 12px 30px;display:flex;flex-direction:column;justify-content:flex-end;color:#EAF4FF;text-align:center;touch-action:manipulation;text-shadow:0 0 10px #050812,0 0 4px #050812,0 1px 2px #050812}
 .tag b,.tag.on b{font-size:15px;line-height:1.15;font-weight:600;letter-spacing:.01em;font-stretch:100%;transition:color .25s}
@@ -333,9 +307,15 @@ html,body{background:#050812}
 .no-3d #tags{display:flex;flex-wrap:wrap;gap:12px;align-content:center;justify-content:center;padding:80px 20px}
 .no-3d .tag{position:relative}
     </style>
+    <script>
+      window.LOOK = 'humano';
+      try { if (localStorage.getItem('acyz_portada') === 'aro') window.LOOK = 'aro'; } catch (e) { /* sin memoria */ }
+      document.getElementById(window.LOOK === 'aro' ? 'cssHumano' : 'cssAro').media = 'not all';
+      document.head.insertAdjacentHTML('beforeend', '<link rel="modulepreload" href="' + (window.LOOK === 'aro' ? './scene.js?v=9' : './humano.js?v=1') + '">');
+    </script>
   </head>
   <body class="preload-lock">
-    <!-- El busto de luz y las montañas: carga, entrada y portada. Código en humano.js -->
+    <!-- El dibujo de la portada: humano.js o scene.js, según la elegida -->
     <div id="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="tags"></div></div>
 
     <div id="preloader" data-mode="gate" role="status" aria-label="Cargando">
@@ -370,27 +350,13 @@ html,body{background:#050812}
       <div class="gate-alert" id="gateAlert" role="alert"></div>
     </section>
 
-    <div id="pinLock" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
-      <div class="pin-card" tabindex="-1">
-        <button class="pin-close" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-        <h2 id="pinTitle">Introduce tu PIN</h2>
-        <p id="pinSub">Se verifica solo al completarlo</p>
-        <div class="pin-stage" aria-hidden="true">
-          <svg viewBox="0 0 250 132" fill="none"><path d="M108 29h34M108 103h34M82 55v22M168 55v22"/></svg>
-          <div class="pin-box" style="--i:0;--gx:0;--gy:0"></div><div class="pin-box" style="--i:1;--gx:1;--gy:0"></div><div class="pin-box" style="--i:2;--gx:0;--gy:1"></div><div class="pin-box" style="--i:3;--gx:1;--gy:1"></div>
-          <div class="pin-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        </div>
-        <div class="pin-pad"><button class="pin-key" type="button" data-k="1">1</button><button class="pin-key" type="button" data-k="2">2</button><button class="pin-key" type="button" data-k="3">3</button><button class="pin-key" type="button" data-k="4">4</button><button class="pin-key" type="button" data-k="5">5</button><button class="pin-key" type="button" data-k="6">6</button><button class="pin-key" type="button" data-k="7">7</button><button class="pin-key" type="button" data-k="8">8</button><button class="pin-key" type="button" data-k="9">9</button><span></span><button class="pin-key" type="button" data-k="0">0</button><button class="pin-key" type="button" data-k="del" aria-label="Borrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12zM17 9l-6 6M11 9l6 6"/></svg></button></div>
-        <p class="pin-msg" id="pinMsg" role="alert"></p>
-      </div>
-    </div>
-
     <div id="appView">
       <header class="topbar">
         <a class="brand" href="/"><svg  viewBox="40 40 1466 1270" aria-hidden="true"><polygon points="779,58 1125,648 1000,620 957,550 693,550 742,459 905,459 779,241 557,620 433,648" fill="#ff0476"/><polygon points="445,667 565,643 779,766 998,643 1113,667 779,860" fill="#fe2484"/><polygon points="440,694 767,881 767,1260 685,1128 685,925 520,832" fill="#cb025b"/><polygon points="409,690 540,916 460,965 409,877 221,1198 591,1198 545,1113 626,1068 753,1291 60,1291" fill="#cb0259"/><polygon points="791,881 1142,680 1204,787 967,1198 1320,1198 1477,1291 804,1291 1085,804 870,929 870,1128 791,1263" fill="#ffffff"/><polygon points="1218,809 1486,1269 1323,1172 1163,901" fill="#fd68a6"/></svg><span class="wide">ACYZ.SPACE</span></a>
         <div class="top-actions">
           <button class="t-btn" id="openCmdBtn" type="button" aria-label="Buscar proyecto"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><span class="lbl">Buscar</span></button>
           <button class="t-btn" id="openNotifBtn" type="button" aria-label="Novedades"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="lbl">Novedades</span><span class="bell-count" id="bellCount">0</span></button>
+          <button class="t-btn" id="lookBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span class="lbl"></span></button>
           <img class="avatar" id="userAvatar" alt="" />
           <button class="t-btn" id="logoutBtn" type="button" aria-label="Salir"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="lbl">Salir</span></button>
         </div>
@@ -542,12 +508,13 @@ html,body{background:#050812}
 
     <script type="module">
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+      import * as acceso from './acceso.js?v=1';
 
+      const cameFromGoogle = acceso.cameFromGoogle(); // se mira antes de que Supabase limpie la dirección
+      const ARO = window.LOOK === 'aro';
+      let createStage = null;
+      try { ({ createStage } = await import(ARO ? './scene.js?v=9' : './humano.js?v=1')); } catch { /* sin dibujo, con lista */ }
 
-      import { createStage } from './humano.js?v=1';
-
-      const SUPABASE_URL = 'https://cegnqgqftdiramaoebsy.supabase.co';
-      const SUPABASE_KEY = 'sb_publishable_oOBGRvcqeH1QxFnG7zIY0g_A_eNAk6u';
       const FUNDO_SUPABASE_URL = 'https://myybakusxjpkvbrrcvmy.supabase.co';
       const FUNDO_SUPABASE_KEY = 'sb_publishable_m7m0tA0rjzV9lte44czjOA_Sp_G9fG2';
       const OWNER_EMAIL = 'acyz.arc@gmail.com';
@@ -559,7 +526,7 @@ html,body{background:#050812}
       const FIN_CLOUD_URL = 'https://textdb.dev/api/data/cfrccristhian2026blankv4p7k3';
       const RAYB_STORAGE_KEY = 'acyz_rayb_bridge';
 
-      const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+      const supabase = await acceso.supabaseClient();
       const fundoSupabase = createClient(FUNDO_SUPABASE_URL, FUNDO_SUPABASE_KEY);
 
       const DEFAULT_APPS = [
@@ -626,12 +593,13 @@ html,body{background:#050812}
         return hex;
       };
 
+      const later = (ms) => new Promise((r) => setTimeout(r, ms));
+
       // State
       let apps = [];
       let activeNotifTab = 'all';
       let editMode = false;
       let isUnlocked = false;
-      let hasBooted = false;
       let currentSession = null;
       let notifications = [];
       let badgeMeta = { finNetWorth: null, finMonthInc: 0, finMonthExp: 0, finRecurring: 0, cc17New: 0, cc17Total: 0, raybNew: 0, fundoNew: 0, plan12New: 0 };
@@ -699,8 +667,27 @@ html,body{background:#050812}
         if (app.external) window.open(href, '_blank', 'noopener');
         else window.location.href = href;
       }
-      // La escena ocupa toda la pantalla; solo necesita saber cuánto mide la cabecera.
-      const placeStage = () => stage?.setTop(68);
+      // El busto ocupa toda la pantalla; solo necesita saber cuánto mide la cabecera.
+      function placeStage() {
+        if (!ARO) { stage?.setTop(68); return; }
+        // El aro ocupa el hueco reservado en la página, sea la portada o la entrada privada.
+        const el = document.getElementById(isUnlocked || preloader.dataset.mode === 'owner' ? 'ringSpot' : 'gateSpot');
+        const b = el.getBoundingClientRect();
+        if (!b.width) return;
+        const top = b.top + scrollY;
+        stageEl.style.height = `${Math.max(innerHeight, Math.round(top + b.height + 24))}px`;
+        document.documentElement.style.setProperty('--r', Math.min(b.width, b.height) / 2);
+        const l = document.querySelector(el.id === 'ringSpot' ? '.brand svg' : '.gate-brand svg').getBoundingClientRect();
+        // Hasta dónde pueden bajar las líneas de circuito sin pisar el contenido ni el botón
+        const phone = innerWidth < 980;
+        const low = el.id === 'ringSpot' ? (phone ? top + b.height : stageEl.clientHeight - 24) : innerHeight - (phone ? 120 : 40);
+        // 881/… es la altura del eje del logo dentro de su dibujo
+        stage?.place(b.left + b.width / 2, top + b.height / 2, Math.min(b.width, b.height) / 2, { x: l.left + l.width / 2, y: l.top + l.height * ((881 - 40) / 1270), w: l.width }, 84, low);
+      }
+      if (ARO) {
+        new ResizeObserver(placeStage).observe(document.body);
+        addEventListener('resize', placeStage);
+      }
 
       const latest = (src) => notifications.filter((n) => n.src === src);
       // Adelanto de cada proyecto: lo más útil que se sabe de él sin entrar.
@@ -745,7 +732,7 @@ html,body{background:#050812}
       function renderTags() {
         const html = apps.slice(0, MAX_SLICES).map((a) => {
           const live = badgeFor(a);
-          return `<a class="tag ${live && a.id !== 'finanzas' ? 'new' : ''} ${a.id === openId ? 'on' : ''}" data-id="${esc(a.id)}" href="${esc(safeUrl(a.url))}" ${a.external ? 'target="_blank" rel="noreferrer"' : ''} style="--ac:${getAppAccent(a)}"><b>${esc(a.title)}</b><small>${esc(live || a.sub || '')}</small><i class="pin" aria-hidden="true"></i></a>`;
+          return `<a class="tag ${live && a.id !== 'finanzas' ? 'new' : ''} ${a.id === openId ? 'on' : ''}" data-id="${esc(a.id)}" href="${esc(safeUrl(a.url))}" ${a.external ? 'target="_blank" rel="noreferrer"' : ''} style="--ac:${getAppAccent(a)}">${ARO ? iconFor(a) : ''}<b>${esc(a.title)}</b><small>${esc(live || (ARO ? CAT_LABELS[a.cat] : a.sub) || '')}</small>${ARO ? '' : '<i class="pin" aria-hidden="true"></i>'}</a>`;
         }).join('');
         if (tagsEl._html === html) return;
         tagsEl._html = html;
@@ -759,17 +746,50 @@ html,body{background:#050812}
           stage.anchors().forEach((p) => {
             const t = byId.get(p.id);
             if (!t) return;
+            if (ARO) { // el nombre se ajusta al ancho libre real de su tajada
+              const w = Math.max(50, Math.round(p.w));
+              if (t._w !== w) { t._w = w; t.style.maxWidth = `${w}px`; }
+              t.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%)`;
+              return;
+            }
             const w = t.offsetWidth / 2 + 6; // que ningún nombre se salga de la pantalla
             t.style.transform = `translate(${Math.min(innerWidth - w, Math.max(w, p.x)).toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
           });
         });
       }
-      // Con el ratón, la montaña se enciende y el busto la mira; un clic o un toque abre la sección.
-      tagsEl.addEventListener('pointerover', (e) => { const t = e.target.closest('.tag'); if (t && e.pointerType === 'mouse') focusApp(t.dataset.id); });
-      tagsEl.addEventListener('pointerout', (e) => { const t = e.target.closest('.tag'); if (t && !t.contains(e.relatedTarget)) focusApp(null); });
-      tagsEl.addEventListener('pointerdown', (e) => { const t = e.target.closest('.tag'); if (t) focusApp(t.dataset.id); });
-      tagsEl.addEventListener('pointercancel', () => focusApp(null));
-      tagsEl.addEventListener('focusout', () => focusApp(null));
+      if (!ARO) {
+        // Con el ratón, la montaña se enciende y el busto la mira; un clic o un toque abre la sección.
+        tagsEl.addEventListener('pointerover', (e) => { const t = e.target.closest('.tag'); if (t && e.pointerType === 'mouse') focusApp(t.dataset.id); });
+        tagsEl.addEventListener('pointerout', (e) => { const t = e.target.closest('.tag'); if (t && !t.contains(e.relatedTarget)) focusApp(null); });
+        tagsEl.addEventListener('pointerdown', (e) => { const t = e.target.closest('.tag'); if (t) focusApp(t.dataset.id); });
+        tagsEl.addEventListener('pointercancel', () => focusApp(null));
+        tagsEl.addEventListener('focusout', () => focusApp(null));
+      } else if (stage) {
+        let lastPointer = 'mouse';
+        stageEl.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; });
+        stageEl.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse' || !isUnlocked) return;
+          const id = stage.pick(e.clientX, e.clientY);
+          canvas.style.cursor = id && id !== 'centro' ? 'pointer' : '';
+          if (id !== swapId) { clearTimeout(swapTimer); if (!id || id === 'centro') swapId = null; }
+          if (id === 'centro') { if (openId) closeSoon(600); }
+          else if (id) {
+            // Con una tajada abierta, cruzar rápido sobre otras (camino al adelanto) no las abre
+            if (id === openId || !openId) { clearTimeout(swapTimer); swapId = null; focusApp(id); }
+            else if (id !== swapId) { clearTimeout(swapTimer); swapId = id; swapTimer = setTimeout(() => { swapId = null; focusApp(id); }, 110); }
+          } else if (openId) closeSoon();
+        });
+        stageEl.addEventListener('pointerleave', () => { if (openId && lastPointer === 'mouse') closeSoon(); });
+        // Con el dedo, el primer toque abre la tajada y el segundo entra al proyecto.
+        stageEl.addEventListener('click', (e) => {
+          if (!isUnlocked || (e.detail === 0 && e.target.closest('.tag'))) return;
+          e.preventDefault();
+          const id = stage.pick(e.clientX, e.clientY);
+          const app = apps.find((a) => a.id === id);
+          if (app && (lastPointer === 'mouse' || openId === id)) openApp(app);
+          else focusApp(app ? id : null);
+        });
+      }
       addEventListener('keydown', (e) => { if (e.key === 'Escape' && openId) focusApp(null); });
 
       // ---------- CARGA: el logo se arma y el aro se abre ----------
@@ -779,14 +799,28 @@ html,body{background:#050812}
       preloader.addEventListener('click', () => stage?.skip());
       // En el celular, con la sesión ya iniciada, se entra directo y sin animación.
       const isPhone = () => matchMedia('(max-width: 979px)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      // ---------- CAMBIAR DE PORTADA ----------
+      let lookChanged = false;
+      try { lookChanged = !!sessionStorage.getItem('acyz_cambio'); sessionStorage.removeItem('acyz_cambio'); } catch { /* sin memoria */ }
+      const lookBtn = document.getElementById('lookBtn');
+      lookBtn.querySelector('svg').innerHTML = ARO
+        ? '<circle cx="12" cy="7.500" r="4"/><path d="M4.500 20.500c.6-4.300 3.600-6.500 7.500-6.500s6.900 2.200 7.500 6.500"/>'
+        : '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>';
+      lookBtn.querySelector('.lbl').textContent = ARO ? 'Ver busto' : 'Ver aro';
+      lookBtn.setAttribute('aria-label', ARO ? 'Cambiar a la portada del busto' : 'Cambiar a la portada del aro');
+      lookBtn.addEventListener('click', () => {
+        try { localStorage.setItem('acyz_portada', ARO ? 'humano' : 'aro'); sessionStorage.setItem('acyz_cambio', '1'); } catch { toast('Este navegador no guarda la elección'); return; }
+        location.reload();
+      });
+
       async function runPreloader(mode = 'gate', onBeforeOpen = null) {
         if (preloaderBusy) return;
         preloaderBusy = true;
         if (!apps.length) apps = mode === 'owner' ? loadLocalApps() : DEFAULT_APPS.map((a) => ({ ...a }));
         // Al volver desde un proyecto la carga es corta; la primera vez se ve completa.
         const instant = mode === 'owner' && isPhone();
-        const quick = instant || (cameBack() && mode === 'owner');
-        const seconds = !stage ? 1.5 : quick ? 2.4 : 6.4;
+        const quick = instant || ((cameBack() || lookChanged) && mode === 'owner');
+        const seconds = !stage ? 1.5 : ARO ? (quick ? 1.9 : 5.1) : (quick ? 2.4 : 6.4);
         preloader.classList.toggle('quick', quick);
         preloader.style.transition = instant ? 'none' : '';
         window.scrollTo(0, 0);
@@ -1438,97 +1472,18 @@ html,body{background:#050812}
         if (e.key === 'Escape') { toggleCmd(false); toggleDrawer(false); appEditModal.classList.remove('open'); }
       });
 
-      // ---------- PIN DE ENTRADA: va antes del botón de Google ----------
-      // Es un filtro visual; quien decide de verdad es la cuenta de Google. Aquí solo está su huella, no el PIN.
-      const PIN_SALT = 'be95b6554d4d4e576945809b0e26b0ff';
-      const PIN_HASH = '4f6410a58d963b6e87b0b27961b0ff27e029c1b0e960df1e20c94c0b79b12641';
-      async function pinMatches(code) {
-        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
-        const salt = Uint8Array.from(PIN_SALT.match(/../g), (h) => parseInt(h, 16));
-        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 300000 }, key, 256);
-        return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('') === PIN_HASH;
-      }
-      const pinLock = document.getElementById('pinLock');
-      const pinBoxes = [...pinLock.querySelectorAll('.pin-box')];
-      const pinMsg = document.getElementById('pinMsg');
-      const pinTitle = document.getElementById('pinTitle');
-      const pinSub = document.getElementById('pinSub');
-      const later = (ms) => new Promise((r) => setTimeout(r, ms));
-      const TRIES_KEY = 'acyz_pin_tries_v1'; // aguanta recargas: { n: fallos seguidos, until: espera }
-      let pinCode = '', pinBusy = false, pinOk = false, pinTimer = null;
-      let tries = { n: 0, until: 0 };
-      try { tries = JSON.parse(localStorage.getItem('acyz_pin_tries_v1')) || tries; } catch { /* sin memoria */ }
-      const saveTries = () => { try { localStorage.setItem(TRIES_KEY, JSON.stringify(tries)); } catch { /* sin memoria */ } };
+      // ---------- PIN O FACE ID: va antes del botón de Google (acceso.js) ----------
+      let pinOk = false;
       function setPinOk(ok) {
         pinOk = ok;
         gateView.classList.toggle('pin-ok', ok);
         loginBtn.setAttribute('aria-label', ok ? 'Ingresar con Google' : 'Ingresar con PIN');
       }
-      function paintPin() {
-        pinBoxes.forEach((b, i) => { b.classList.toggle('filled', i < pinCode.length); b.classList.toggle('active', i === pinCode.length && !pinBusy); });
+      async function openPin() {
+        const ok = await acceso.unlock({ solid: false });
+        if (ok) setPinOk(true);
+        (ARO && innerWidth >= 980 ? loginBtn : loginLow).focus({ preventScroll: true });
       }
-      function pinWait() {
-        clearTimeout(pinTimer);
-        const left = Math.ceil((tries.until - Date.now()) / 1000);
-        pinLock.classList.toggle('waiting', left > 0);
-        if (left > 0) { pinMsg.textContent = `Demasiados intentos. Espera ${left} s.`; pinTimer = setTimeout(pinWait, 500); }
-        else if (tries.until) { tries = { n: 0, until: 0 }; saveTries(); pinMsg.textContent = ''; }
-      }
-      function openPin() {
-        pinCode = ''; pinBusy = false;
-        pinLock.className = 'open';
-        pinTitle.textContent = 'Introduce tu PIN';
-        pinSub.textContent = matchMedia('(min-width:980px) and (hover:hover) and (pointer:fine)').matches ? 'Escríbelo con tu teclado' : 'Se verifica solo al completarlo';
-        pinMsg.textContent = '';
-        paintPin(); pinWait();
-        pinLock.querySelector('.pin-card').focus();
-      }
-      function closePin() { pinLock.classList.remove('open'); clearTimeout(pinTimer); loginLow.focus({ preventScroll: true }); }
-      async function pinKey(k) {
-        if (pinBusy || tries.until > Date.now()) return;
-        pinMsg.textContent = '';
-        if (k === 'del') pinCode = pinCode.slice(0, -1);
-        else pinCode += k;
-        paintPin();
-        if (pinCode.length < 4) return;
-        pinBusy = true; paintPin();
-        let ok = null;
-        try { [ok] = await Promise.all([pinMatches(pinCode), later(200)]); } catch { /* navegador sin cifrado */ }
-        if (ok) {
-          tries = { n: 0, until: 0 }; saveTries();
-          pinLock.classList.add('grid'); // las casillas forman un cuadrado unido por líneas…
-          await later(750);
-          pinLock.classList.add('ok'); // …y se funden en una sola, ya en verde
-          pinTitle.textContent = 'PIN correcto';
-          pinSub.textContent = 'Ahora ingresa con tu cuenta de Google';
-          await later(1350);
-          setPinOk(true);
-          closePin();
-          return;
-        }
-        pinLock.classList.add('error');
-        pinMsg.textContent = ok === null ? 'Este navegador no puede verificar el PIN.' : 'PIN incorrecto. Inténtalo otra vez.';
-        if (ok === false) { tries.n++; if (tries.n >= 5) tries.until = Date.now() + 30000; saveTries(); }
-        await later(500);
-        pinLock.classList.remove('error');
-        pinCode = ''; pinBusy = false;
-        paintPin(); if (tries.until) pinWait();
-      }
-      pinLock.addEventListener('click', (e) => {
-        const b = e.target.closest('.pin-key');
-        if (b) pinKey(b.dataset.k);
-        else if ((e.target === pinLock || e.target.closest('.pin-close')) && !pinBusy) closePin();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (!pinLock.classList.contains('open') || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (/^\d$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); pinKey(e.key); }
-        else if (e.key === 'Backspace') { e.preventDefault(); pinKey('del'); }
-        else if (e.key === 'Escape' && !pinBusy) closePin();
-        else if (e.key === 'Tab') { // el foco no sale del teclado
-          const f = [...pinLock.querySelectorAll('button')].filter((b) => b.offsetParent), i = f.indexOf(document.activeElement);
-          e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
-        }
-      }, true);
 
       // ---------- AUTH SESSION GATE ----------
       // Al recorrer la línea se lee el patrimonio de ese día
@@ -1572,6 +1527,8 @@ html,body{background:#050812}
         const avEl = document.getElementById('userAvatar');
         if (av) { avEl.src = av; avEl.classList.add('show'); }
 
+        acceso.watch();
+        setTimeout(() => { if (isUnlocked) acceso.offerFace(); }, 900);
         apps = loadLocalApps();
         loadLocalSeen();
         renderApps();
@@ -1583,42 +1540,60 @@ html,body{background:#050812}
       }
       function clearSessionState() {
         currentSession = null; isUnlocked = false;
+        acceso.unwatch();
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       }
-      async function bootWithSession(session) {
-        hasBooted = true;
-        if (!session?.user) { clearSessionState(); await runPreloader('gate', revealGateDOM); return; }
-        const email = (session.user.email || '').toLowerCase();
-        if (email === OWNER_EMAIL) {
-          gateAlert.classList.remove('show');
-          await runPreloader('owner', () => revealAppDOM(session));
-        } else {
-          await supabase.auth.signOut();
-          clearSessionState();
-          await runPreloader('denied', () => {
-            revealGateDOM();
-            gateAlert.textContent = `La cuenta ${email} no tiene permiso para ingresar.`;
-            gateAlert.classList.add('show');
-          });
-        }
+      const showGate = () => { clearSessionState(); return runPreloader('gate', revealGateDOM); };
+      const quiet = (p) => p.catch(() => {}); // cerrar sesión sin conexión no es un error
+      let booting = false;
+      async function bootWithSession(session, fresh) {
+        if (booting) return;
+        booting = true;
+        try {
+          if (!session?.user) { await showGate(); return; }
+          if (await acceso.isOwner(session)) {
+            if (fresh) acceso.markLogin();
+            gateAlert.classList.remove('show');
+            if (!acceso.isOpen()) await acceso.unlock();
+            await runPreloader('owner', () => revealAppDOM(session));
+            if (!acceso.storedSession()) await showGate(); // Google la dio de baja mientras se abría
+          } else {
+            await quiet(supabase.auth.signOut({ scope: 'local' }));
+            acceso.forget();
+            clearSessionState();
+            await runPreloader('denied', () => {
+              revealGateDOM();
+              gateAlert.textContent = `La cuenta ${session.user.email} no tiene permiso para ingresar.`;
+              gateAlert.classList.add('show');
+            });
+          }
+        } finally { booting = false; }
       }
 
-      Promise.race([
-        supabase.auth.getSession().then((r) => r?.data?.session || null).catch(() => null),
-        new Promise((res) => setTimeout(() => res(null), 3500)),
-      ]).then((session) => { if (!hasBooted) bootWithSession(session); });
-
-      supabase.auth.onAuthStateChange(async (event, session) => {
-        if (!hasBooted) return;
-        if (event === 'TOKEN_REFRESHED' && isUnlocked) { currentSession = session; return; }
-        if (event === 'INITIAL_SESSION' && (isUnlocked || preloaderBusy)) return;
-        if (event === 'SIGNED_IN' && session?.user) {
-          if (isUnlocked && (session.user.email || '').toLowerCase() === OWNER_EMAIL) { currentSession = session; return; }
-          await bootWithSession(session);
-          return;
+      async function boot() {
+        if (cameFromGoogle) {
+          const session = await Promise.race([
+            supabase.auth.getSession().then((r) => r?.data?.session || null).catch(() => null),
+            later(15000).then(() => null),
+          ]);
+          return bootWithSession(session, true);
         }
-        if (event === 'SIGNED_OUT' && isUnlocked) { clearSessionState(); await runPreloader('gate', revealGateDOM); }
+        // Dentro de los 90 días se entra con la sesión guardada, sin esperar a la red: se renueva sola por detrás.
+        if (acceso.remembered()) return bootWithSession(acceso.storedSession());
+        if (acceso.storedSession()) await quiet(supabase.auth.signOut({ scope: 'local' }));
+        return bootWithSession(null);
+      }
+
+      supabase.auth.onAuthStateChange((event, session) => {
+        // Fuera del aviso: Supabase no deja llamarlo de nuevo mientras avisa
+        setTimeout(async () => {
+          if (session && isUnlocked) { if (await acceso.isOwner(session)) currentSession = session; return; }
+          if (booting) return;
+          if (event === 'SIGNED_IN' && session && acceso.remembered()) bootWithSession(session); // se ingresó en otra pestaña
+          else if (event === 'SIGNED_OUT' && isUnlocked) showGate();
+        }, 0);
       });
+      boot();
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && isUnlocked) refreshAllNotifications(false);
@@ -1642,8 +1617,9 @@ html,body{background:#050812}
       document.getElementById('logoutBtn').addEventListener('click', async () => {
         clearSessionState();
         toggleDrawer(false);
-        await supabase.auth.signOut().catch(() => {});
-        await runPreloader('gate', revealGateDOM);
+        acceso.forget();
+        await quiet(supabase.auth.signOut({ scope: 'local' })); // solo en este equipo
+        if (!booting) await showGate();
       });
     </script>
   </body>
