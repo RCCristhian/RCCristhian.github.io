@@ -128,16 +128,16 @@ async function pinMatches(code) {
 
 // ---------- Ventana ----------
 const CSS = `
-#pinLock{--ok:#45C08A;--red:#E05468;--acc:#FF0476;--ink:#F1EFEA;--ink2:#B4B8BD;--ink3:#8B9097;--ease:cubic-bezier(.22,1,.36,1);position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px;background:rgba(7,9,13,.72);color:var(--ink);font-size:15px;line-height:1.5;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#pinLock{--ok:#45C08A;--red:#E05468;--acc:var(--pin-acc,#FF0476);--ink:#F1EFEA;--ink2:#B4B8BD;--ink3:#8B9097;--ease:cubic-bezier(.22,1,.36,1);position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px;background:rgba(7,9,13,.72);color:var(--ink);font-size:15px;line-height:1.5;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 #pinLock.open{opacity:1;visibility:visible;transition:opacity .3s}
-#pinLock.solid{background:#0B0E14}#pinLock.solid.open{transition:none}
+#pinLock.solid{background:var(--pin-bg,#0B0E14)}#pinLock.solid.open{transition:none}
 #pinLock *{box-sizing:border-box;margin:0}
 #pinLock button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 #pinLock button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 #pinLock [hidden]{display:none!important}
 .pin-logo{display:none;position:absolute;left:50%;top:calc(9vh + env(safe-area-inset-top));width:78px;transform:translateX(-50%)}
 .solid .pin-logo{display:block}
-.pin-card{position:relative;width:min(340px,100%);padding:30px 28px 22px;border-radius:24px;background:#10141D;border:1px solid #2F3646;text-align:center;outline:0;transform:translateY(18px) scale(.97);transition:transform .45s var(--ease)}
+.pin-card{position:relative;width:min(340px,100%);padding:30px 28px 22px;border-radius:24px;background:var(--pin-card,#10141D);border:1px solid var(--pin-line,#2F3646);text-align:center;outline:0;transform:translateY(18px) scale(.97);transition:transform .45s var(--ease)}
 .open .pin-card{transform:none}
 .pin-close{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center}
 #pinLock .pin-close{color:var(--ink3)}#pinLock .pin-close:hover{color:var(--ink)}.pin-close svg{width:18px;height:18px}
@@ -146,9 +146,9 @@ const CSS = `
 .pin-card p{font-size:14px;color:var(--ink2);margin-top:6px!important}
 .pin-stage{position:relative;width:250px;height:132px;margin:8px auto 4px!important}
 .pin-stage>svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--ok);stroke-width:1.5;stroke-dasharray:60;stroke-dashoffset:60;opacity:0}
-.pin-box{--x:calc(var(--i)*66px);--y:40px;position:absolute;left:0;top:0;width:52px;height:52px;border-radius:14px;background:#171C28;border:1.5px solid #353D50;display:grid;place-items:center;transform:translate(var(--x),var(--y));transition:transform .5s var(--ease),border-color .25s,background .25s,opacity .3s}
+.pin-box{--x:calc(var(--i)*66px);--y:40px;position:absolute;left:0;top:0;width:52px;height:52px;border-radius:14px;background:var(--pin-key,#171C28);border:1.5px solid var(--pin-line,#353D50);display:grid;place-items:center;transform:translate(var(--x),var(--y));transition:transform .5s var(--ease),border-color .25s,background .25s,opacity .3s}
 .pin-box::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform .25s var(--ease)}
-.pin-box.active{border-color:#FD68A6}.pin-box.filled{border-color:var(--acc)}.pin-box.filled::after{transform:none}
+.pin-box.active{border-color:var(--pin-soft,#FD68A6)}.pin-box.filled{border-color:var(--acc)}.pin-box.filled::after{transform:none}
 .grid .pin-box{--x:calc(56px + var(--gx)*86px);--y:calc(3px + var(--gy)*74px)}
 .grid .pin-stage>svg{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .3s .25s}
 .ok .pin-stage>svg{opacity:0;transition:opacity .15s}
@@ -160,13 +160,13 @@ const CSS = `
 .error .pin-box{border-color:var(--red)}.error .pin-stage{animation:pinShake .4s}
 @keyframes pinShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-#pinLock .pin-key{height:54px;padding:0;border-radius:14px;border:1px solid #2B3242;background:#171C28;font-size:21px;font-weight:600;display:grid;place-items:center;transition:background .15s,border-color .15s,transform .15s}
-#pinLock .pin-key:hover{background:#1F2635;border-color:#46506A}#pinLock .pin-key:active{transform:scale(.95);background:#2A3347}
+#pinLock .pin-key{height:54px;padding:0;border-radius:14px;border:1px solid var(--pin-line,#2B3242);background:var(--pin-key,#171C28);font-size:21px;font-weight:600;display:grid;place-items:center;transition:background .15s,border-color .15s,transform .15s}
+#pinLock .pin-key:hover{background:var(--pin-hi,#1F2635);border-color:var(--pin-line,#46506A)}#pinLock .pin-key:active{transform:scale(.95);background:var(--pin-hi,#2A3347)}
 .pin-key svg{width:23px;height:23px;color:var(--ink2)}
 .grid .pin-pad,.waiting .pin-pad{opacity:.35;pointer-events:none;transition:opacity .3s}
 .pin-card .pin-msg{min-height:20px;margin-top:12px!important;color:#FFB9C3}
-.face-big{display:grid;justify-items:center;gap:14px;width:100%;padding:24px 0 20px;margin:18px 0 0!important;border:1px solid #353D50;border-radius:18px;background:#171C28}
-#pinLock .face-big{font-size:16px;font-weight:700}#pinLock .face-big:hover,#pinLock .face-big:active{background:#1F2635}.face-big svg{width:54px;height:54px;color:#FD68A6}
+.face-big{display:grid;justify-items:center;gap:14px;width:100%;padding:24px 0 20px;margin:18px 0 0!important;border:1px solid var(--pin-line,#353D50);border-radius:18px;background:var(--pin-key,#171C28)}
+#pinLock .face-big{font-size:16px;font-weight:700}#pinLock .face-big:hover,#pinLock .face-big:active{background:var(--pin-hi,#1F2635)}.face-big svg{width:54px;height:54px;color:var(--pin-soft,#FD68A6)}
 .pin-main{width:100%;height:52px;margin-top:20px!important;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:11px}
 #pinLock .pin-main{background:var(--ink);color:#0B0E14;font-size:16px;font-weight:700}#pinLock .pin-main:disabled{opacity:.6}
 .pin-link{min-height:44px;padding:0 14px;margin-top:6px!important;border:0;background:none}

@@ -2,48 +2,58 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B0E14" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="ACYZ" />
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#110B10" />
     <title>ACYZ.SPACE</title>
     <meta name="description" content="Espacio privado de proyectos." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icono-180.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
     <style>
 /* Las animaciones se muestran siempre, a pedido del dueño: su Windows las tiene desactivadas. */
 :root{
-  --bg:#0B0E14; --panel:#131720; --panel-2:#1C212C; --acc:#FF0476; --acc-deep:#CB0259; --acc-soft:#FD68A6; --line:rgba(226,232,240,.11); --line-hi:rgba(226,232,240,.28);
-  --ink:#F1EFEA; --ink2:#B4B8BD; --ink3:#8B9097; --ok:#45C08A; --red:#E05468; --amber:#DB9A3F;
-  --core:#10141D; --core-l:#596178; --core-l2:#2F3646; --wire:#9EABC7;
+  /* Los tonos salen del acento elegido (colores.js); estos son los del rosa, el de siempre */
+  --bg:#110B10; --panel:#1E141C; --panel-2:#2C1E28; --acc:#FF0476; --acc-deep:#CB0259; --acc-hi:#E00366; --acc-soft:#FD68A6; --tint:#F4D6E6;
+  --line:color-mix(in srgb,var(--tint) 12%,transparent); --line-hi:color-mix(in srgb,var(--tint) 30%,transparent);
+  --pin-card:#1A1118; --pin-key:#261A23; --pin-hi:#33232F; --pin-line:#4A3543; --pin-bg:var(--bg); --pin-acc:var(--acc); --pin-soft:var(--acc-soft);
+  --ink:#F1EFEA; --ink2:#C2B6BE; --ink3:#9A8A94; --ok:#45C08A; --red:#E05468; --amber:#DB9A3F;
+  --core:#180F16; --core-l:#6B4D60; --core-l2:#3A2936; --wire:#C4AEBB;
   --ease:cubic-bezier(.22,1,.36,1); --pad:clamp(18px,4vw,56px);
 }
-/* Tema «Rosa»: los tonos del logo. El otro es «Color», el de arriba. */
-[data-tema=rosa]{--bg:#110B10;--panel:#1E141C;--panel-2:#2C1E28;--ink2:#C2B6BE;--ink3:#9A8A94;--line:rgba(244,214,230,.12);--line-hi:rgba(244,214,230,.3);--core:#180F16;--core-l:#6B4D60;--core-l2:#3A2936;--wire:#C4AEBB}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg);scroll-behavior:smooth}
-body{min-height:100vh;font-family:Archivo,system-ui,sans-serif;font-size:15px;line-height:1.5;color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
-body.preload-lock{overflow:hidden}
+/* Pantalla fija: mide siempre lo mismo que la ventana, sin barras, sin desplazarse y sin zoom */
+html{background:var(--bg);height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:Archivo,system-ui,sans-serif;font-size:15px;line-height:1.5;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+input{-webkit-user-select:text;user-select:text}
+.dr-list,.cmd-list,.modal-box{touch-action:pan-y;overscroll-behavior:contain}
 button,input,select{font:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
 .wide{font-stretch:125%;font-weight:700;letter-spacing:-.01em}
 
 /* ---------- Aro ---------- */
-#stage{position:absolute;inset:0 0 auto;height:100svh;overflow:hidden;background:var(--bg)}
-#scene{width:100%;height:100%;display:block;touch-action:pan-y}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+#scene{width:100%;height:100%;display:block;touch-action:none}
 .no-3d #scene{display:none}
 #tags{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s .2s}
 .is-owner:not(.preload-lock) #tags{opacity:1}
 .tag{position:absolute;left:0;top:0;width:max-content;text-align:center;line-height:1.2;color:#D5D8DD;pointer-events:auto;cursor:pointer}
-.tag svg{display:block;width:calc(var(--r)*.076px);min-width:18px;margin:0 auto 5px;color:var(--ac);transition:transform .4s var(--ease)}
-.tag.on svg{transform:scale(1.25) translateY(-3px)}
-.tag b{display:block;position:relative;font-size:clamp(12px,calc(var(--r)*.046px),20px);font-weight:600;text-wrap:balance}
-.tag small{display:none;font-size:14px;margin-top:3px;color:var(--ink)}
-.tag.new b::after{content:"";position:absolute;left:calc(100% + 6px);top:.32em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
-.tag.on{color:#fff}.tag.on b{font-size:clamp(13px,calc(var(--r)*.05px),22px)}
-.tag.on small{display:block;animation:in .35s var(--ease) .08s backwards}
+.tag svg{display:block;width:clamp(32px,calc(var(--r)*.164px),62px);margin:0 auto;color:var(--ac);overflow:visible;transition:width .3s var(--ease)}
+.tag svg text{font-family:Archivo,system-ui,sans-serif;font-weight:800;fill:currentColor;stroke:none;text-anchor:middle}
+.tag svg .sello{font-family:"Hiragino Mincho ProN","Yu Mincho","MS Mincho","Noto Serif CJK SC",serif;font-weight:900;fill:var(--bg)}
+/* En reposo solo se ve el ícono; el nombre sale cuando la tajada se abre y hay sitio */
+.tag b{position:absolute;left:50%;top:50%;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tag.on{color:#fff}
+.tag.on svg{width:clamp(36px,calc(var(--r)*.186px),70px)}
+.tag.on b{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;display:block;margin-top:7px;font-size:clamp(14px,calc(var(--r)*.056px),23px);font-weight:700;text-wrap:balance;animation:in .35s var(--ease) .1s backwards}
+.tag.new::after{content:"";position:absolute;right:-9px;top:-7px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--bg)}
+.tag.on.new::after,.lined .tag.new::after{display:none} /* con líneas a los lados, el punto de la línea ya lo dice */
 .no-3d #tags{display:none}
 #ringSpot,#gateSpot{display:grid;place-items:center}
 .core{width:calc(var(--r)*.884px);aspect-ratio:1;border-radius:50%;border:0;background:var(--core);box-shadow:inset 0 0 0 2px var(--core-l);color:var(--ink);cursor:pointer;pointer-events:auto;opacity:0;transform:scale(.8);transition:opacity .5s,transform .6s var(--ease),background .25s,box-shadow .3s}
@@ -51,7 +61,7 @@ a{color:inherit;text-decoration:none}
 .core:hover{background:color-mix(in srgb,var(--core) 94%,#fff)}
 .core:active{transform:scale(.97)}
 .core:focus-visible{border-radius:50%}
-.core.go{box-shadow:inset 0 0 0 4px var(--acc),inset 0 0 0 11px var(--core),inset 0 0 0 12px rgba(253,104,166,.55)}
+.core.go{box-shadow:inset 0 0 0 4px var(--acc),inset 0 0 0 11px var(--core),inset 0 0 0 12px color-mix(in srgb,var(--acc-soft) 55%,transparent)}
 .core svg{width:30%;margin:auto;display:block}
 .core span{display:grid;justify-items:center;padding:0 11%}
 .core .in>*{animation:in .4s var(--ease) backwards}.core .in>:nth-child(2){animation-delay:.05s}.core .in>:nth-child(3){animation-delay:.09s}.core .in>:nth-child(n+4){animation-delay:.13s}
@@ -59,12 +69,6 @@ a{color:inherit;text-decoration:none}
 .core .dt{font-size:max(12px,calc(var(--r)*.049px));margin-top:calc(var(--r)*.016px)}
 .core .st{display:flex;align-items:center;gap:.5em;font-size:max(12.5px,calc(var(--r)*.05px));font-weight:600;color:var(--ink);margin-top:calc(var(--r)*.036px)}
 .core .st::before{content:"";width:.56em;height:.56em;border-radius:50%;background:var(--dot,var(--ok))}
-.core .src{font-size:max(12.5px,calc(var(--r)*.049px));letter-spacing:0;color:var(--ac)}
-.core .src::before{content:"";display:block;width:calc(var(--r)*.38px);height:1px;background:var(--core-l);margin:calc(var(--r)*.05px) auto calc(var(--r)*.046px)}
-.core .what{font-size:max(14px,calc(var(--r)*.061px));letter-spacing:0;line-height:1.16;margin-top:.22em;text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-[data-tema=color] .core{width:calc(var(--r)*1.08px)}
-[data-tema=color] .core .clk{font-size:calc(var(--r)*.27px)}
-[data-tema=color] .core .dt{font-size:max(12.5px,calc(var(--r)*.054px))}
 .core b{font-size:calc(var(--r)*.2px);line-height:1;font-weight:700;letter-spacing:-.02em}
 .core b.name{font-size:max(14px,calc(var(--r)*.072px));line-height:1.15;letter-spacing:0;text-wrap:balance}
 .core b.val{font-size:max(19px,calc(var(--r)*.108px));margin:7px 0 6px;white-space:nowrap}
@@ -72,7 +76,7 @@ a{color:inherit;text-decoration:none}
 .core small i{font-style:normal;font-weight:600}
 .core .clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
 .core em{font-style:normal;font-size:max(12.5px,calc(var(--r)*.046px));font-weight:700;margin-top:calc(var(--r)*.034px);padding:.4em 1.15em;border-radius:99px;background:var(--acc-deep);color:#fff}
-.core:hover em{background:#E00366}
+.core:hover em{background:var(--acc-hi)}
 .d-bars{width:calc(var(--r)*.42px);height:calc(var(--r)*.13px);display:flex;align-items:flex-end;gap:3px;margin:8px 0 4px;border-bottom:1px solid var(--line-hi)}
 .d-bars i{flex:1;background:var(--ac);border-radius:2px 2px 0 0;transform-origin:bottom}
 .in .d-bars i{animation:up .6s var(--ease) calc(.1s + var(--i)*20ms) backwards}
@@ -103,15 +107,15 @@ a{color:inherit;text-decoration:none}
 .pre-foot b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 
 /* ---------- Entrada privada ---------- */
-#gateView{position:relative;z-index:20;height:100svh;min-height:540px;display:grid;align-items:center;pointer-events:none}
-#gateSpot{height:min(calc(100svh - 100px),900px);min-height:460px}
+#gateView{position:relative;z-index:20;height:100svh;display:grid;align-items:center;pointer-events:none}
+#gateSpot{height:min(calc(100svh - 100px),900px)}
 #gateView.hidden{display:none}
 .gate-brand{position:absolute;top:0;left:var(--pad);height:68px}
 #loginBtn svg:first-child{width:calc(var(--r)*.13px);min-width:26px;margin:0 0 .5em}
 #loginBtn>span{padding:0 6%}
 .core em.g-in{font-size:max(14px,calc(var(--r)*.042px));display:flex;align-items:center;gap:.55em;background:var(--ink);color:#0B0E14;white-space:nowrap;padding:.6em 1.1em}
 .core:hover em.g-in{background:#fff}.g-in svg{width:1.25em!important;height:1.25em;margin:0!important;min-width:0!important}.g-in span{display:inline!important;padding:0!important}
-#loginBtn:hover{box-shadow:inset 0 0 0 4px var(--acc),inset 0 0 0 11px var(--core),inset 0 0 0 12px rgba(253,104,166,.55)}
+#loginBtn:hover{box-shadow:inset 0 0 0 4px var(--acc),inset 0 0 0 11px var(--core),inset 0 0 0 12px color-mix(in srgb,var(--acc-soft) 55%,transparent)}
 #loginBtn:disabled{opacity:.7;cursor:wait}
 .gate-alert{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(440px,calc(100% - 32px));text-align:center;pointer-events:auto;padding:13px 15px;border-radius:12px;background:#35141B;border:1px solid #7A2435;color:#FFB9C3;font-size:14px}
 .gate-alert.show{display:block}
@@ -144,12 +148,25 @@ a{color:inherit;text-decoration:none}
 .menu{position:absolute;right:var(--pad);top:62px;width:236px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line-hi);box-shadow:0 18px 50px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .22s var(--ease),visibility 0s .2s}
 .menu.open{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .22s var(--ease)}
 .menu p{font-size:14px;color:var(--ink2);margin-bottom:8px}
-.temas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tema{display:grid;justify-items:center;gap:8px;padding:12px 0 10px;border-radius:12px;border:1px solid var(--line);background:none;font-size:14px;font-weight:600;cursor:pointer}
-.tema i{width:46px;height:46px;border-radius:50%;background:var(--m);-webkit-mask:radial-gradient(circle,transparent 48%,#000 50%);mask:radial-gradient(circle,transparent 48%,#000 50%)}
-.tema[aria-pressed=true]{border-color:var(--ink);background:var(--panel-2)}
+.menu{width:min(300px,calc(100vw - 32px));max-height:calc(100svh - 76px);overflow-y:auto;touch-action:pan-y}
+.tonos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.tono{position:relative;aspect-ratio:1;padding:0;border-radius:50%;border:0;background:var(--m,none);cursor:pointer;display:grid;place-items:center}
+.tono.libre{border:1.5px dashed var(--core-l);color:var(--ink3);cursor:pointer}
+.tono.libre svg{width:42%}
+.tono[aria-pressed=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink)}
+.menu .mini{width:100%;min-height:44px;margin-top:10px;border:0;border-radius:12px;background:var(--panel-2);font-size:14px;font-weight:600;cursor:pointer}
+.menu .mini:disabled{opacity:.45;cursor:default}
+.menu .mini.pri{background:var(--acc-deep);color:#fff}
+.menu .mini.flat{background:none;color:var(--ink2)}
+.menu [hidden]{display:none}
+.rueda{position:relative;width:min(220px,100%);aspect-ratio:1;margin:14px auto 0;touch-action:none;cursor:crosshair}
+.rueda canvas{display:block;width:100%;height:100%;border-radius:50%}
+.rueda i{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:none}
+.luz{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--ink2)}
+.luz input{width:100%;height:32px;accent-color:var(--acc);cursor:pointer}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .menu .out{width:100%;height:44px;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:none;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px}
-.menu .out:hover,.tema:hover{border-color:var(--line-hi)}
+.menu .out:hover{border-color:var(--line-hi)}
 /* Circuitos con noticias, a los lados del círculo */
 #wires{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .7s .25s}
 .is-owner:not(.preload-lock) #wires{opacity:1}
@@ -159,9 +176,10 @@ a{color:inherit;text-decoration:none}
 #wires path{fill:none;stroke:var(--ac,var(--wire));stroke-opacity:.22;stroke-width:1.5}
 #wires .seen path{stroke-opacity:.34}
 #wires .fresh path{stroke-opacity:.65;stroke-width:2}
-#wires circle{fill:none;stroke:var(--wire);stroke-opacity:.35;stroke-width:1.5}
-#wires .seen circle{fill:var(--ac);stroke:none;opacity:.5}
-#wires .fresh circle{fill:var(--ac);stroke:none}
+#wires circle{fill:var(--bg);stroke:var(--ac,var(--wire));stroke-width:1.5}
+#wires .seen circle{fill:var(--ac);stroke:var(--bg);stroke-width:3}
+#wires .fresh circle{fill:var(--ac);stroke:var(--bg);stroke-width:3}
+#wires .state path{stroke-opacity:.34}.nw.state span{font-weight:500;color:var(--ink2)}
 #wires path.pu{stroke:#fff;stroke-opacity:.9;stroke-width:2.5;stroke-dasharray:46 1400;animation:pu 7s linear infinite}
 @keyframes pu{from{stroke-dashoffset:46}to{stroke-dashoffset:-900}}
 .nw{position:absolute;pointer-events:auto;line-height:1.16;padding-bottom:8px}
@@ -171,7 +189,7 @@ a{color:inherit;text-decoration:none}
 .nw small{display:block;margin-top:5px;font-size:16px;color:var(--ink2)}
 .nw.seen b,.nw.seen span{opacity:.62}.nw.seen span{font-weight:500}.nw.seen small{opacity:.8}
 .hero{min-height:calc(100svh - 68px);padding:16px var(--pad);display:grid;align-items:center;pointer-events:none!important}
-#ringSpot{height:min(calc(100svh - 100px),900px);min-height:460px}
+#ringSpot{height:min(calc(100svh - 100px),900px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .up{color:var(--ok)}.down{color:#F0798A}
 @keyframes up{from{transform:scaleY(0)}}
@@ -253,7 +271,6 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 .n-tab.active{background:var(--panel-2);color:var(--ink)}
 .dr-list{flex:1;overflow-y:auto;padding:4px 20px}
 .n-item{--na:#9DB8F0;display:flex;gap:10px;padding:15px 0;border-bottom:1px solid var(--line);transition:opacity .2s,transform .2s}
-.src-cc17{--na:#DB9A3F}.src-rayb{--na:#FF6B81}.src-fundo{--na:#D4A359}.src-plan12{--na:#6FA3FF}
 .n-item.dismissing{opacity:0;transform:translateX(18px)}
 .n-link{flex:1;min-width:0}
 .n-top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
@@ -276,7 +293,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 .field select option{background:var(--panel)}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .m-actions{display:flex;gap:9px;margin-top:18px}
-.t-btn.pri{background:var(--acc-deep);border-color:var(--acc-deep);color:#fff}.t-btn.pri:hover{background:#E00366}
+.t-btn.pri{background:var(--acc-deep);border-color:var(--acc-deep);color:#fff}.t-btn.pri:hover{background:var(--acc-hi)}
 .btn-pri{flex:1;height:46px;border:0;border-radius:11px;background:var(--acc-deep);color:#fff;font-weight:700;cursor:pointer}
 .btn-del{height:46px;padding:0 16px;border-radius:11px;border:1px solid #7A2435;background:none;color:#FF9BAA;font-weight:600;cursor:pointer}
 .cmd-list{display:grid;gap:2px;max-height:340px;overflow-y:auto;margin-top:12px}
@@ -286,7 +303,6 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,18px);z-index:260;opacity:0;pointer-events:none;padding:12px 18px;border-radius:11px;background:var(--ink);color:#0B0E14;font-weight:600;font-size:14px;transition:opacity .22s,transform .22s var(--ease)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-@media(max-height:760px){.tag b{font-stretch:85%}}
 @media(min-width:680px){
   .proj-grid{grid-template-columns:repeat(2,1fr)}
   
@@ -299,8 +315,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
   .hero{min-height:0;padding:14px 0 6px}
   #ringSpot{height:min(calc(100vw - 8px),calc(100svh - 110px),640px);min-height:0}
   .core .extra{display:none}
-  .tag b{font-size:clamp(10.5px,calc(var(--r)*.064px),15px);font-stretch:79%}.tag.on b{font-size:clamp(13px,calc(var(--r)*.068px),17px)}.tag.on small{font-size:12px;font-stretch:88%}
-  .tag.new b::after{width:6px;height:6px;left:calc(100% + 3px)}
+  .tag.on b{margin-top:4px;font-stretch:88%}.tag.new::after{width:8px;height:8px;right:-7px;top:-5px;box-shadow:0 0 0 2px var(--bg)}
   #gateSpot{height:min(calc(100vw - 8px),calc(100svh - 190px),640px);min-height:0}
   #gateView{padding:68px 0 96px}
   .login-low{display:flex;max-width:440px;margin:0 auto}
@@ -311,17 +326,17 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 /* Los números y la lista de proyectos siguen en el código; para volver a mostrarlos, quitar main{display:none}. */
 main{display:none}
 #appView .hero{min-height:calc(100svh - 68px);padding-top:0;padding-bottom:0}
-@media(min-height:600px){#stage{max-height:100svh}}
 @media(max-width:400px){.topbar{gap:8px}.top-actions{gap:6px}.brand{font-size:14px;gap:8px}.brand svg{width:30px}.t-btn{padding:0 11px}}
 @media(max-width:380px){.topbar .brand{font-size:0}.topbar .t-btn{width:42px;height:42px}}
     </style>
     <script>
-      // Dos temas del mismo círculo; cada equipo recuerda el suyo.
-      window.TEMA = 'color';
-      try { if (localStorage.getItem('acyz_tema') === 'rosa') window.TEMA = 'rosa'; localStorage.removeItem('acyz_portada'); } catch (e) { /* sin memoria */ }
-      document.documentElement.dataset.tema = window.TEMA;
+      // El color elegido en este equipo, antes de pintar nada
+      try {
+        document.documentElement.style.cssText = localStorage.getItem('acyz_color_css') || '';
+        ['acyz_portada', 'acyz_tema'].forEach(function (k) { localStorage.removeItem(k); });
+      } catch (e) { /* sin memoria */ }
     </script>
-    <link rel="modulepreload" href="./scene.js?v=10" />
+    <link rel="modulepreload" href="./scene.js?v=12" />
   </head>
   <body class="preload-lock">
     <div id="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="tags"></div><div id="wires" hidden></div></div>
@@ -367,10 +382,14 @@ main{display:none}
           <button class="t-btn" id="menuBtn" type="button" aria-label="Más opciones" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12v0M12 12v0M19 12v0"/></svg></button>
         </div>
         <div class="menu" id="menu">
-          <p>Tema</p>
-          <div class="temas">
-            <button class="tema" type="button" data-tema-id="color" style="--m:conic-gradient(#E05468 0 20%,#DB9A3F 0 40%,#6E97DB 0 60%,#43AFA3 0 80%,#45C08A 0)"><i></i>Color</button>
-            <button class="tema" type="button" data-tema-id="rosa" style="--m:conic-gradient(#FF0476 0 25%,#FD68A6 0 50%,#CFC6CC 0 75%,#8E3F62 0)"><i></i>Rosa</button>
+          <p>Color</p>
+          <div class="tonos" id="tonos"></div>
+          <button class="mini" id="otroBtn" type="button">Elegir otro color</button>
+          <button class="mini flat" id="quitarBtn" type="button" hidden>Quitar este color</button>
+          <div id="elegir" hidden>
+            <div class="rueda"><canvas id="rueda" role="img" aria-label="Rueda de color"></canvas><i id="ruedaPunto"></i></div>
+            <label class="luz">Oscuro<input id="ruedaLuz" type="range" min="45" max="85" aria-label="Más claro o más oscuro" />Claro</label>
+            <div class="par"><button class="mini" id="cancelarBtn" type="button">Cancelar</button><button class="mini pri" id="guardarBtn" type="button">Guardar</button></div>
           </div>
           <button class="out" id="logoutBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Salir</button>
         </div>
@@ -523,12 +542,13 @@ main{display:none}
 
     <script type="module">
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-      import * as acceso from './acceso.js?v=3';
+      import * as acceso from './acceso.js?v=4';
+      import * as colores from './colores.js?v=1';
       import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=2';
 
       const cameFromGoogle = acceso.cameFromGoogle(); // se mira antes de que Supabase limpie la dirección
       let createStage = null;
-      try { ({ createStage } = await import('./scene.js?v=10')); } catch { /* sin dibujo, con lista */ }
+      try { ({ createStage } = await import('./scene.js?v=12')); } catch { /* sin dibujo, con lista */ }
 
       const FUNDO_SUPABASE_URL = 'https://myybakusxjpkvbrrcvmy.supabase.co';
       const FUNDO_SUPABASE_KEY = 'sb_publishable_m7m0tA0rjzV9lte44czjOA_Sp_G9fG2';
@@ -594,25 +614,16 @@ main{display:none}
         if (s.startsWith('/') || /^https?:\/\//i.test(s)) return s;
         return 'https://' + s;
       };
-      // Tema «Rosa»: cada proyecto en un tono del logo
-      const ROSA = { finanzas: '#F2A9C6', rayb: '#FE4C98', cc17: '#FD8DBB', plan12: '#CFC6CC', plano: '#9F8F9A', recorridos: '#B5567F', fundo: '#E3CBB9' };
-      const getAppAccent = (app) => {
-        if (tema === 'rosa') return ROSA[app.id] || '#D9B8C8';
-        if (app.id === 'finanzas' && !app.accent) {
-          const hex = (badgeMeta.finNetWorth !== null && badgeMeta.finNetWorth < 0) ? '#E05468' : '#45C08A';
-          return hex;
-        }
-        const hex = (app.accent && /^#[0-9a-f]{6}$/i.test(app.accent))
-          ? app.accent
-          : (APP_ACCENTS[app.id] || CAT_ACCENTS[app.cat] || '#9DB8F0');
-        return hex;
-      };
+      // Cada proyecto lleva un tono del color elegido
+      const getAppAccent = (app) => pal.tones[app.id] || pal.tones.otro;
 
       const later = (ms) => new Promise((r) => setTimeout(r, ms));
 
       // State
       let apps = [];
-      let tema = window.TEMA;
+      let color = colores.load(); // guardados y el que usa este equipo
+      let pal = colores.palette(color.on);
+      colores.paint(pal, true);
       let activeNotifTab = 'all';
       let editMode = false;
       let isUnlocked = false;
@@ -655,29 +666,25 @@ main{display:none}
 
       // ---------- ARO DE PROYECTOS ----------
       let stage = null;
-      // Medidas y luz del círculo en cada tema; los colores de la página están en los estilos.
-      const TEMAS = {
-        color: { bg: 0x0b0e14, ri: 0.68, panel: 0, glow: 0.13, hot: 0.4 },
-        rosa: { bg: 0x110b10, body: 0x35252f, bodyOn: 0x56404d, ri: 0.57, panel: 1, glow: 0.12, hot: 0.38 },
-      };
-      const look = () => ({ view: 1.12, mark: 0, scale: false, dim: 0.5, calm: true, ...TEMAS[tema] });
+      // Medidas y luz del círculo
+      const look = () => ({ view: 1.12, mark: 0, scale: false, dim: 0.5, calm: true, ri: 0.57, panel: 1, glow: 0.12, hot: 0.38, ...pal.stage });
       try { stage = createStage(canvas); stage.setTheme(look()); } catch { document.body.classList.add('no-3d'); }
       const MAX_SLICES = 12;
       const ICONS = {
-        finanzas: '<path d="M4 20V13M10 20V9M16 20V5M21 20H3"/>',
-        rayb: '<path d="M5 21V6l8-3v18M13 9l6 2v10M3 21h18M8.5 9v0M8.5 13v0M8.5 17v0"/>',
-        cc17: '<path d="M7 21V3h10v18M4 21h16M7 8h10M7 12.5h10M7 17h10"/>',
-        plan12: '<path d="M7 7v10M4 9.5v5M17 7v10M20 9.5v5M7 12h10"/>',
-        plano: '<path d="M4 4h16v16H4zM4 11h6M14 4v7M14 15v5M10 11v3"/>',
-        recorridos: '<circle cx="12" cy="12" r="3"/><path d="M20 9.500C22 14 17 17 12 17S2 14 4 9.500M4 9.500 2.500 12M4 9.500l3 1"/>',
-        fundo: '<path d="M12 21v-9M12 12C12 7.500 9 5.500 4.500 5.500 4.500 10 7.500 12 12 12ZM12 14.500c0-4 2.700-5.500 7.500-5.500 0 4-3 5.500-7.500 5.500Z"/>',
+        finanzas: '<circle cx="12" cy="12" r="9.700"/><text x="11.700" y="15.800" font-size="10.500" letter-spacing="-.3">S/</text>',
+        rayb: '<rect x="4.300" y="1.300" width="15.400" height="21.400" rx="3" fill="currentColor" stroke="none"/><text class="sello" x="12" y="11.100" font-size="9">光</text><text class="sello" x="12" y="20.100" font-size="9">美</text>',
+        cc17: '<path d="M5.500 21.500V4L14 2v19.500M14 8l5 1.800v11.700M3 21.500h18M8.300 7.500h2.700M8.300 11h2.700M8.300 14.500h2.700M9.700 21.500V18M16.500 13v0M16.500 16.500v0"/>',
+        plan12: '<path d="M6.800 5v14M17.200 5v14" stroke-width="3.200"/><path d="M2.600 8.500v7M21.400 8.500v7" stroke-width="2.800"/><path d="M6.800 12h10.400" stroke-width="2.400"/>',
+        plano: '<path d="M3 3h18v18h-6M10.500 21H3V3M3 11h5M11.500 11H14V3M14 14v-3M10.500 21a4.500 4.500 0 0 1 4.500-4.500V21"/>',
+        recorridos: '<text x="12.500" y="12.200" font-size="10.400" letter-spacing="-.5">360°</text><path d="M2.500 15.500c1.600 2.900 5.200 4.700 9.500 4.700 3.800 0 7-1.400 8.900-3.700M21.600 20.300l-.4-4.200-4.200.5"/>',
+        fundo: '<path d="M12 21.500V11M12 12.500C12 6.500 8.500 3.500 2.500 3.500c0 6 3.500 9 9.500 9ZM12 15.500c0-4.800 3.300-7.500 9.500-7.500 0 4.800-3.300 7.500-9.500 7.500ZM6 21.500h12"/>',
         personal: '<circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4 3.400-6.500 7.500-6.500s7.500 2.500 7.500 6.500"/>',
         estudio: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
         fitness: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
         otros: '<path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/>',
       };
       const iconFor = (a) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[a.id] || ICONS[a.cat] || ICONS.otros}</svg>`;
-      const stageItems = () => apps.slice(0, MAX_SLICES).map((a) => ({ id: a.id, accent: getAppAccent(a) }));
+      const stageItems = () => slots().map((a) => ({ id: a.id, accent: getAppAccent(a) }));
       let openId = null;
       let closeTimer = null;
       let swapTimer = null;
@@ -694,7 +701,6 @@ main{display:none}
         const b = el.getBoundingClientRect();
         if (!b.width) return;
         const top = b.top + scrollY;
-        stageEl.style.height = `${Math.max(innerHeight, Math.round(top + b.height + 24))}px`;
         document.documentElement.style.setProperty('--r', Math.min(b.width, b.height) / 2);
         const l = document.querySelector(el.id === 'ringSpot' ? '.brand svg' : '.gate-brand svg').getBoundingClientRect();
         // Hasta dónde pueden bajar las líneas de circuito sin pisar el contenido ni el botón
@@ -711,45 +717,87 @@ main{display:none}
       const wiresEl = document.getElementById('wires');
       let room = null; // centro, radio y espacio disponible; null si no caben (celular, tablet vertical)
       function placeWires(wide, x, y, r) {
-        const R = r / 1.12, L = Math.min(x - 32, innerWidth - x - 32, R + 400), w = L - R - 24;
-        room = wide && stage && w >= 140 ? { x, y, R, L, w } : null;
+        const R = r / 1.12, L = Math.min(x - 32, innerWidth - x - 32, R + 400);
+        room = wide && stage && L - R >= 160 ? { x, y, R, L } : null;
         stage?.setCircuit(!room);
         wiresEl.hidden = !room;
+        stageEl.classList.toggle('lined', !!room);
         renderWires();
       }
       const appOf = (src) => apps.find((a) => a.id === src) || { id: src };
       const SHORT = { ...NEWS_NAMES, plano: 'Plano', recorridos: 'Recorridos' };
       const today = (t) => new Date(t).toDateString() === new Date().toDateString();
       const when = (n) => n.src === 'finanzas' ? 'Pago pendiente' : Date.now() - n.ts < 36e5 ? ago(n.ts) : today(n.ts) ? hhmm(n.ts) : ago(n.ts);
-      /** Lo último que pasó. Las visitas de CC17 van juntas, y toda página con algo nuevo tiene su lugar. */
-      function feed(max) {
+      /** Lo último que pasó, lo nuevo primero. Las visitas de CC17 van juntas. */
+      function feed() {
         const out = [], cc = {};
         for (const n of isUnlocked ? news.recent() : []) {
           if (n.src !== 'cc17') { out.push(n); continue; }
           const k = n.fresh ? 'nuevas' : 'vistas';
           if (cc[k]) { cc[k].n += 1; cc[k].title = `${cc[k].n} visitas${n.fresh ? ' nuevas' : ''}`; } else out.push(cc[k] = { ...n, n: 1 });
         }
-        const first = new Set();
-        const lead = out.filter((n) => n.fresh && !first.has(n.src) && first.add(n.src));
-        const rest = out.filter((n) => !lead.includes(n)).sort((a, b) => b.fresh - a.fresh || b.ts - a.ts);
-        return [...lead, ...rest].slice(0, max).sort((a, b) => b.fresh - a.fresh || b.ts - a.ts);
+        return out.sort((a, b) => b.fresh - a.fresh || b.ts - a.ts);
       }
-      // En el tema «Color» la noticia más nueva va en el centro; a los lados, las que siguen.
-      const headline = () => (tema === 'color' ? feed(7).find((n) => n.fresh) : null) || null;
+      // ---------- ORDEN DE LAS TAJADAS ----------
+      // Las de los lados tienen sitio para su línea; la de arriba no. Si la de arriba tiene algo nuevo, cambia de lugar
+      // con una que no tenga nada que contar (primero Plano y Recorridos, que no avisan) y vuelve cuando ya se vio.
+      let order = [];
+      const angle = (i, n) => (i / n) * Math.PI * 2; // en sentido horario, desde arriba
+      const atSide = (i, n) => Math.abs(Math.sin(angle(i, n))) > 0.3;
+      function arrange(list) {
+        if (openId && order.length) return; // no se mueve nada mientras se está usando
+        const home = apps.slice(0, MAX_SLICES), n = home.length, out = [...home];
+        const fresh = new Set(list.filter((q) => q.fresh).map((q) => q.src)), any = new Set(list.map((q) => q.src));
+        if (room) home.forEach((a, i) => {
+          if (atSide(i, n) || !fresh.has(a.id)) return;
+          const cost = (k) => (NEWS_NAMES[out[k].id] ? 10 : 0) + (any.has(out[k].id) ? 5 : 0) + Math.min(Math.abs(k - i), n - Math.abs(k - i));
+          const k = home.map((_, q) => q).filter((q) => atSide(q, n) && !fresh.has(out[q].id)).sort((p, q) => cost(p) - cost(q))[0];
+          if (k !== undefined) [out[i], out[k]] = [out[k], out[i]];
+        });
+        const ids = out.map((a) => a.id);
+        if (ids.join() === order.join()) return;
+        if (order.length === n && room) wiresEl.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], 1500);
+        order = ids;
+      }
+      const slots = () => (order.length === Math.min(apps.length, MAX_SLICES) && order.every((id) => apps.some((a) => a.id === id)) ? order.map((id) => apps.find((a) => a.id === id)) : apps.slice(0, MAX_SLICES));
+      /** Qué dice la línea de una sección: lo nuevo, un aviso de que no se pudo consultar, o lo último ya visto. */
+      function report(id, list) {
+        const mine = list.filter((n) => n.src === id), more = mine.filter((n) => n.fresh).length - 1;
+        if (mine[0]?.fresh) return { ...mine[0], kind: 'fresh', small: when(mine[0]) + (more > 0 ? ` · ${more} más` : '') };
+        if (news.failing().includes(id)) return { kind: 'state', title: 'No responde', small: 'Se reintenta solo' };
+        if (news.needLogin().includes(id)) return { kind: 'state', title: 'Entra una vez aquí', small: 'para que avise' };
+        return mine[0] ? { ...mine[0], kind: 'seen', small: when(mine[0]) } : null;
+      }
       function renderWires() {
+        const list = feed();
+        arrange(list);
+        if (isUnlocked) stage?.setProjects(stageItems());
         if (!room) { wiresEl._html = ''; wiresEl.innerHTML = ''; return; }
-        const { x, y, R, L, w } = room, top = headline();
-        const items = feed(top ? 7 : 6).filter((n) => n.id !== top?.id).slice(0, 6);
-        const f = (v) => v.toFixed(1);
+        const { x, y, R, L } = room, f = (v) => v.toFixed(1), shown = slots(), n = shown.length;
         let lines = '', texts = '';
-        for (let i = 0; i < 6; i++) {
-          const n = items[i], d = i < 3 ? -1 : 1, dy = [-0.655, 0, 0.655][i % 3] * R, y0 = dy * 0.72, X = (q) => f(x + d * q);
-          const x0 = Math.sqrt((R * 1.05) ** 2 - y0 * y0), x1 = x0 + 14, x2 = x1 + Math.abs(dy - y0);
-          const D = `M${X(x0)} ${f(y + y0)}H${X(x1)}L${X(x2)} ${f(y + dy)}H${X(n ? L : Math.min(L, x2 + 70))}`;
-          const tw = Math.round(dy < 0 ? Math.min(w, L - x2 + 6) : w); // arriba, el texto no debe tocar la línea inclinada
-          const kind = !n ? '' : n.fresh ? 'fresh' : 'seen', ac = n ? `--ac:${getAppAccent(appOf(n.src))}` : '';
-          lines += `<g class="${kind}" style="${ac}"><path d="${D}"/>${kind === 'fresh' ? `<path class="pu" d="${D}" style="animation-delay:-${(i * 1.1).toFixed(1)}s"/>` : ''}<circle cx="${X(x0 - 5)}" cy="${f(y + y0)}" r="5"/></g>`;
-          if (n) texts += `<a class="nw ${kind} ${d > 0 ? 'r' : ''}" data-news="${esc(n.id)}" href="${esc(safeUrl(n.href))}" ${n.ext ? 'target="_blank" rel="noreferrer"' : ''} style="${ac};width:${tw}px;top:${f(y + dy - 27)}px;${d < 0 ? `left:${f(x - L)}px` : `left:${f(x + L - tw)}px`}"><b>${esc(SHORT[n.src] || '')}</b><span>${esc(n.title)}</span><small>${esc(when(n))}</small></a>`;
+        for (const d of [-1, 1]) {
+          const lo = 112 - y, hi = innerHeight - y - 118;
+          const col = shown.map((app, i) => ({ app, i, a: angle(i, n) })).filter((q) => atSide(q.i, n) && Math.sign(Math.sin(q.a)) === d)
+            .map((q) => ({ ...q, x0: Math.abs(Math.sin(q.a)) * R, y0: -Math.cos(q.a) * R })).sort((p, q) => p.y0 - q.y0);
+          // Cada texto a la altura de su tajada, sin encimarse con el de al lado
+          col.forEach((q) => { q.dy = Math.max(lo, Math.min(hi, q.y0 - R * 0.07)); });
+          for (let t = 0; t < 40; t++) {
+            for (let k = 1; k < col.length; k++) { const g = 138 - (col[k].dy - col[k - 1].dy); if (g > 0) { col[k].dy += g / 2; col[k - 1].dy -= g / 2; } }
+            col.forEach((q) => { q.dy = Math.max(lo, Math.min(hi, q.dy)); });
+          }
+          col.forEach(({ app, i, x0, y0, dy }) => {
+            const s = report(app.id, list), X = (q) => f(x + d * q), rise = Math.abs(dy - y0);
+            // Sale de la tajada hacia afuera y sube sin tocar el círculo
+            const ax = x0 * 1.04, ay = y0 * 1.04, up = Math.abs(dy - ay);
+            let x1 = ax + 8;
+            const clear = () => { for (let u = 0; u <= 1; u += 0.1) if (Math.hypot(x1 + up * u, ay + (dy - ay) * u) < R + 11) return false; return true; };
+            while (!clear() && x1 < L) x1 += 3;
+            const x2 = x1 + up;
+            const D = `M${X(x0)} ${f(y + y0)}L${X(ax)} ${f(y + ay)}H${X(x1)}L${X(x2)} ${f(y + dy)}H${X(s ? L : Math.min(L, x2 + 50))}`;
+            const tw = Math.round(Math.min(300, L - x2 + (rise > 8 ? 4 : -8))), kind = s?.kind || '', ac = `--ac:${getAppAccent(app)}`;
+            lines += `<g class="${kind}" data-of="${esc(app.id)}" style="${ac}"><path d="${D}"/>${kind === 'fresh' ? `<path class="pu" d="${D}" style="animation-delay:-${(i * 1.1).toFixed(1)}s"/>` : ''}<circle cx="${X(x0)}" cy="${f(y + y0)}" r="${s ? 7 : 4}"/></g>`;
+            if (s) texts += `<a class="nw ${kind} ${d > 0 ? 'r' : ''}" data-of="${esc(app.id)}" data-news="${esc(s.id || '')}" href="${esc(safeUrl(s.href || app.url))}" ${(s.href ? s.ext : app.external) ? 'target="_blank" rel="noreferrer"' : ''} style="${ac};width:${tw}px;top:${f(y + dy - 27)}px;left:${f(d < 0 ? x - L : x + L - tw)}px"><b>${esc(SHORT[app.id] || app.title)}</b><span>${esc(s.title)}</span><small>${esc(s.small)}</small></a>`;
+          });
         }
         const html = `<svg aria-hidden="true">${lines}</svg>${texts}`;
         if (wiresEl._html !== html) { wiresEl._html = html; wiresEl.innerHTML = html; }
@@ -787,13 +835,12 @@ main{display:none}
       }
       function renderCore() {
         const app = apps.find((a) => a.id === openId);
-        const n = notifications.length, top = headline(), bad = news.failing().length;
+        const n = notifications.length, bad = news.failing().length;
         const state = !news.checked() ? 'Revisando' : n ? `${n} ${n === 1 ? 'novedad' : 'novedades'}` : bad ? 'Sin confirmar' : 'Al día';
         const note = idleNote(), now = new Date();
         const clock = `<b class="clk">${now.toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/[^\d:]/g, '')}</b><small class="dt">${now.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}</small>`;
         const html = app ? `<b class="name">${esc(app.title)}</b>${previewHtml(app)}<em>Abrir</em>`
-          : clock + (top && news.checked() ? `<b class="src" style="--ac:${getAppAccent(appOf(top.src))}">${esc(SHORT[top.src])}</b><b class="what">${esc(top.title)}</b>${bad ? note : `<small>${esc(when(top))}${n > 1 ? ` · ${n} en total` : ''}</small>`}`
-            : `<small class="st" style="--dot:var(--${n ? 'acc' : bad ? 'amber' : news.checked() ? 'ok' : 'ink3'})">${state}</small>${note}`);
+          : `${clock}<small class="st" style="--dot:var(--${n ? 'acc' : bad ? 'amber' : news.checked() ? 'ok' : 'ink3'})">${state}</small>${note}`;
         const label = app ? `Abrir ${app.title}` : `${state}. ${note.replace(/<[^>]+>/g, '')}`;
         if (coreBtn.getAttribute('aria-label') !== label) coreBtn.setAttribute('aria-label', label);
         stage?.setHot(new Set(notifications.map((q) => q.src)));
@@ -820,8 +867,7 @@ main{display:none}
       const closeSoon = (ms = 2500) => { clearTimeout(closeTimer); closeTimer = setTimeout(() => focusApp(null), ms); };
       function renderTags() {
         const html = apps.slice(0, MAX_SLICES).map((a) => {
-          const live = badgeFor(a);
-          return `<a class="tag ${live && a.id !== 'finanzas' ? 'new' : ''} ${a.id === openId ? 'on' : ''}" data-id="${esc(a.id)}" href="${esc(safeUrl(a.url))}" ${a.external ? 'target="_blank" rel="noreferrer"' : ''} style="--ac:${getAppAccent(a)}">${iconFor(a)}<b>${esc(tema === 'color' ? SHORT[a.id] || a.title : a.title)}</b><small>${esc(live || CAT_LABELS[a.cat] || '')}</small></a>`;
+          return `<a class="tag ${notifications.some((n) => n.src === a.id) ? 'new' : ''} ${a.id === openId ? 'on' : ''}" data-id="${esc(a.id)}" href="${esc(safeUrl(a.url))}" ${a.external ? 'target="_blank" rel="noreferrer"' : ''} style="--ac:${getAppAccent(a)}">${iconFor(a)}<b>${esc(SHORT[a.id] || a.title)}</b></a>`;
         }).join('');
         if (tagsEl._html === html) return;
         tagsEl._html = html;
@@ -835,6 +881,7 @@ main{display:none}
           stage.anchors().forEach((p) => {
             const t = byId.get(p.id);
             if (!t) return;
+            if (t._k !== p.k) { t._k = p.k; t.style.opacity = p.k; } // se oculta mientras la tajada cambia de lugar
             // el nombre se ajusta al ancho libre real de su tajada
             const w = Math.max(50, Math.round(p.w));
             if (t._w !== w) { t._w = w; t.style.maxWidth = `${w}px`; }
@@ -878,31 +925,83 @@ main{display:none}
       preloader.addEventListener('click', () => stage?.skip());
       // En el celular, con la sesión ya iniciada, se entra directo y sin animación.
       const isPhone = () => matchMedia('(max-width: 979px)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-      // ---------- MENÚ «···»: tema y salir ----------
+      // ---------- SIN ZOOM ----------
+      // Safari ignora la etiqueta de la cabecera: el gesto de dos dedos y el doble toque se frenan aquí.
+      for (const ev of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+      addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+      addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && ['+', '-', '='].includes(e.key)) e.preventDefault(); });
+
+      // ---------- MENÚ «···»: color y salir ----------
       const menuBtn = document.getElementById('menuBtn'), menuEl = document.getElementById('menu');
-      function toggleMenu(open) { menuEl.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); }
+      function toggleMenu(open) { if (open) syncColors(); else stopPicking(); menuEl.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); }
       menuBtn.addEventListener('click', () => toggleMenu(!menuEl.classList.contains('open')));
       document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#menu,#menuBtn')) toggleMenu(false); });
       addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleMenu(false); });
-      function paintTema() {
-        document.documentElement.dataset.tema = tema;
-        document.querySelector('meta[name=theme-color]').content = tema === 'rosa' ? '#110B10' : '#0B0E14';
-        menuEl.querySelectorAll('.tema').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.temaId === tema)));
-      }
-      paintTema();
-      menuEl.addEventListener('click', (e) => {
-        const id = e.target.closest('.tema')?.dataset.temaId;
-        if (!id || id === tema) return;
-        tema = id;
-        try { localStorage.setItem('acyz_tema', id); } catch { toast('Este navegador no guarda la elección'); }
-        paintTema();
-        focusApp(null);
+      const byId = (id) => document.getElementById(id);
+      let picking = null; // color que se está probando en la rueda, aún sin guardar
+      function applyColor(hex, keep) {
+        pal = colores.palette(hex);
+        colores.paint(pal, keep);
         stage?.setTheme(look());
-        renderNotifications();
-        renderApps();
-        placeStage();
-        stageEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+        if (isUnlocked) { renderNotifications(); renderApps(); }
+      }
+      function renderTonos() {
+        const full = color.list.length >= colores.MAX, now = picking || color.on;
+        const dot = (hex, name) => `<button class="tono" type="button" data-hex="${hex}" style="--m:${hex}" aria-label="${name}" aria-pressed="${hex === now}"></button>`;
+        byId('tonos').innerHTML = dot(colores.ROSA, 'Rosa, el de siempre') + color.list.map((h, i) => dot(h, `Color guardado ${i + 1}`)).join('')
+          + Array.from({ length: colores.MAX - color.list.length }, () => '<button class="tono libre" type="button" data-nuevo aria-label="Espacio libre: elegir un color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>').join('');
+        byId('elegir').hidden = !picking;
+        byId('otroBtn').hidden = !!picking;
+        byId('otroBtn').disabled = full;
+        byId('otroBtn').textContent = full ? 'Ya tienes 5: quita uno para cambiarlo' : 'Elegir otro color';
+        byId('quitarBtn').hidden = !!picking || color.on === colores.ROSA;
+      }
+      function keepColor(next) {
+        color = next;
+        if (!colores.save(color)) toast('Este navegador no guarda la elección');
+        applyColor(color.on, true);
+        renderTonos();
+      }
+      const syncColors = (was = color) => colores.sync(supabase, was).then((st) => { if (st !== was && color === was) { color = st; colores.save(color); if (!picking) { applyColor(color.on, true); renderTonos(); } } }).catch(() => {});
+      let previewId = 0;
+      const wheel = colores.createWheel(byId('rueda'), byId('ruedaPunto'), byId('ruedaLuz'), (hex) => {
+        picking = hex;
+        cancelAnimationFrame(previewId);
+        previewId = requestAnimationFrame(() => { if (picking) applyColor(picking, false); });
       });
+      function startPicking() {
+        if (color.list.length >= colores.MAX) return;
+        picking = color.on;
+        wheel.set(color.on);
+        renderTonos();
+      }
+      function stopPicking() {
+        if (!picking) return;
+        cancelAnimationFrame(previewId);
+        picking = null;
+        applyColor(color.on, false);
+        renderTonos();
+      }
+      menuEl.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.hex) { picking = null; keepColor({ ...color, on: b.dataset.hex }); }
+        else if (b.id === 'otroBtn' || 'nuevo' in b.dataset) { if (!picking) startPicking(); }
+        else if (b.id === 'cancelarBtn') stopPicking();
+        else if (b.id === 'guardarBtn') {
+          const hex = picking;
+          picking = null;
+          const list = hex === colores.ROSA || color.list.includes(hex) ? color.list : [...color.list, hex];
+          keepColor({ list, on: hex, t: Date.now() });
+          syncColors();
+          toast('Color guardado');
+        } else if (b.id === 'quitarBtn') {
+          keepColor({ list: color.list.filter((h) => h !== color.on), on: colores.ROSA, t: Date.now() });
+          syncColors();
+        }
+      });
+      renderTonos();
 
       async function runPreloader(mode = 'gate', onBeforeOpen = null) {
         if (preloaderBusy) return;
@@ -1049,7 +1148,7 @@ main{display:none}
           projGrid.innerHTML = html;
           bindCards(projGrid);
         }
-        stage?.setProjects(stageItems());
+        renderWires();
         renderTags();
         renderCore();
         projGrid.querySelectorAll('[data-live]').forEach((el) => {
@@ -1215,7 +1314,7 @@ main{display:none}
           const dd = (x) => x.date.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' }).replace('.', '');
           setChart('chNet', `
             <svg viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-label="Patrimonio por día">
-              <defs><linearGradient id="ng" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FF0476" stop-opacity=".26"/><stop offset="1" stop-color="#FF0476" stop-opacity="0"/></linearGradient></defs>
+              <defs><linearGradient id="ng" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".26"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
               <path d="M${xy.join('L')}L1000 240L0 240Z" fill="url(#ng)"/><path class="nline" d="M${xy.join('L')}" vector-effect="non-scaling-stroke"/>
             </svg><i class="cursor"></i><div class="axis"><span>${dd(nets[0])}</span><span>${dd(nets[14])}</span><span>hoy</span></div>`);
         }
@@ -1294,7 +1393,7 @@ main{display:none}
           return;
         }
         notifList.innerHTML = sourcesHtml() + filtered.map((n) => `
-          <div class="n-item src-${esc(n.src)}" data-notif-id="${esc(n.id)}">
+          <div class="n-item" style="--na:${getAppAccent(appOf(n.src))}" data-notif-id="${esc(n.id)}">
             <a class="n-link" href="${esc(safeUrl(n.href))}" ${n.ext ? 'target="_blank" rel="noreferrer"' : ''}>
               <div class="n-top">
                 <span class="n-src">${esc(n.label)}</span>
@@ -1453,6 +1552,7 @@ main{display:none}
         apps = loadLocalApps();
         news.load();
         renderApps();
+        syncColors();
         pullCloudApps();
         refreshAllNotifications(false);
 

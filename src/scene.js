@@ -8,7 +8,7 @@ const TAU = Math.PI * 2;
 const RO = 1; // radio exterior del aro
 // Aspecto de fábrica (es el de la entrada de /misael/). acyz.space lo cambia con setTheme().
 const DEFAULT = {
-  bg: BG, body: 0x222a3c, bodyOn: 0x333e5c,
+  bg: BG, body: 0x222a3c, bodyOn: 0x333e5c, acc: 0xff0476, soft: 0xfd68a6,
   ri: 0.57, // radio interior del aro
   view: 1.2, // radio que debe caber en el espacio reservado
   mark: 1.128, // dónde va la marca de la tajada abierta; 0 = sin marca
@@ -304,21 +304,29 @@ export function createStage(canvas) {
   // ---------- Punto del que nace el aro, y ondas de pulso ----------
   const pulse = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 2.7), new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uDot: { value: 0 }, uA: { value: new THREE.Vector2() }, uB: { value: new THREE.Vector2() } }, // ondas: radio y fuerza
+    uniforms: { uDot: { value: 0 }, uA: { value: new THREE.Vector2() }, uB: { value: new THREE.Vector2() }, uCol: { value: new THREE.Color(T.acc) } }, // ondas: radio y fuerza
     vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `
-      varying vec2 p; uniform float uDot; uniform vec2 uA, uB;
+      varying vec2 p; uniform float uDot; uniform vec2 uA, uB; uniform vec3 uCol;
       float wave(float r, vec2 w){ float d = r - w.x; float f = fwidth(r); return w.y * (exp(-max(-d, 0.) * 13.) * step(d, 0.) * .4 + (1. - smoothstep(f, f * 2.5, abs(d)))); }
       void main(){
         float r = length(p);
         float dot_ = uDot > 0. ? (1. - smoothstep(uDot - fwidth(r), uDot + fwidth(r), r)) + .55 * exp(-r / (uDot * 1.6)) : 0.;
-        gl_FragColor = vec4(1., .016, .463, clamp(dot_ + (wave(r, uA) + wave(r, uB)) * (1. - smoothstep(1.02, 1.3, r)), 0., 1.));
+        gl_FragColor = vec4(uCol, clamp(dot_ + (wave(r, uA) + wave(r, uB)) * (1. - smoothstep(1.02, 1.3, r)), 0., 1.));
       }`,
   }));
   pulse.position.z = 0.1;
   pulse.renderOrder = 5;
   root.add(pulse);
-  const PINK = new THREE.Color(0xff0476);
+  const PINK = new THREE.Color(T.acc);
+  const paintAccent = () => {
+    PINK.set(T.acc);
+    pulse.material.uniforms.uCol.value.set(T.acc).convertLinearToSRGB(); // este material no convierte colores
+    arcs[0].s.mesh.material.color.set(T.acc);
+    arcs[2].s.mesh.material.color.set(T.soft);
+    mark.mesh.material.color.set(T.acc);
+  };
+  paintAccent();
 
   // ---------- Tajadas ----------
   const BODY = new THREE.Color(T.body), BODY_ON = new THREE.Color(T.bodyOn), OFF = new THREE.Color(0x333946);
@@ -329,12 +337,27 @@ export function createStage(canvas) {
     const sig = list.map((p) => p.id + p.accent).join('|');
     if (sig === signature) return;
     signature = sig;
+    // Los mismos proyectos en el mismo orden: solo cambian de color
+    if (slices.length === list.length && list.every((p, i) => slices[i].id === p.id && !slices[i].next)) {
+      slices.forEach((s, i) => { s.key = list[i].id + list[i].accent; s.accent.set(list[i].accent); s.body.mesh.material.userData.u.uAc.value.set(list[i].accent); });
+      dirty = true;
+      wake();
+      return;
+    }
+    // Los mismos proyectos en otro orden: cada tajada que cambia se recoge y vuelve a salir con el otro proyecto
+    const key = (p) => p.id + p.accent, now = slices.map((s) => (s.next ? key(s.next) : s.key));
+    if (build.done && now.length === list.length && list.map(key).sort().join() === [...now].sort().join()) {
+      slices.forEach((s, i) => { s.next = s.key === key(list[i]) ? null : list[i]; });
+      dirty = true;
+      wake();
+      return;
+    }
     slices.forEach((s) => [s.body, s.strip].forEach((x) => { ring.remove(x.mesh); x.mesh.geometry.dispose(); x.mesh.material.dispose(); }));
     slices = list.map((p, i) => {
       const body = new Sector(sliceMaterial(new THREE.Color(p.accent), envMap));
       const strip = new Sector(new THREE.MeshBasicMaterial(), 0.01, 0.002);
       ring.add(body.mesh, strip.mesh);
-      return { id: p.id, i, open: 0, hot: hot.has(p.id) ? 1 : 0, body, strip, accent: new THREE.Color(p.accent), a0: 0, a1: 0, mid: 0 };
+      return { id: p.id, key: key(p), next: null, grow: 1, i, open: 0, hot: hot.has(p.id) ? 1 : 0, body, strip, accent: new THREE.Color(p.accent), a0: 0, a1: 0, mid: 0 };
     });
     dirty = true;
     wake();
@@ -357,7 +380,7 @@ export function createStage(canvas) {
     const shift = den > 0 ? lerp(rest, num / den, Math.min(1, den)) : rest;
     slices.forEach((s, i) => {
       // Primero es un anillo fino; después cada tajada crece hacia afuera, una tras otra
-      const k = outExpo((age - 0.5 - i * (0.62 / n)) / 0.8);
+      const k = outExpo((age - 0.5 - i * (0.62 / n)) / 0.8) * inOut(s.grow);
       s.a0 = raw[i][0] + shift;
       s.a1 = raw[i][1] + shift;
       s.mid = (s.a0 + s.a1) / 2;
@@ -431,7 +454,7 @@ export function createStage(canvas) {
   let raf = 0, last = 0, visible = true;
   function frame(now) {
     raf = 0;
-    if (T.calm && build.done && !hover && !dirty && now - last < 30 && markPos.w < 0.01 && since > 1 && slices.every((s) => !s.open)) { if (visible && !document.hidden) wake(); return; }
+    if (T.calm && build.done && !hover && !dirty && now - last < 30 && markPos.w < 0.01 && since > 1 && slices.every((s) => !s.open && !s.next && s.grow === 1)) { if (visible && !document.hidden) wake(); return; }
     const real = (now - last) / 1000 || 0.016;
     const dt = Math.min(0.05, real);
     last = now;
@@ -461,6 +484,18 @@ export function createStage(canvas) {
     logo.group.rotation.y = spin - 0.86 * Math.sin(spin) + lead;
 
     let moving = !build.done || dirty;
+    slices.forEach((s) => {
+      if (s.next) {
+        s.grow = Math.max(0, s.grow - dt * 2.4);
+        if (!s.grow) {
+          const p = s.next;
+          Object.assign(s, { id: p.id, key: p.id + p.accent, next: null, open: 0, hot: hot.has(p.id) ? 1 : 0 });
+          s.accent.set(p.accent);
+          s.body.mesh.material.userData.u.uAc.value.set(p.accent);
+        }
+        moving = true;
+      } else if (s.grow < 1) { s.grow = Math.min(1, s.grow + dt * 1.8); moving = true; }
+    });
     slices.forEach((s) => {
       const goal = hover === s.id ? 1 : 0;
       if (Math.abs(goal - s.open) > 0.001) { s.open += (goal - s.open) * Math.min(1, dt * 8.5); moving = true; } else s.open = goal;
@@ -539,6 +574,7 @@ export function createStage(canvas) {
       renderer.setClearColor(T.bg);
       BODY.set(T.body);
       BODY_ON.set(T.bodyOn);
+      paintAccent();
       arcs.ready = false;
       circuitKey = '';
       dirty = true;
@@ -608,7 +644,7 @@ export function createStage(canvas) {
         };
         let x = 0.1;
         while (x < 0.5 && inside(cx + x, cy + h) && inside(cx - x, cy + h) && inside(cx + x, cy - h) && inside(cx - x, cy - h)) x += 0.004;
-        return { id: s.id, x: ((tmp.x + 1) / 2) * W, y: ((1 - tmp.y) / 2) * H, w: 2 * x * u };
+        return { id: s.id, k: clamp01(s.grow * 3 - 2), x: ((tmp.x + 1) / 2) * W, y: ((1 - tmp.y) / 2) * H, w: 2 * x * u };
       });
     },
   };
