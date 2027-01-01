@@ -8,7 +8,7 @@
     <meta name="description" content="Espacio privado de proyectos." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
-    <link rel="modulepreload" href="./scene.js?v=9" />
+    <link rel="modulepreload" href="./humano.js?v=1" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
@@ -297,14 +297,45 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
   #loginBtn b.name{font-size:max(15px,calc(var(--r)*.07px))}
   .gate-alert{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
-/* Portada: solo el círculo, a pedido del dueño. Los números y la lista de proyectos siguen en el código; para volver a mostrarlos, quitar estas líneas. */
+/* ---------- Portada: busto de luz y una sección en cada montaña ---------- */
+/* Los números y la lista de proyectos siguen en el código; para volver a mostrarlos, quitar main{display:none}. */
 main{display:none}
-#appView .hero{min-height:calc(100svh - 68px);padding-top:0;padding-bottom:0}
-@media(min-height:600px){#stage{max-height:100svh}}
+html,body{background:#050812}
+#stage{position:fixed;inset:0;height:100vh;height:100lvh;background:#050812}
+#scene{touch-action:none}
+#appView .hero{min-height:calc(100svh - 68px);padding:0}
+#ringSpot,#gateSpot{display:none}
+.topbar{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(max-width:374px){.topbar{gap:8px}.brand{font-size:14px;gap:8px}.brand svg{width:30px}.top-actions{gap:6px}}
+#tags{transition:opacity .9s .1s}
+.tag,.tag.on{position:absolute;left:0;top:0;width:max-content;max-width:150px;min-height:44px;padding:8px 12px 30px;display:flex;flex-direction:column;justify-content:flex-end;color:#EAF4FF;text-align:center;touch-action:manipulation;text-shadow:0 0 10px #050812,0 0 4px #050812,0 1px 2px #050812}
+.tag b,.tag.on b{font-size:15px;line-height:1.15;font-weight:600;letter-spacing:.01em;font-stretch:100%;transition:color .25s}
+.tag small,.tag.on small{display:block;height:0;margin:0;overflow:visible;font-size:13px;line-height:1.3;color:#B9CCE6;opacity:0;transform:translateY(-3px);transition:opacity .25s,transform .25s;animation:none}
+.tag small i{font-style:normal}
+.tag .pin{position:absolute;left:50%;bottom:0;width:1px;height:25px;background:linear-gradient(transparent,var(--ac));transform-origin:bottom;transition:transform .35s var(--ease)}
+.tag .pin::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;border-radius:50%;background:var(--ac);transform:translateX(-50%);box-shadow:0 0 12px 3px color-mix(in srgb,var(--ac) 70%,transparent);transition:box-shadow .25s}
+.tag.on b{color:#fff}
+.tag.on .pin::after{box-shadow:0 0 20px 8px color-mix(in srgb,var(--ac) 75%,transparent)}
+.tag:active b{opacity:.7}
+@media(hover:hover) and (min-width:980px){
+  .tag,.tag.on{max-width:210px}
+  .tag b,.tag.on b{font-size:17px}
+  .tag.on{z-index:2}
+  .tag.on::before{content:"";position:absolute;z-index:-1;inset:-14px -22px 10px;background:radial-gradient(closest-side,rgba(5,8,18,.88),rgba(5,8,18,.6) 60%,transparent)}
+  .tag.on small{height:auto;margin-top:3px;opacity:1;transform:none}
+}
+.tag.new b::after{top:.15em}
+#preloader{cursor:default}
+.pre-word{opacity:.92}
+/* Entrada privada: un solo botón abajo, sobre el pecho del busto */
+.login-low{display:flex;max-width:360px;margin:0 auto;bottom:calc(28px + env(safe-area-inset-bottom));pointer-events:auto}
+.gate-alert{bottom:calc(104px + env(safe-area-inset-bottom))}
+.no-3d #tags{display:flex;flex-wrap:wrap;gap:12px;align-content:center;justify-content:center;padding:80px 20px}
+.no-3d .tag{position:relative}
     </style>
   </head>
   <body class="preload-lock">
-    <!-- El aro 3D: carga, entrada y portada. Código en src/scene.js -->
+    <!-- El busto de luz y las montañas: carga, entrada y portada. Código en humano.js -->
     <div id="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="tags"></div></div>
 
     <div id="preloader" data-mode="gate" role="status" aria-label="Cargando">
@@ -513,7 +544,7 @@ main{display:none}
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 
-      import { createStage } from './scene.js?v=9';
+      import { createStage } from './humano.js?v=1';
 
       const SUPABASE_URL = 'https://cegnqgqftdiramaoebsy.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_oOBGRvcqeH1QxFnG7zIY0g_A_eNAk6u';
@@ -668,23 +699,8 @@ main{display:none}
         if (app.external) window.open(href, '_blank', 'noopener');
         else window.location.href = href;
       }
-      // El aro ocupa el hueco reservado en la página, sea la portada o la entrada privada.
-      function placeStage() {
-        const el = document.getElementById(isUnlocked || preloader.dataset.mode === 'owner' ? 'ringSpot' : 'gateSpot');
-        const b = el.getBoundingClientRect();
-        if (!b.width) return;
-        const top = b.top + scrollY;
-        stageEl.style.height = `${Math.max(innerHeight, Math.round(top + b.height + 24))}px`;
-        document.documentElement.style.setProperty('--r', Math.min(b.width, b.height) / 2);
-        const l = document.querySelector(el.id === 'ringSpot' ? '.brand svg' : '.gate-brand svg').getBoundingClientRect();
-        // Hasta dónde pueden bajar las líneas de circuito sin pisar el contenido ni el botón
-        const phone = innerWidth < 980;
-        const low = el.id === 'ringSpot' ? (phone ? top + b.height : stageEl.clientHeight - 24) : innerHeight - (phone ? 120 : 40);
-        // 881/… es la altura del eje del logo dentro de su dibujo
-        stage?.place(b.left + b.width / 2, top + b.height / 2, Math.min(b.width, b.height) / 2, { x: l.left + l.width / 2, y: l.top + 0 + l.height * ((881 - 40) / 1270), w: l.width }, 84, low);
-      }
-      new ResizeObserver(placeStage).observe(document.body);
-      addEventListener('resize', placeStage);
+      // La escena ocupa toda la pantalla; solo necesita saber cuánto mide la cabecera.
+      const placeStage = () => stage?.setTop(68);
 
       const latest = (src) => notifications.filter((n) => n.src === src);
       // Adelanto de cada proyecto: lo más útil que se sabe de él sin entrar.
@@ -729,15 +745,13 @@ main{display:none}
       function renderTags() {
         const html = apps.slice(0, MAX_SLICES).map((a) => {
           const live = badgeFor(a);
-          return `<a class="tag ${live && a.id !== 'finanzas' ? 'new' : ''} ${a.id === openId ? 'on' : ''}" data-id="${esc(a.id)}" href="${esc(safeUrl(a.url))}" ${a.external ? 'target="_blank" rel="noreferrer"' : ''} style="--ac:${getAppAccent(a)}">${iconFor(a)}<b>${esc(a.title)}</b><small>${esc(live || CAT_LABELS[a.cat] || '')}</small></a>`;
+          return `<a class="tag ${live && a.id !== 'finanzas' ? 'new' : ''} ${a.id === openId ? 'on' : ''}" data-id="${esc(a.id)}" href="${esc(safeUrl(a.url))}" ${a.external ? 'target="_blank" rel="noreferrer"' : ''} style="--ac:${getAppAccent(a)}"><b>${esc(a.title)}</b><small>${esc(live || a.sub || '')}</small><i class="pin" aria-hidden="true"></i></a>`;
         }).join('');
         if (tagsEl._html === html) return;
         tagsEl._html = html;
         tagsEl.innerHTML = html;
       }
       tagsEl.addEventListener('focusin', (e) => { const t = e.target.closest('.tag'); if (t && t.matches(':focus-visible')) focusApp(t.dataset.id); });
-      let lastPointer = 'mouse';
-      stageEl.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; });
       if (stage) {
         stage.onFrame(() => {
           if (!isUnlocked) return;
@@ -745,38 +759,17 @@ main{display:none}
           stage.anchors().forEach((p) => {
             const t = byId.get(p.id);
             if (!t) return;
-            // El nombre se ajusta al ancho libre real de su tajada
-            const w = Math.max(50, Math.round(p.w));
-            if (t._w !== w) { t._w = w; t.style.maxWidth = `${w}px`; }
-            t.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%)`;
+            const w = t.offsetWidth / 2 + 6; // que ningún nombre se salga de la pantalla
+            t.style.transform = `translate(${Math.min(innerWidth - w, Math.max(w, p.x)).toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
           });
         });
-        stageEl.addEventListener('pointermove', (e) => {
-          if (e.pointerType !== 'mouse') return;
-          if (!isUnlocked) return;
-          const id = stage.pick(e.clientX, e.clientY);
-          canvas.style.cursor = id && id !== 'centro' ? 'pointer' : '';
-          if (id !== swapId) { clearTimeout(swapTimer); if (!id || id === 'centro') swapId = null; }
-          if (id === 'centro') { if (openId) closeSoon(600); }
-          else if (id) {
-            // Con una tajada abierta, cruzar rápido sobre otras (camino al adelanto) no las abre
-            if (id === openId || !openId) { clearTimeout(swapTimer); swapId = null; focusApp(id); }
-            else if (id !== swapId) { clearTimeout(swapTimer); swapId = id; swapTimer = setTimeout(() => { swapId = null; focusApp(id); }, 110); }
-            return;
-          }
-          else if (openId) closeSoon();
-        });
-        stageEl.addEventListener('pointerleave', () => { if (openId && lastPointer === 'mouse') closeSoon(); });
-        // Con el dedo, el primer toque abre la tajada y el segundo entra al proyecto.
-        stageEl.addEventListener('click', (e) => {
-          if (!isUnlocked || (e.detail === 0 && e.target.closest('.tag'))) return;
-          e.preventDefault();
-          const id = stage.pick(e.clientX, e.clientY);
-          const app = apps.find((a) => a.id === id);
-          if (app && (lastPointer === 'mouse' || openId === id)) openApp(app);
-          else focusApp(app ? id : null);
-        });
       }
+      // Con el ratón, la montaña se enciende y el busto la mira; un clic o un toque abre la sección.
+      tagsEl.addEventListener('pointerover', (e) => { const t = e.target.closest('.tag'); if (t && e.pointerType === 'mouse') focusApp(t.dataset.id); });
+      tagsEl.addEventListener('pointerout', (e) => { const t = e.target.closest('.tag'); if (t && !t.contains(e.relatedTarget)) focusApp(null); });
+      tagsEl.addEventListener('pointerdown', (e) => { const t = e.target.closest('.tag'); if (t) focusApp(t.dataset.id); });
+      tagsEl.addEventListener('pointercancel', () => focusApp(null));
+      tagsEl.addEventListener('focusout', () => focusApp(null));
       addEventListener('keydown', (e) => { if (e.key === 'Escape' && openId) focusApp(null); });
 
       // ---------- CARGA: el logo se arma y el aro se abre ----------
@@ -793,7 +786,7 @@ main{display:none}
         // Al volver desde un proyecto la carga es corta; la primera vez se ve completa.
         const instant = mode === 'owner' && isPhone();
         const quick = instant || (cameBack() && mode === 'owner');
-        const seconds = !stage ? 1.5 : quick ? 1.9 : 5.1;
+        const seconds = !stage ? 1.5 : quick ? 2.4 : 6.4;
         preloader.classList.toggle('quick', quick);
         preloader.style.transition = instant ? 'none' : '';
         window.scrollTo(0, 0);
@@ -1490,7 +1483,7 @@ main{display:none}
         paintPin(); pinWait();
         pinLock.querySelector('.pin-card').focus();
       }
-      function closePin() { pinLock.classList.remove('open'); clearTimeout(pinTimer); (innerWidth < 980 ? loginLow : loginBtn).focus({ preventScroll: true }); }
+      function closePin() { pinLock.classList.remove('open'); clearTimeout(pinTimer); loginLow.focus({ preventScroll: true }); }
       async function pinKey(k) {
         if (pinBusy || tries.until > Date.now()) return;
         pinMsg.textContent = '';
