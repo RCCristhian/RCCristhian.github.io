@@ -107,43 +107,8 @@ a{color:inherit;text-decoration:none}
 .low-g{display:flex;align-items:center;gap:11px}
 .login-low:active{background:#fff}.login-low:disabled{opacity:.7}
 
-/* ---------- PIN de entrada ---------- */
+/* ---------- El PIN y Face ID están en /acceso.js ---------- */
 #gateView:not(.pin-ok) .for-g,#gateView.pin-ok .for-pin{display:none!important}
-#pinLock{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(7,9,13,.72);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
-#pinLock.open{opacity:1;visibility:visible;transition:opacity .3s}
-.pin-card{position:relative;width:min(340px,100%);padding:30px 28px 22px;border-radius:24px;background:#10141D;border:1px solid #2F3646;text-align:center;outline:0;transform:translateY(18px) scale(.97);transition:transform .45s var(--ease)}
-.open .pin-card{transform:none}
-.pin-close{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink3);cursor:pointer;display:grid;place-items:center}
-.pin-close:hover{color:var(--ink)}.pin-close svg{width:18px;height:18px}
-.pin-card h2{font-size:21px;font-weight:700;line-height:1.2}
-.pin-card p{font-size:14px;color:var(--ink2);margin-top:6px}
-.pin-stage{position:relative;width:250px;height:132px;margin:8px auto 4px}
-.pin-stage>svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--ok);stroke-width:1.5;stroke-dasharray:60;stroke-dashoffset:60;opacity:0}
-.pin-box{--x:calc(var(--i)*66px);--y:40px;position:absolute;left:0;top:0;width:52px;height:52px;border-radius:14px;background:#171C28;border:1.5px solid #353D50;display:grid;place-items:center;transform:translate(var(--x),var(--y));transition:transform .6s var(--ease),border-color .25s,background .25s,opacity .3s}
-.pin-box::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform .25s var(--ease)}
-.pin-box.active{border-color:#FD68A6}.pin-box.filled{border-color:var(--acc)}.pin-box.filled::after{transform:none}
-.grid .pin-box{--x:calc(56px + var(--gx)*86px);--y:calc(3px + var(--gy)*74px)}
-.grid .pin-stage>svg{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .4s .35s}
-.ok .pin-stage>svg{opacity:0;transition:opacity .15s}
-.ok .pin-box{--x:99px;--y:40px;opacity:0;border-color:var(--ok);transition:transform .35s var(--ease),opacity .2s .25s}
-.pin-done{position:absolute;left:93px;top:34px;width:64px;height:64px;border-radius:18px;background:var(--ok);color:#08130D;display:grid;place-items:center;transform:scale(0);opacity:0}
-.pin-done svg{width:34px;height:34px;stroke-dasharray:24;stroke-dashoffset:24}
-.ok .pin-done{transform:none;opacity:1;transition:transform .5s .2s var(--ease),opacity .15s .2s}
-.ok .pin-done svg{stroke-dashoffset:0;transition:stroke-dashoffset .35s .4s}
-.ok .pin-done::after{content:"";position:absolute;inset:0;border-radius:18px;border:2px solid var(--ok);animation:pinWave .9s .3s ease-out both}
-@keyframes pinWave{from{opacity:.8}to{transform:scale(2);opacity:0}}
-.error .pin-box{border-color:var(--red)}.error .pin-stage{animation:pinShake .4s}
-@keyframes pinShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.pin-key{height:54px;border-radius:14px;border:1px solid #2B3242;background:#171C28;color:var(--ink);font-size:21px;font-weight:600;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;transition:background .15s,border-color .15s,transform .15s}
-.pin-key:hover{background:#1F2635;border-color:#46506A}.pin-key:active{transform:scale(.95);background:#2A3347}
-.pin-key svg{width:23px;height:23px;color:var(--ink2)}
-.grid .pin-pad,.waiting .pin-pad{opacity:.35;pointer-events:none;transition:opacity .3s}
-.pin-card .pin-msg{min-height:20px;margin-top:12px;color:#FFB9C3}
-@media(max-width:979px){#pinLock{place-items:end center;padding:0 10px calc(10px + env(safe-area-inset-bottom))}.pin-card{width:min(400px,100%);transform:translateY(60px)}}
-/* Con teclado físico bastan los cuadritos */
-@media(min-width:980px) and (hover:hover) and (pointer:fine){.pin-pad{display:none}}
-@media(max-height:620px){.pin-card{padding:18px 24px 12px}.pin-key{height:44px}.pin-stage{margin:-4px auto -6px}}
 .brand{display:flex;align-items:center;gap:11px;font-size:16px}
 .brand svg{width:36px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -193,23 +158,12 @@ a{color:inherit;text-decoration:none}
       <div class="gate-alert" id="gateAlert" role="alert"></div>
     </section>
 
-    <div id="pinLock" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
-      <div class="pin-card" tabindex="-1">
-        <button class="pin-close" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-        <h2 id="pinTitle">Introduce tu PIN</h2>
-        <p id="pinSub">Se verifica solo al completarlo</p>
-        <div class="pin-stage" aria-hidden="true">
-          <svg viewBox="0 0 250 132" fill="none"><path d="M108 29h34M108 103h34M82 55v22M168 55v22"/></svg>
-          <div class="pin-box" style="--i:0;--gx:0;--gy:0"></div><div class="pin-box" style="--i:1;--gx:1;--gy:0"></div><div class="pin-box" style="--i:2;--gx:0;--gy:1"></div><div class="pin-box" style="--i:3;--gx:1;--gy:1"></div>
-          <div class="pin-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        </div>
-        <div class="pin-pad"><button class="pin-key" type="button" data-k="1">1</button><button class="pin-key" type="button" data-k="2">2</button><button class="pin-key" type="button" data-k="3">3</button><button class="pin-key" type="button" data-k="4">4</button><button class="pin-key" type="button" data-k="5">5</button><button class="pin-key" type="button" data-k="6">6</button><button class="pin-key" type="button" data-k="7">7</button><button class="pin-key" type="button" data-k="8">8</button><button class="pin-key" type="button" data-k="9">9</button><span></span><button class="pin-key" type="button" data-k="0">0</button><button class="pin-key" type="button" data-k="del" aria-label="Borrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12zM17 9l-6 6M11 9l6 6"/></svg></button></div>
-        <p class="pin-msg" id="pinMsg" role="alert"></p>
-      </div>
-    </div>
     <script type="module">
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
       import { createStage } from '/scene.js?v=9';
+      import * as acceso from '/acceso.js?v=2';
+
+      const cameFromGoogle = acceso.cameFromGoogle(); // se mira antes de que Supabase limpie la dirección
 
       // La misma sesión que usa ./app/. Es aparte de la del portal de acyz.space.
       const supabase = createClient('https://cegnqgqftdiramaoebsy.supabase.co', 'sb_publishable_oOBGRvcqeH1QxFnG7zIY0g_A_eNAk6u', { auth: { storageKey: 'misael_auth' } });
@@ -266,97 +220,17 @@ a{color:inherit;text-decoration:none}
         }
       }
 
-      // ---------- PIN DE ENTRADA: va antes del botón de Google ----------
-      // Es un filtro visual; quien decide de verdad es la cuenta de Google. Aquí solo está su huella, no el PIN.
-      const PIN_SALT = '183e2462e9a5c046ea4a36a13b451b1a';
-      const PIN_HASH = '13c60692c700163f86698e8d5a34600f086be7cde431a682b6fdc42dab3de495';
-      async function pinMatches(code) {
-        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
-        const salt = Uint8Array.from(PIN_SALT.match(/../g), (h) => parseInt(h, 16));
-        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 300000 }, key, 256);
-        return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('') === PIN_HASH;
-      }
-      const pinLock = document.getElementById('pinLock');
-      const pinBoxes = [...pinLock.querySelectorAll('.pin-box')];
-      const pinMsg = document.getElementById('pinMsg');
-      const pinTitle = document.getElementById('pinTitle');
-      const pinSub = document.getElementById('pinSub');
-      const later = (ms) => new Promise((r) => setTimeout(r, ms));
-      const TRIES_KEY = 'misael_pin_tries_v1'; // aguanta recargas: { n: fallos seguidos, until: espera }
-      let pinCode = '', pinBusy = false, pinOk = false, pinTimer = null;
-      let tries = { n: 0, until: 0 };
-      try { tries = JSON.parse(localStorage.getItem('misael_pin_tries_v1')) || tries; } catch { /* sin memoria */ }
-      const saveTries = () => { try { localStorage.setItem(TRIES_KEY, JSON.stringify(tries)); } catch { /* sin memoria */ } };
+      // ---------- PIN O FACE ID: va antes del botón de Google (/acceso.js) ----------
+      let pinOk = false;
       function setPinOk(ok) {
         pinOk = ok;
         gateView.classList.toggle('pin-ok', ok);
         loginBtn.setAttribute('aria-label', ok ? 'Ingresar con Google' : 'Ingresar con PIN');
       }
-      function paintPin() {
-        pinBoxes.forEach((b, i) => { b.classList.toggle('filled', i < pinCode.length); b.classList.toggle('active', i === pinCode.length && !pinBusy); });
+      async function openPin() {
+        if (await acceso.unlock({ solid: false })) setPinOk(true);
+        (innerWidth < 980 ? loginLow : loginBtn).focus({ preventScroll: true });
       }
-      function pinWait() {
-        clearTimeout(pinTimer);
-        const left = Math.ceil((tries.until - Date.now()) / 1000);
-        pinLock.classList.toggle('waiting', left > 0);
-        if (left > 0) { pinMsg.textContent = `Demasiados intentos. Espera ${left} s.`; pinTimer = setTimeout(pinWait, 500); }
-        else if (tries.until) { tries = { n: 0, until: 0 }; saveTries(); pinMsg.textContent = ''; }
-      }
-      function openPin() {
-        pinCode = ''; pinBusy = false;
-        pinLock.className = 'open';
-        pinTitle.textContent = 'Introduce tu PIN';
-        pinSub.textContent = matchMedia('(min-width:980px) and (hover:hover) and (pointer:fine)').matches ? 'Escríbelo con tu teclado' : 'Se verifica solo al completarlo';
-        pinMsg.textContent = '';
-        paintPin(); pinWait();
-        pinLock.querySelector('.pin-card').focus();
-      }
-      function closePin() { pinLock.classList.remove('open'); clearTimeout(pinTimer); (innerWidth < 980 ? loginLow : loginBtn).focus({ preventScroll: true }); }
-      async function pinKey(k) {
-        if (pinBusy || tries.until > Date.now()) return;
-        pinMsg.textContent = '';
-        if (k === 'del') pinCode = pinCode.slice(0, -1);
-        else pinCode += k;
-        paintPin();
-        if (pinCode.length < 4) return;
-        pinBusy = true; paintPin();
-        let ok = null;
-        try { [ok] = await Promise.all([pinMatches(pinCode), later(200)]); } catch { /* navegador sin cifrado */ }
-        if (ok) {
-          tries = { n: 0, until: 0 }; saveTries();
-          pinLock.classList.add('grid'); // las casillas forman un cuadrado unido por líneas…
-          await later(750);
-          pinLock.classList.add('ok'); // …y se funden en una sola, ya en verde
-          pinTitle.textContent = 'PIN correcto';
-          pinSub.textContent = 'Ahora ingresa con tu cuenta de Google';
-          await later(1350);
-          setPinOk(true);
-          closePin();
-          return;
-        }
-        pinLock.classList.add('error');
-        pinMsg.textContent = ok === null ? 'Este navegador no puede verificar el PIN.' : 'PIN incorrecto. Inténtalo otra vez.';
-        if (ok === false) { tries.n++; if (tries.n >= 5) tries.until = Date.now() + 30000; saveTries(); }
-        await later(500);
-        pinLock.classList.remove('error');
-        pinCode = ''; pinBusy = false;
-        paintPin(); if (tries.until) pinWait();
-      }
-      pinLock.addEventListener('click', (e) => {
-        const b = e.target.closest('.pin-key');
-        if (b) pinKey(b.dataset.k);
-        else if ((e.target === pinLock || e.target.closest('.pin-close')) && !pinBusy) closePin();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (!pinLock.classList.contains('open') || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (/^\d$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); pinKey(e.key); }
-        else if (e.key === 'Backspace') { e.preventDefault(); pinKey('del'); }
-        else if (e.key === 'Escape' && !pinBusy) closePin();
-        else if (e.key === 'Tab') { // el foco no sale del teclado
-          const f = [...pinLock.querySelectorAll('button')].filter((b) => b.offsetParent), i = f.indexOf(document.activeElement);
-          e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
-        }
-      }, true);
 
       // ---------- SESIÓN ----------
       async function showGate(mode, note, alertText) {
@@ -371,15 +245,25 @@ a{color:inherit;text-decoration:none}
       async function boot() {
         const failed = new URLSearchParams(location.hash.slice(1)).get('error_description') || new URLSearchParams(location.search).get('error_description');
         const wait = (p, ms) => Promise.race([p, new Promise((res) => setTimeout(() => res(null), ms))]);
-        const session = await wait(supabase.auth.getSession().then((r) => r.data?.session || null).catch(() => null), 6000);
+        const enter = async (session) => {
+          const name = String(session.user?.user_metadata?.full_name || '').trim().split(/\s+/)[0];
+          if (!window.isPhone) await runPreloader('owner', name ? `Bienvenido, ${name}` : 'Bienvenido');
+          location.replace('./app/');
+        };
+        const saved = cameFromGoogle ? null : acceso.storedSession();
+        if (saved && acceso.remembered()) { // dentro de los 90 días: solo PIN o Face ID
+          if (!acceso.isOpen()) await acceso.unlock();
+          return enter(saved);
+        }
+        if (saved) await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+        const session = !cameFromGoogle ? null : await wait(supabase.auth.getSession().then((r) => r.data?.session || null).catch(() => null), 15000);
         if (!session) { showGate('gate', 'Espacio privado', failed ? 'Google no completó el ingreso. Inténtalo otra vez.' : ''); return; }
         // Quién puede entrar lo decide la base de datos; aquí no hay ninguna lista de correos.
         const res = await wait(supabase.rpc('misael_fin_ok'), 8000);
         if (res && !res.error && res.data === true) {
-          const name = String(session.user.user_metadata?.full_name || '').trim().split(/\s+/)[0];
-          if (!window.isPhone) await runPreloader('owner', name ? `Bienvenido, ${name}` : 'Bienvenido');
-          location.replace('./app/');
-          return;
+          acceso.markLogin();
+          if (!acceso.isOpen()) await acceso.unlock();
+          return enter(session);
         }
         if (res && !res.error) {
           await supabase.auth.signOut({ scope: 'local' }).catch(() => {});

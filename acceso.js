@@ -1,15 +1,18 @@
-// El portero de acyz.space y de Finanzas: un solo código para las dos páginas.
+// El portero de acyz.space, de Finanzas y de la Finanzas de Misael (/misael/): un solo código.
+// Misael tiene su propio PIN, su sesión y su Face ID; nada se comparte con las otras dos.
 // - Google: se pide una vez cada 90 días en cada equipo.
-// - PIN o Face ID: al abrir. Con una vez basta para las dos páginas.
+// - PIN o Face ID: al abrir. Con una vez basta para acyz.space y Finanzas.
 // Es un bloqueo de pantalla. Del PIN y de la cuenta aquí solo están sus huellas.
 const SUPABASE_URL = 'https://cegnqgqftdiramaoebsy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_oOBGRvcqeH1QxFnG7zIY0g_A_eNAk6u';
-const AUTH_KEY = 'sb-cegnqgqftdiramaoebsy-auth-token'; // donde supabase-js guarda la sesión
+const MISAEL = location.pathname.startsWith('/misael/');
+const AUTH_KEY = MISAEL ? 'misael_auth' : 'sb-cegnqgqftdiramaoebsy-auth-token'; // donde supabase-js guarda la sesión
 const OWNER_HASH = 'ea0002d24b3735fee8362268911241631f37567c122a230e69251e59fd050b0b';
-const PIN_SALT = 'be95b6554d4d4e576945809b0e26b0ff';
-const PIN_HASH = '4f6410a58d963b6e87b0b27961b0ff27e029c1b0e960df1e20c94c0b79b12641';
+const [PIN_SALT, PIN_HASH] = MISAEL
+  ? ['183e2462e9a5c046ea4a36a13b451b1a', '13c60692c700163f86698e8d5a34600f086be7cde431a682b6fdc42dab3de495']
+  : ['be95b6554d4d4e576945809b0e26b0ff', '4f6410a58d963b6e87b0b27961b0ff27e029c1b0e960df1e20c94c0b79b12641'];
 const DAY = 864e5, LOGIN_DAYS = 90, OFFER_DAYS = 14;
-const LOGIN = 'acyz_login_at', OPEN = 'acyz_open_at', FACE = 'acyz_face_id', FACE_LATER = 'acyz_face_later', TRIES = 'acyz_pin_tries_v1';
+const [LOGIN, OPEN, FACE, FACE_LATER, TRIES] = ['login_at', 'open_at', 'face_id', 'face_later', 'pin_tries_v1'].map((k) => (MISAEL ? 'misael_' : 'acyz_') + k);
 
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin memoria */ } };
@@ -20,10 +23,11 @@ const isTouch = () => matchMedia('(pointer: coarse)').matches;
 const isPc = () => matchMedia('(min-width:980px) and (hover:hover) and (pointer:fine)').matches;
 
 // ---------- Google, una vez cada 90 días ----------
-/** ¿La sesión es la del dueño? */
+/** ¿La sesión es la del dueño? En la de Misael, quién entra lo decide la base de datos (misael_fin_ok). */
 export async function isOwner(session) {
   const mail = (session?.user?.email || '').toLowerCase();
   if (!mail) return false;
+  if (MISAEL) return true;
   return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('acyz.space:' + mail))) === OWNER_HASH;
 }
 /** La sesión guardada en este equipo, sin esperar a la red. */
@@ -43,7 +47,7 @@ let client = null;
 export async function supabaseClient() {
   if (!client) {
     const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-    client = createClient(SUPABASE_URL, SUPABASE_KEY);
+    client = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: AUTH_KEY } });
   }
   return client;
 }
@@ -86,7 +90,7 @@ export async function enableFace() {
     const cred = await navigator.credentials.create({ publicKey: {
       challenge: rand(32),
       rp: { name: 'Acyz', id: location.hostname },
-      user: { id: rand(16), name: 'Acyz', displayName: 'Acyz' },
+      user: { id: rand(16), name: MISAEL ? 'Finanzas de Misael' : 'Acyz', displayName: MISAEL ? 'Finanzas de Misael' : 'Acyz' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
       timeout: 60000,
