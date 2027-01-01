@@ -35,7 +35,10 @@ export function storedSession() {
   try { const s = JSON.parse(get(AUTH_KEY)); return s?.refresh_token ? s : null; } catch { return null; }
 }
 export const markLogin = () => set(LOGIN, String(Date.now()));
+/** Misael, a pedido del dueño: con Face ID activado en su equipo ya no se le pide nada más, hasta que pulse «Salir». */
+const settled = () => MISAEL && !!get(FACE);
 export function remembered() {
+  if (settled() && Number(get(LOGIN)) > 0) return true;
   const at = Number(get(LOGIN));
   return at > 0 && at <= Date.now() + DAY && Date.now() - at < LOGIN_DAYS * DAY;
 }
@@ -70,6 +73,7 @@ if (!get(LOGIN) && !cameFromGoogle()) {
 export const isTablet = () => !MISAEL && isTouch() && navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) >= 700;
 const grace = () => (isTablet() ? 7 * 1440 : isTouch() ? 15 : 480) * 60000;
 export function isOpen() {
+  if (settled() && Number(get(OPEN)) > 0) return true;
   const at = Number(get(OPEN));
   return at > 0 && at <= Date.now() + 60000 && Date.now() - at < grace();
 }
@@ -100,6 +104,7 @@ export async function enableFace() {
     } });
     if (!cred) return false;
     set(FACE, toB64(cred.rawId));
+    navigator.storage?.persist?.().catch(() => {}); // que el navegador no lo borre por falta de espacio
     return hasFace();
   } catch { return false; }
 }
@@ -324,7 +329,7 @@ export async function offerFace() {
   wantFace = false;
   await new Promise((res) => {
     finish = res;
-    show('offer', `Entra con ${faceName}`, 'La próxima vez no tendrás que poner el PIN en este equipo.', 'Ahora no', () => close(false));
+    show('offer', `Entra con ${faceName}`, MISAEL ? 'Actívalo una sola vez: después entrarás directo en este equipo, sin PIN ni Google.' : 'La próxima vez no tendrás que poner el PIN en este equipo.', 'Ahora no', () => close(false));
     open(false);
   });
   if (!hasFace()) set(FACE_LATER, String(Date.now() + OFFER_DAYS * DAY));

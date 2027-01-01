@@ -1,11 +1,11 @@
 -- Novedades de Plan 12 para el centro de control de acyz.space.
 -- Se ejecuta una sola vez en el SQL Editor del proyecto CC17. Solo crea una función de lectura; no toca ninguna tabla.
-create function public.acyz_plan12_novedades(desde timestamptz)
+create or replace function public.acyz_plan12_novedades(desde timestamptz)
 returns table (tipo text, quien uuid, nombre text, cuando timestamptz)
 language plpgsql stable security definer set search_path = '' as $$
 begin
   -- Solo la cuenta del dueño, y solo si entró con Google. Aquí va su huella, no su correo.
-  if encode(extensions.digest('acyz.space:' || lower(coalesce(auth.jwt() ->> 'email', '')), 'sha256'), 'hex')
+  if encode(sha256(convert_to('acyz.space:' || lower(coalesce(auth.jwt() ->> 'email', '')), 'UTF8')), 'hex')
        <> 'ea0002d24b3735fee8362268911241631f37567c122a230e69251e59fd050b0b'
      or not coalesce(auth.jwt() -> 'amr', '[]'::jsonb) @> '[{"method":"oauth"}]'::jsonb then
     raise exception 'sin permiso' using errcode = '42501';
