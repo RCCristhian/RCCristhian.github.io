@@ -5,7 +5,7 @@
 - `novedades.js`: qué pasó en cada página y qué ya se vio. Si se cambia, subir `novedades.js?v=` en `index.html`.
 - `colores.js`: el color de la página. Toda la paleta sale de un solo acento; el predeterminado es el rosa y se guardan hasta 5 más desde el menú «···» (la lista va en la cuenta, cada equipo recuerda cuál usa). Si se cambia, subir `colores.js?v=` en `index.html`.
 - `manifest.json` e `icono-*.png`: para añadir la página a la pantalla de inicio y verla sin barras.
-- `src/scene.js`: el círculo 3D y el logo. En acyz.space toma los tonos del color elegido (medidas en `look()`, dentro de `index.html`). `/misael/` usa el aspecto de fábrica. `scene.js` es su versión empaquetada, la que usa la página.
+- `src/scene.js`: el círculo 3D y el logo. En acyz.space toma los tonos del color elegido (medidas en `look()`, dentro de `index.html`). La carga es el propio círculo (`sweep`): un punto lo recorre y levanta cada tajada. `/misael/` usa el aspecto de fábrica, con el logo en la carga. `scene.js` es su versión empaquetada, la que usa la página.
 
 Si se cambia `src/scene.js`, volver a empaquetar y subir el número de `scene.js?v=` en `index.html` y en `misael/index.html`:
 

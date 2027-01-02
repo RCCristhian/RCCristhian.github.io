@@ -16,6 +16,7 @@ const DEFAULT = {
   scale: true, // rayitas alrededor del aro
   glow: 0.12, hot: 0.12, // luz de una tajada en reposo y de una con novedades
   dim: 0.7, // fuerza de la banda interior en reposo
+  sweep: false, // la carga es el propio aro: un punto lo recorre y levanta cada tajada (si no, la carga es el logo)
   calm: false, // en reposo dibuja a la mitad de velocidad (pantallas siempre encendidas)
 };
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -325,8 +326,34 @@ export function createStage(canvas) {
     arcs[0].s.mesh.material.color.set(T.acc);
     arcs[2].s.mesh.material.color.set(T.soft);
     mark.mesh.material.color.set(T.acc);
+    trail?.forEach((q) => q.mesh.material.color.set(T.acc));
   };
+
+  // ---------- Carga con el aro: el punto sale del centro, da la vuelta y deja el trazo detrás ----------
+  const trail = [0, 1, 2].map(() => { const q = new Sector(new THREE.MeshBasicMaterial({ color: T.acc }), 0.006, 0.001, 0); q.mesh.visible = false; root.add(q.mesh); return q; });
+  const turnEnd = (quick) => (quick ? 1.95 : 3.5);
+  const turn = () => (build.quick ? [0.3, 1.15] : [0.55, 2.5]); // cuándo empieza y termina la vuelta
+  /** Cuánto lleva la vuelta: 0 al salir, 1 al cerrarla; sigue contando después para que termine la última tajada. */
+  const lap = () => { const [a, b] = turn(), u = (build.t - a) / (b - a); return u <= 0 ? 0 : u < 1 ? (u + inOut(u)) / 2 : 1 + (u - 1) / 2; };
   paintAccent();
+  function sweep() {
+    const on = T.sweep && !build.done, [s0, s1] = turn(), t = build.t;
+    trail.forEach((q) => { q.mesh.visible = on && t > s0; });
+    if (!on) { pulse.position.set(0, 0, 0.1); return; }
+    const p = Math.min(1, lap()), from = -Math.PI / Math.max(1, slices.length), r = T.ri - 0.0385;
+    // Al cerrar la vuelta el trazo se recoge y deja ver los tres arcos de siempre
+    const tail = t > s1 ? inOut((t - s1) / 0.75) : 0;
+    trail.forEach((q, i) => {
+      const a = Math.max(tail, i / 3), b = Math.max(a + 1e-4, Math.min(p, (i + 1) / 3));
+      q.mesh.visible = q.mesh.visible && b - a > 2e-4;
+      q.set(from + a * TAU, from + b * TAU, r - 0.005, r + 0.005);
+    });
+    const out = t < s1 ? inOut((t - s0 * 0.3) / (s0 * 0.7)) * r : 0, a = from + p * TAU, pu = pulse.material.uniforms;
+    pulse.position.set(Math.sin(a) * out, Math.cos(a) * out, 0.1);
+    pu.uDot.value = t < s1 ? lerp(0.03, 0.018, out / r) * outExpo(t / 0.3) : 0;
+    const w = clamp01((t - s1) / 0.8);
+    pu.uA.value.set(lerp(T.ri, 1.25, 1 - Math.pow(1 - w, 3)), t > s1 ? 0.28 * (1 - w) : 0);
+  }
 
   // ---------- Tajadas ----------
   const BODY = new THREE.Color(T.body), BODY_ON = new THREE.Color(T.bodyOn), OFF = new THREE.Color(0x333946);
@@ -369,6 +396,7 @@ export function createStage(canvas) {
     const n = slices.length;
     if (!n) return;
     const step = TAU / n;
+    const going = T.sweep && !build.done, passed = lap() * n;
     const extra = Math.min(1.1, 0.35 + n * 0.08); // cuánto se ensancha la que se abre
     const w = slices.map((s) => 1 + s.open * extra);
     const sum = w.reduce((a, b) => a + b, 0);
@@ -380,7 +408,8 @@ export function createStage(canvas) {
     const shift = den > 0 ? lerp(rest, num / den, Math.min(1, den)) : rest;
     slices.forEach((s, i) => {
       // Primero es un anillo fino; después cada tajada crece hacia afuera, una tras otra
-      const k = outExpo((age - 0.5 - i * (0.62 / n)) / 0.8) * inOut(s.grow);
+      const k = (going ? 1 - Math.pow(1 - clamp01((passed - i) / 1.5), 3) : outExpo((age - 0.5 - i * (0.62 / n)) / 0.8)) * inOut(s.grow);
+      const own = going ? litGoal * k : lit; // en la carga cada tajada se enciende cuando pasa el punto
       s.a0 = raw[i][0] + shift;
       s.a1 = raw[i][1] + shift;
       s.mid = (s.a0 + s.a1) / 2;
@@ -390,7 +419,7 @@ export function createStage(canvas) {
       const u = s.body.mesh.material.userData.u;
       u.uRo.value = ro;
       u.uOpen.value = s.open;
-      u.uLit.value = lit;
+      u.uLit.value = own;
       u.uRi.value = RI;
       u.uBand.value = T.panel;
       u.uGlow.value = lerp(T.glow, T.hot, s.hot);
@@ -399,10 +428,10 @@ export function createStage(canvas) {
       const z = s.open * 0.1 - (1 - k) * 0.12;
       s.body.mesh.position.z = z;
       s.strip.mesh.position.z = z + 0.067;
-      s.body.mesh.visible = s.strip.mesh.visible = age > 0;
+      s.body.mesh.visible = s.strip.mesh.visible = age > 0 || going;
       s.body.mesh.material.color.lerpColors(BODY, BODY_ON, s.open);
-      s.strip.mesh.material.color.lerpColors(OFF, s.accent, lit * lerp(T.dim, 1, Math.max(s.open, s.hot * (T.hot > T.glow ? 1 : 0))));
-      if (k < 1) s.strip.mesh.material.color.lerp(PINK, 1 - k);
+      s.strip.mesh.material.color.lerpColors(OFF, s.accent, own * lerp(T.dim, 1, Math.max(s.open, s.hot * (T.hot > T.glow ? 1 : 0))));
+      if (k < 1) s.strip.mesh.material.color.lerp(PINK, going ? 4 * k * (1 - k) : 1 - k);
     });
     const on = slices.find((s) => s.id === hover);
     const f = Math.min(1, dt * 9);
@@ -460,10 +489,10 @@ export function createStage(canvas) {
     last = now;
     if (build.running) build.t += Math.min(0.2, real);
     const t = build.t;
-    const age = build.done ? 99 : t - (build.quick ? 0.15 : BORN); // edad del aro
-    const born = age <= 0 ? 0 : 1 - Math.pow(1 - clamp01(age / 0.85), 4);
-    const snap = build.quick || build.done || t > 1.35;
-    lit += ((snap ? litGoal : 0) - lit) * Math.min(1, dt * 3.5);
+    const age = build.done ? 99 : t - (T.sweep ? turn()[1] - 0.45 : build.quick ? 0.15 : BORN); // edad del aro
+    const born = T.sweep ? outExpo(t / 0.7) : age <= 0 ? 0 : 1 - Math.pow(1 - clamp01(age / 0.85), 4);
+    const snap = build.done || (T.sweep ? t > turn()[1] - 0.3 : build.quick || t > 1.35);
+    lit += ((snap ? litGoal : 0) - lit) * Math.min(1, dt * (T.sweep && !build.done ? 7 : 3.5));
 
     colour += ((snap ? 1 : 0) - colour) * Math.min(1, dt * 5);
 
@@ -512,7 +541,7 @@ export function createStage(canvas) {
     circuit.mesh.visible = circuitOn && circuit.filled;
     ticks.material.opacity = clamp01((age - 0.9) / 0.8) * lerp(0.16, 0.34, lit);
     ring.scale.setScalar(Math.max(0.0001, born));
-    ring.rotation.z = (1 - outExpo(age / 1.7)) * 1.1;
+    ring.rotation.z = T.sweep ? 0 : (1 - outExpo(age / 1.7)) * 1.1;
     // Las líneas de circuito crecen desde el aro ya formado y luego llevan pulsos de luz
     const cu = circuit.uniforms;
     cu.uTime.value += dt;
@@ -528,6 +557,7 @@ export function createStage(canvas) {
     const wait = build.done || build.quick ? -1 : t - (BORN - 0.75);
     pu.uDot.value = age > 0 ? 0.034 * Math.max(0, 1 - age / 0.25) : wait > 0 ? 0.034 * outExpo(wait / 0.35) * (1 + 0.28 * Math.sin(wait * 13)) : 0;
     if (!build.done) pu.uA.value.set(born * 1.25, age > 0 ? 0.75 * Math.max(0, 1 - age / 1.1) : 0);
+    sweep();
     // En la entrada privada el aro respira: dos ondas suaves que salen del centro
     if (build.done) {
       rest += dt;
@@ -542,7 +572,7 @@ export function createStage(canvas) {
     // El logo deja el centro libre y vuela hasta la cabecera
     const fly = build.done || build.quick ? 1 : inOut((t - 1.65) / 0.95);
     if (build.done) since += dt;
-    logo.group.visible = since < 0.45;
+    logo.group.visible = !T.sweep && since < 0.45;
     if (brand && logo.group.visible) {
       const px = T.view / view.r;
       const logoSize = (Math.min(150, view.r * 0.5) * px) / 0.823; // discreto: 150 px de ancho como máximo
@@ -555,7 +585,7 @@ export function createStage(canvas) {
 
     if (build.running) {
       const p = clamp01(t / build.len);
-      if (build.onProgress) build.onProgress(p);
+      if (build.onProgress) build.onProgress(T.sweep ? Math.min(1, lap()) : p);
       if (p >= 1) { build.running = false; build.done = true; dirty = true; build.resolve?.(); }
     }
     if (visible && !document.hidden) wake();
@@ -604,7 +634,7 @@ export function createStage(canvas) {
     },
     /** Muestra la carga completa (o la corta) y termina con el aro en su sitio. */
     build({ quick = false, lit: on = false, onProgress } = {}) {
-      Object.assign(build, { t: 0, quick, len: quick ? 1.9 : 5.1, running: true, done: false, onProgress });
+      Object.assign(build, { t: 0, quick, len: T.sweep ? turnEnd(quick) : quick ? 1.9 : 5.1, running: true, done: false, onProgress });
       litGoal = on ? 1 : 0;
       lit = 0;
       since = 0;
@@ -618,7 +648,7 @@ export function createStage(canvas) {
       wake();
       return new Promise((res) => { build.resolve = res; });
     },
-    skip() { if (build.running) build.t = Math.max(build.t, BORN - 0.4); },
+    skip() { if (build.running) build.t = Math.max(build.t, T.sweep ? turn()[1] - 0.15 : BORN - 0.4); },
     /** Termina la carga de golpe (pestaña en segundo plano o equipo muy lento). */
     finish() { if (build.running) { build.t = build.len; build.running = false; build.done = true; dirty = true; wake(); } },
     hover(id) { if (hover !== id) { hover = id; wake(); } },

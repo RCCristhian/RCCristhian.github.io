@@ -44,13 +44,13 @@ a{color:inherit;text-decoration:none}
 #tags{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s .2s}
 .is-owner:not(.preload-lock) #tags{opacity:1}
 .tag{position:absolute;left:0;top:0;width:max-content;text-align:center;line-height:1.2;color:#D5D8DD;pointer-events:auto;cursor:pointer}
-.tag svg{display:block;width:clamp(32px,calc(var(--r)*.164px),62px);margin:0 auto;color:var(--ac);overflow:visible;transition:width .3s var(--ease)}
+.tag svg{display:block;width:clamp(30px,calc(var(--r)*.151px),57px);margin:0 auto;color:var(--ac);overflow:visible;transition:width .3s var(--ease)}
 .tag svg text{font-family:Archivo,system-ui,sans-serif;font-weight:800;fill:currentColor;stroke:none;text-anchor:middle}
 .tag svg .sello{font-family:"Hiragino Mincho ProN","Yu Mincho","MS Mincho","Noto Serif CJK SC",serif;font-weight:900;fill:var(--bg)}
 /* En reposo solo se ve el ícono; el nombre sale cuando la tajada se abre y hay sitio */
 .tag b{position:absolute;left:50%;top:50%;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tag.on{color:#fff}
-.tag.on svg{width:clamp(36px,calc(var(--r)*.186px),70px)}
+.tag.on svg{width:clamp(34px,calc(var(--r)*.171px),64px)}
 .tag.on b{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;display:block;margin-top:7px;font-size:clamp(14px,calc(var(--r)*.056px),23px);font-weight:700;text-wrap:balance;animation:in .35s var(--ease) .1s backwards}
 .tag.new::after{content:"";position:absolute;right:-9px;top:-7px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--bg)}
 .tag.on.new::after,.lined .tag.new::after{display:none} /* con líneas a los lados, el punto de la línea ya lo dice */
@@ -85,26 +85,17 @@ a{color:inherit;text-decoration:none}
 .gate-brand{opacity:0;transition:opacity .4s}.entered .gate-brand{opacity:1}
 
 /* ---------- Carga ---------- */
-#preloader{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;justify-content:flex-end;padding:var(--pad);transition:opacity .7s var(--ease),visibility 0s .7s}
+#preloader{position:fixed;inset:0;z-index:300;cursor:pointer;transition:opacity .7s var(--ease),visibility 0s .7s}
 #preloader.is-open{opacity:0;visibility:hidden}
-.pre-word{display:flex;font-stretch:125%;font-weight:800;font-size:clamp(28px,4.6vw,72px);line-height:1;letter-spacing:-.025em;overflow:hidden;padding-bottom:.06em}
-.pre-word i{font-style:normal;display:block;transform:translateY(112%)}
-#preloader.run .pre-word i{animation:rise calc(var(--dur)*.18) var(--ease) calc(var(--dur)*(.05 + var(--n)*.018)) forwards}
-#preloader.is-open .pre-word{transform:translateY(24px);transition:transform .7s var(--ease)}
-/* Al nacer el aro, los textos de carga se retiran */
-#preloader.run>:not(.pre-logo){animation:leave .5s var(--ease) calc(var(--dur)*.61) forwards}
+.pre-num{position:absolute;left:var(--cx,50%);top:var(--cy,50%);transform:translate(-50%,-50%);text-align:center;transition:opacity .3s,transform .5s var(--ease)}
+.pre-num b{display:block;font-size:calc(var(--r,200)*.215px);line-height:1;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums;opacity:min(1,calc(var(--p,0)*25))}
+.pre-num small{display:block;margin-top:10px;font-size:14px;color:var(--ink2)}.pre-num small:empty{display:none}
+#preloader.is-open .pre-num{opacity:0;transform:translate(-50%,-50%) scale(.92)}
 #preloader.quick>*{visibility:hidden}
-@keyframes leave{to{opacity:0;transform:translateY(14px)}}
-@keyframes rise{to{transform:none}}
-#preloader{cursor:pointer}
-.no-3d .pre-logo{display:block}.pre-logo{display:none;width:150px;margin:auto}
-.pre-line{height:3px;margin:clamp(16px,2.4vw,30px) 0 14px;background:var(--line);overflow:hidden}
-.pre-line i{display:block;height:100%;background:linear-gradient(90deg,var(--acc-deep),var(--acc),var(--acc-soft));transform:scaleX(0);transform-origin:left}
-#preloader.run .pre-line i{animation:fill calc(var(--dur)*.62) cubic-bezier(.45,.05,.25,1) forwards}
-#preloader[data-mode=denied] .pre-line i{background:var(--red)}
-@keyframes fill{to{transform:scaleX(1)}}
-.pre-foot{display:flex;justify-content:space-between;align-items:baseline;color:var(--ink2);font-size:clamp(14px,1.3vw,18px)}
-.pre-foot b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+/* Sin dibujo 3D: el mismo aro, en plano */
+.pre-ring{display:none;position:absolute;left:var(--cx,50%);top:var(--cy,50%);width:220px;transform:translate(-50%,-50%) rotate(-90deg);fill:none;stroke:var(--core-l2);stroke-width:3}
+.pre-ring :last-child{stroke:var(--acc);stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0))}
+.no-3d .pre-ring{display:block}.no-3d .pre-num b{font-size:44px}
 
 /* ---------- Entrada privada ---------- */
 #gateView{position:relative;z-index:20;height:100svh;display:grid;align-items:center;pointer-events:none}
@@ -336,16 +327,14 @@ main{display:none}
         ['acyz_portada', 'acyz_tema'].forEach(function (k) { localStorage.removeItem(k); });
       } catch (e) { /* sin memoria */ }
     </script>
-    <link rel="modulepreload" href="./scene.js?v=12" />
+    <link rel="modulepreload" href="./scene.js?v=13" />
   </head>
   <body class="preload-lock">
     <div id="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="tags"></div><div id="wires" hidden></div></div>
 
     <div id="preloader" data-mode="gate" role="status" aria-label="Cargando">
-      <svg class="pre-logo" viewBox="40 40 1466 1270" aria-hidden="true"><polygon points="779,58 1125,648 1000,620 957,550 693,550 742,459 905,459 779,241 557,620 433,648" fill="#ff0476"/><polygon points="445,667 565,643 779,766 998,643 1113,667 779,860" fill="#fe2484"/><polygon points="440,694 767,881 767,1260 685,1128 685,925 520,832" fill="#cb025b"/><polygon points="409,690 540,916 460,965 409,877 221,1198 591,1198 545,1113 626,1068 753,1291 60,1291" fill="#cb0259"/><polygon points="791,881 1142,680 1204,787 967,1198 1320,1198 1477,1291 804,1291 1085,804 870,929 870,1128 791,1263" fill="#ffffff"/><polygon points="1218,809 1486,1269 1323,1172 1163,901" fill="#fd68a6"/></svg>
-      <div class="pre-word" aria-hidden="true"><i style="--n:0">A</i><i style="--n:1">C</i><i style="--n:2">Y</i><i style="--n:3">Z</i><i style="--n:4">.</i><i style="--n:5">S</i><i style="--n:6">P</i><i style="--n:7">A</i><i style="--n:8">C</i><i style="--n:9">E</i></div>
-      <div class="pre-line"><i></i></div>
-      <div class="pre-foot"><span id="preNote"></span><b id="preCount" aria-hidden="true">0</b></div>
+      <svg class="pre-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="48" pathLength="1"/></svg>
+      <div class="pre-num"><b id="preCount" aria-hidden="true">0</b><small id="preNote"></small></div>
     </div>
 
     <section id="gateView">
@@ -548,7 +537,7 @@ main{display:none}
 
       const cameFromGoogle = acceso.cameFromGoogle(); // se mira antes de que Supabase limpie la dirección
       let createStage = null;
-      try { ({ createStage } = await import('./scene.js?v=12')); } catch { /* sin dibujo, con lista */ }
+      try { ({ createStage } = await import('./scene.js?v=13')); } catch { /* sin dibujo, con lista */ }
 
       const FUNDO_SUPABASE_URL = 'https://myybakusxjpkvbrrcvmy.supabase.co';
       const FUNDO_SUPABASE_KEY = 'sb_publishable_m7m0tA0rjzV9lte44czjOA_Sp_G9fG2';
@@ -667,7 +656,7 @@ main{display:none}
       // ---------- ARO DE PROYECTOS ----------
       let stage = null;
       // Medidas y luz del círculo
-      const look = () => ({ view: 1.12, mark: 0, scale: false, dim: 0.5, calm: true, ri: 0.57, panel: 1, glow: 0.12, hot: 0.38, ...pal.stage });
+      const look = () => ({ view: 1.12, mark: 0, scale: false, dim: 0.5, calm: true, sweep: true, ri: 0.57, panel: 1, glow: 0.12, hot: 0.38, ...pal.stage });
       try { stage = createStage(canvas); stage.setTheme(look()); } catch { document.body.classList.add('no-3d'); }
       const MAX_SLICES = 12;
       const ICONS = {
@@ -702,6 +691,8 @@ main{display:none}
         if (!b.width) return;
         const top = b.top + scrollY;
         document.documentElement.style.setProperty('--r', Math.min(b.width, b.height) / 2);
+        document.documentElement.style.setProperty('--cx', `${b.left + b.width / 2}px`);
+        document.documentElement.style.setProperty('--cy', `${top + b.height / 2}px`);
         const l = document.querySelector(el.id === 'ringSpot' ? '.brand svg' : '.gate-brand svg').getBoundingClientRect();
         // Hasta dónde pueden bajar las líneas de circuito sin pisar el contenido ni el botón
         const phone = innerWidth < 980;
@@ -1010,12 +1001,11 @@ main{display:none}
         // Al volver desde un proyecto la carga es corta; la primera vez se ve completa.
         const instant = mode === 'owner' && isPhone();
         const quick = instant || (cameBack() && mode === 'owner');
-        const seconds = !stage ? 1.5 : quick ? 1.9 : 5.1;
+        const seconds = quick ? 1.95 : 3.5;
         preloader.classList.toggle('quick', quick);
         preloader.style.transition = instant ? 'none' : '';
         window.scrollTo(0, 0);
         preloader.dataset.mode = mode;
-        preloader.style.setProperty('--dur', `${seconds}s`);
         preloader.classList.remove('is-open', 'run');
         document.body.classList.add('preload-lock');
         gateView.classList.remove('entered');
@@ -1026,9 +1016,9 @@ main{display:none}
         placeStage();
         void preloader.offsetWidth;
         preloader.classList.add('run');
-        preNote.textContent = mode === 'owner' ? 'Bienvenido, Cristhian' : mode === 'denied' ? 'Cuenta sin permiso' : 'Espacio privado';
-        // La cuenta termina cuando nace el aro: desde ahí el protagonista es él
-        const onProgress = (p) => { preCount.textContent = String(Math.round(Math.min(1, p / 0.62) * 100)); };
+        preNote.textContent = mode === 'denied' ? 'Cuenta sin permiso' : '';
+        const onProgress = (p) => { preCount.textContent = String(Math.round(p * 100)); preloader.style.setProperty('--p', p); };
+        onProgress(0);
         if (stage) {
           stage.setProjects(stageItems());
           const built = stage.build({ quick, lit: mode === 'owner', onProgress });
