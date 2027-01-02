@@ -132,10 +132,13 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
       return out;
     },
     async cc17() {
-      const { data, error } = await supabase.from('tasks').select('id, description').in('id', ['system_access_logs', 'system_tablero_v2']);
+      const { data, error } = await supabase.from('tasks').select('id, description').in('id', ['system_access_logs', 'system_tablero_v2', 'system_visitas_vistas']);
       if (error) throw error;
       const log = data.find((r) => r.id === 'system_access_logs');
       if (!log) throw new Error('sin registro');
+      // Entrar a CC17 desde cualquiera de sus equipos ya cuenta como haber visto las visitas
+      const entered = Math.min(Date.now(), Number(data.find((r) => r.id === 'system_visitas_vistas')?.description) || 0);
+      if (entered > (seen.at.cc17 || 0)) { seen.at.cc17 = entered; store(); }
       const visits = JSON.parse(log.description || '[]').filter((v) => !v.isAdmin);
       let names = {};
       try { const s = JSON.parse(data.find((r) => r.id === 'system_tablero_v2')?.description || '{}'); names = s?.v?.eqn || s?.eqn || {}; } catch { /* sin nombres */ }
@@ -216,6 +219,8 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
       }));
     },
     dismiss(id) { seen.d[id] = Date.now(); compact(); store(); return sync(); },
+    /** Entró a la página: todo lo que había de ella queda visto. */
+    entered(s) { for (const n of raw[s]) seen.at[s] = Math.max(seen.at[s] || 0, n.ts); compact(); store(); return sync(); },
     /** Solo lo que está a la vista: lo que llegue mientras tanto sigue siendo nuevo. */
     dismissAll() { for (const n of list()) seen.at[n.src] = Math.max(seen.at[n.src] || 0, n.ts); compact(); store(); return sync(); },
     failing: () => SRC.filter((s) => state[s].tried && !state[s].ok && !state[s].login),

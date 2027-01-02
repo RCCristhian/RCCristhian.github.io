@@ -533,7 +533,7 @@ main{display:none}
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
       import * as acceso from './acceso.js?v=4';
       import * as colores from './colores.js?v=1';
-      import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=3';
+      import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=4';
 
       const cameFromGoogle = acceso.cameFromGoogle(); // se mira antes de que Supabase limpie la dirección
       let createStage = null;
@@ -679,8 +679,16 @@ main{display:none}
       let swapTimer = null;
       let swapId = null;
 
+      // Entrar a CC17, por donde sea, da por vistas sus visitas
+      function enteredCc17(href) {
+        if (!isUnlocked || !new URL(href, location.href).pathname.startsWith('/cc17')) return;
+        news.entered('cc17');
+        setTimeout(() => { renderNotifications(); renderApps(); }, 300);
+      }
+      document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href]'); if (a) enteredCc17(a.href); }, true);
       function openApp(app) {
         const href = safeUrl(app.url);
+        enteredCc17(href);
         if (app.external) window.open(href, '_blank', 'noopener');
         else window.location.href = href;
       }
@@ -757,6 +765,7 @@ main{display:none}
         if (mine[0]?.fresh) return { ...mine[0], kind: 'fresh', small: when(mine[0]) + (more > 0 ? ` · ${more} más` : '') };
         if (news.failing().includes(id)) return { kind: 'state', title: 'No responde', small: 'Se reintenta solo' };
         if (news.needLogin().includes(id)) return { kind: 'state', title: 'Entra una vez aquí', small: 'para que avise' };
+        if (id === 'cc17' && mine[0]) return { kind: 'state', title: 'Sin visitas nuevas', small: `Última: ${when(mine[0])}` };
         return mine[0] ? { ...mine[0], kind: 'seen', small: when(mine[0]) } : null;
       }
       function renderWires() {
@@ -1526,6 +1535,7 @@ main{display:none}
       function revealAppDOM(session) {
         currentSession = session;
         isUnlocked = true;
+        try { localStorage.setItem('cc17_is_admin_device', 'true'); } catch { /* sin memoria */ } // este equipo es del dueño: CC17 no lo cuenta como visita
         document.body.classList.add('is-owner');
         gateView.classList.add('hidden');
         gateView.classList.remove('entered');
