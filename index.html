@@ -273,6 +273,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 .n-state{display:block;margin:12px 0 0;padding:11px 13px;border-radius:10px;background:var(--panel-2);color:var(--ink2);font-size:14px}.n-state b{color:var(--ink)}.n-state.bad{box-shadow:inset 3px 0 0 var(--amber)}
 .core .warn{color:#F0B866}
 .n-empty{padding:44px 16px;text-align:center;color:var(--ink2)}
+.refresh-wait{opacity:.5}
 .refresh-spin{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .modal-bg{position:fixed;inset:0;z-index:180;display:none;place-items:center;padding:16px;background:rgba(5,6,8,.74)}
@@ -292,6 +293,21 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 .cmd-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:10px}
 .cmd-row:hover,.cmd-row:focus{background:var(--panel-2)}
 .cmd-row small{color:var(--ink2);font-size:14px}
+/* ---------- Resumen del día ---------- */
+#dayModal .modal-box{width:min(860px,100%);padding:26px 28px 28px;touch-action:pan-y}
+.rs-head{align-items:flex-start;margin-bottom:16px}.rs-head h3{font-size:26px;line-height:1.2}.rs-head p{color:var(--ink2);margin-top:2px}.rs-head p::first-letter{text-transform:uppercase}
+#dayModal .m-close{width:44px;height:44px;font-size:20px}
+.rs-free{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:16px 20px;border-radius:14px;background:var(--panel-2);font-weight:600}
+.rs-free small{display:block;font-size:14px;font-weight:400;color:var(--ink2)}.rs-free b{font-size:30px;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+.rs-grid{display:grid;gap:22px 36px;margin-top:22px}
+.rs-box h4{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;padding-bottom:9px;border-bottom:1px solid var(--line-hi)}
+.rs-box h4 i{font-style:normal;color:var(--acc-soft)}
+.rs-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rs-row span{min-width:0}.rs-row b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;line-height:1.3}
+.rs-row small{display:block;font-size:14px;line-height:1.35;color:var(--ink2)}.rs-row em{flex:none;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rs-box p{padding-top:10px;font-size:14px;color:var(--ink2)}.rs-box .bad{color:#F0B866}
+@media(min-width:760px){.rs-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){#dayModal .modal-box{padding:20px 18px}.rs-head h3{font-size:22px}}
 #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,18px);z-index:260;opacity:0;pointer-events:none;padding:12px 18px;border-radius:11px;background:var(--ink);color:#0B0E14;font-weight:600;font-size:14px;transition:opacity .22s,transform .22s var(--ease)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -368,6 +384,7 @@ main{display:none}
         <a class="brand" href="/"><svg  viewBox="40 40 1466 1270" aria-hidden="true"><polygon points="779,58 1125,648 1000,620 957,550 693,550 742,459 905,459 779,241 557,620 433,648" fill="#ff0476"/><polygon points="445,667 565,643 779,766 998,643 1113,667 779,860" fill="#fe2484"/><polygon points="440,694 767,881 767,1260 685,1128 685,925 520,832" fill="#cb025b"/><polygon points="409,690 540,916 460,965 409,877 221,1198 591,1198 545,1113 626,1068 753,1291 60,1291" fill="#cb0259"/><polygon points="791,881 1142,680 1204,787 967,1198 1320,1198 1477,1291 804,1291 1085,804 870,929 870,1128 791,1263" fill="#ffffff"/><polygon points="1218,809 1486,1269 1323,1172 1163,901" fill="#fd68a6"/></svg><span class="wide">ACYZ.SPACE</span></a>
         <div class="top-actions">
           <button class="t-btn" id="openCmdBtn" type="button" aria-label="Buscar proyecto"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></button>
+          <button class="t-btn" id="openDayBtn" type="button" aria-label="Resumen del día"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></button>
           <button class="t-btn" id="openNotifBtn" type="button" aria-label="Novedades"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bell-count" id="bellCount">0</span></button>
           <button class="t-btn" id="menuBtn" type="button" aria-label="Más opciones" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12v0M12 12v0M19 12v0"/></svg></button>
         </div>
@@ -528,13 +545,17 @@ main{display:none}
       </div>
     </div>
 
+    <!-- RESUMEN DEL DÍA (resumen.js) -->
+    <div class="modal-bg" id="dayModal"><div class="modal-box" id="dayBox" role="dialog" aria-modal="true" aria-label="Resumen del día"></div></div>
+
     <div id="toast" role="status"></div>
 
     <script type="module">
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
       import * as acceso from './acceso.js?v=4';
       import * as colores from './colores.js?v=1';
-      import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=5';
+      import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=7';
+      import * as resumen from './resumen.js?v=1';
 
       const cameFromGoogle = acceso.cameFromGoogle(); // se mira antes de que Supabase limpie la dirección
       let createStage = null;
@@ -730,7 +751,7 @@ main{display:none}
       const appOf = (src) => apps.find((a) => a.id === src) || { id: src };
       const SHORT = { ...NEWS_NAMES, plano: 'Plano', recorridos: 'Recorridos' };
       const today = (t) => new Date(t).toDateString() === new Date().toDateString();
-      const when = (n) => n.src === 'finanzas' ? 'Pago pendiente' : Date.now() - n.ts < 36e5 ? ago(n.ts) : today(n.ts) ? hhmm(n.ts) : ago(n.ts);
+      const when = (n) => n.src === 'finanzas' ? n.small || (n.alone ? 'Se descuenta solo' : 'Pago pendiente') : Date.now() - n.ts < 36e5 ? ago(n.ts) : today(n.ts) ? hhmm(n.ts) : ago(n.ts);
       /** Lo último que pasó, lo nuevo primero. Las visitas de CC17 van juntas. */
       function feed() {
         const out = [], cc = {};
@@ -1453,6 +1474,7 @@ main{display:none}
         if (!isUnlocked) return;
         renderNotifications();
         renderApps();
+        morning();
         if (manual) toast(news.failing().length ? 'Hay páginas que no responden' : 'Novedades actualizadas');
       }
 
@@ -1479,6 +1501,39 @@ main{display:none}
         });
       });
 
+      // ---------- RESUMEN DEL DÍA ----------
+      const dayModal = document.getElementById('dayModal'), dayBox = document.getElementById('dayBox');
+      const DAY_KEY = 'acyz_resumen_visto', dayId = () => new Date().toDateString();
+      let dayBusy = false;
+      const closeDay = () => dayModal.classList.remove('open');
+      async function openDay() {
+        if (!isUnlocked || dayBusy) return;
+        dayBusy = true;
+        document.getElementById('openDayBtn').classList.add('refresh-wait');
+        const [fin, rayb] = await Promise.all([fetchFinanzasNetWorth(), resumen.readRayb(supabase).catch(() => null)]);
+        document.getElementById('openDayBtn').classList.remove('refresh-wait');
+        dayBusy = false;
+        if (!isUnlocked) return;
+        const r = resumen.build({ fin, rayb, recent: news.recent(), failing: news.failing().filter((s) => s !== 'finanzas').map((s) => NEWS_NAMES[s]) });
+        dayBox.innerHTML = resumen.html(r, esc);
+        dayBox.scrollTop = 0;
+        dayModal.classList.add('open');
+        try { localStorage.setItem(DAY_KEY, dayId()); } catch { /* sin memoria */ }
+      }
+      /** Sale solo una vez cada mañana, de 5 a 12, si nadie está usando la pantalla para otra cosa. */
+      function morning() {
+        const h = new Date().getHours();
+        if (h >= 12 && dayModal.dataset.auto && dayModal.classList.contains('open')) { delete dayModal.dataset.auto; closeDay(); }
+        let seen = ''; try { seen = localStorage.getItem(DAY_KEY); } catch { return; }
+        if (!isUnlocked || h < 5 || h >= 12 || seen === dayId() || document.visibilityState !== 'visible' || !news.checked() || openId || preloaderBusy) return;
+        if (document.querySelector('.modal-bg.open,#notifDrawer.open,#menu.open,#pinLock.open')) return;
+        dayModal.dataset.auto = '1';
+        openDay();
+      }
+      setInterval(morning, 20000);
+      document.getElementById('openDayBtn').addEventListener('click', openDay);
+      dayModal.addEventListener('click', (e) => { if (e.target === dayModal || e.target.closest('[data-cerrar],a')) closeDay(); });
+
       // ---------- FILTERS & SEARCH ----------
       const cmdModal = document.getElementById('cmdModal');
       const cmdInput = document.getElementById('cmdInput');
@@ -1504,7 +1559,7 @@ main{display:none}
       window.addEventListener('keydown', (e) => {
         if (!isUnlocked) return;
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); toggleCmd(!cmdModal.classList.contains('open')); return; }
-        if (e.key === 'Escape') { toggleCmd(false); toggleDrawer(false); appEditModal.classList.remove('open'); }
+        if (e.key === 'Escape') { toggleCmd(false); toggleDrawer(false); closeDay(); appEditModal.classList.remove('open'); }
       });
 
       // ---------- PIN O FACE ID: va antes del botón de Google (acceso.js) ----------
@@ -1675,6 +1730,8 @@ main{display:none}
         clearSessionState();
         toggleDrawer(false);
         toggleMenu(false);
+        closeDay();
+        dayBox.innerHTML = '';
         try { localStorage.removeItem('acyz_recientes'); } catch { /* sin memoria */ }
         wiresEl.innerHTML = wiresEl._html = '';
         acceso.forget();

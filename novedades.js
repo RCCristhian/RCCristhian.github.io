@@ -1,6 +1,7 @@
 // Novedades del centro de control: qué pasó en cada página y qué ya se vio.
 // - Lo visto se guarda en la cuenta (Supabase), así que es lo mismo en la tablet, el celular y la PC.
 // - Si una página no responde se dice; nunca se muestra «Al día» sin haberlo comprobado.
+import { daysLeft, kindOf, leftText } from './cuentas.js?v=1';
 const KEY = 'acyz_vistas_v3', OLD = 'acyz_notif_seen_v2', CC17 = 'cc17_visitas_vistas', LAST = 'acyz_recientes', ENTRO = 'acyz_entro', DAY = 864e5;
 const RAYB = 'https://ray-b.com/api/novedades.php';
 export const NAMES = { finanzas: 'Finanzas', cc17: 'CC17', fundo: 'Fundo', plan12: 'Plan 12', rayb: 'Ray-B' };
@@ -128,8 +129,21 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
         if (b.status !== 'pending' || !/^\d{4}-\d\d-\d\d/.test(b.dueDate || '')) continue;
         const [y, m, d] = b.dueDate.slice(0, 10).split('-').map(Number), due = new Date(y, m - 1, d), left = Math.round((due - day) / DAY);
         if (left > 3 || left < -10) continue;
+        // Las suscripciones se pagan solas desde el 2 de enero de 2027, salvo que se apague (igual que en Finanzas: utils/autopay.ts)
+        const from = b.autoFrom ?? (b.categoryId === 'cat_subscriptions' && !(b.remainingInstallments > 0) ? '2027-01-02' : '');
+        const alone = from !== '' && b.dueDate.slice(0, 10) >= from;
+        if (alone && left < 0) continue; // se descuenta al abrir Finanzas
         const today = left <= 0; // avisa 3 días antes y otra vez el día que vence
-        out.push({ id: `finanzas:${b.id}:${b.dueDate.slice(0, 10)}:${today ? 0 : 3}`, ts: due.getTime() - (today ? 0 : 3 * DAY) + 6e4, label: 'Finanzas · Pago', title: `${b.name} ${left > 1 ? `vence en ${left} días` : left === 1 ? 'vence mañana' : left === 0 ? 'vence hoy' : `venció hace ${plural(-left, 'día', 'días')}`}`, sub: '', href: '/finanzas/' });
+        out.push({ id: `finanzas:${b.id}:${b.dueDate.slice(0, 10)}:${today ? 0 : 3}`, ts: due.getTime() - (today ? 0 : 3 * DAY) + 6e4, label: 'Finanzas · Pago', alone, title: `${b.name} ${alone ? `se paga solo ${left > 1 ? `en ${left} días` : left === 1 ? 'mañana' : 'hoy'}` : left > 1 ? `vence en ${left} días` : left === 1 ? 'vence mañana' : left === 0 ? 'vence hoy' : `venció hace ${plural(-left, 'día', 'días')}`}`, sub: '', href: '/finanzas/' });
+      }
+      // Garantías y documentos: avisa con la anticipación elegida, otra vez a los 7 días y el día que vence
+      const ymd = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+      for (const d of f.documents || []) {
+        if (!/^\d{4}-\d\d-\d\d$/.test(d.expires || '')) continue;
+        const left = daysLeft(d, ymd), step = left <= 0 ? 0 : left <= 7 ? Math.min(7, d.remindDays) : d.remindDays;
+        if (left > d.remindDays || left < -10) continue;
+        const [y, m, dd] = d.expires.split('-').map(Number);
+        out.push({ id: `finanzas:doc:${d.id}:${d.expires}:${step}`, ts: new Date(y, m - 1, dd - step).getTime() + 6e4, label: `Finanzas · ${kindOf(d).label}`, small: kindOf(d).label, title: `${d.name}: ${leftText(d, ymd).toLowerCase()}`, sub: '', href: '/finanzas/#documentos' });
       }
       return out;
     },
