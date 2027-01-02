@@ -1,6 +1,6 @@
 // El resumen del día: qué cobrar, qué pagar, qué entregar y qué hicieron los demás.
-// Sale solo una vez cada mañana y también con el botón del sol. Si algo no se pudo consultar, lo dice.
-import { freeOfMonth, paysAlone, leftText, kindOf, daysLeft } from './cuentas.js?v=1';
+// Se abre al tocar el pronóstico o el botón del sol; nunca solo. Si algo no se pudo consultar, lo dice.
+import { forecast, freeOfMonth, paysAlone, leftText, kindOf, daysLeft } from './cuentas.js?v=2';
 
 const RAYB = 'https://ray-b.com/api/novedades.php?resumen=1';
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -19,14 +19,16 @@ export async function readRayb(supabase) {
 }
 
 /** fin y rayb: los datos, o null si no se pudieron consultar. Devuelve lo que va en cada cuadro. */
-export function build({ fin, rayb, recent, failing, now = new Date() }) {
+export function build({ fin, worth, other = '', rayb, recent, failing, now = new Date() }) {
   const today = iso(now), left = (d) => daysLeft({ expires: d.slice(0, 10) }, today), valid = (d) => /^\d{4}-\d\d-\d\d/.test(d || '');
   const FIN = '/finanzas/', ADM = 'https://ray-b.com/admin';
   const cobrar = [], pagar = [], entregar = [], hicieron = [], lost = { cobrar: [], pagar: [], entregar: [], hicieron: failing };
-  let free = null;
+  let free = null, end = null;
   if (fin) {
     const data = { debts: [], bills: [], transactions: [], incomeSources: [], ...fin };
     free = { ...freeOfMonth(data, today.slice(0, 7), today), cur: data.settings?.primaryCurrency || 'PEN' };
+    if (typeof worth === 'number') end = forecast(data, worth, today).months[0];
+    if (end) end.other = other;
     if (free.nextPay && left(free.nextPay.date) <= 7) cobrar.push({ n: left(free.nextPay.date), t: free.nextPay.name, s: when(left(free.nextPay.date)), href: FIN });
     for (const d of data.debts) {
       const rest = d.totalAmount - d.paidAmount;
@@ -62,7 +64,7 @@ export function build({ fin, rayb, recent, failing, now = new Date() }) {
     hicieron.push({ src: n.src, t: n.src === 'cc17' ? `${plural(visits.length, 'visita', 'visitas')} a CC17` : n.title, s: n.src === 'cc17' ? '' : n.sub || n.label, href: n.href, ext: n.ext });
   }
   for (const l of [cobrar, pagar, entregar]) l.sort((a, b) => a.n - b.n);
-  return { free, lost, boxes: [
+  return { free, end, lost, boxes: [
     { id: 'cobrar', title: 'Por cobrar', list: cobrar, none: 'Nada pendiente de cobro' },
     { id: 'pagar', title: 'Por pagar y renovar', list: pagar, none: 'Nada vence esta semana' },
     { id: 'entregar', title: 'Por entregar', list: entregar, none: rayb?.sinFecha ? '' : 'No hay entregas activas', more: rayb?.sinFecha ? `${plural(rayb.sinFecha, 'proyecto activo', 'proyectos activos')} sin fecha de entrega` : '' },
@@ -79,8 +81,8 @@ export function html(r, esc, now = new Date()) {
     const lost = r.lost[b.id], extra = b.list.length - MAX;
     return `<section class="rs-box" data-box="${b.id}"><h4>${b.title}${b.list.length ? `<i>${b.list.length}</i>` : ''}</h4>${b.list.slice(0, MAX).map(row).join('')}${extra > 0 ? `<p>y ${extra} más</p>` : ''}${!b.list.length && !lost.length && b.none ? `<p>${b.none}</p>` : ''}${b.more ? `<p>${b.more}</p>` : ''}${lost.length ? `<p class="bad">No se pudo consultar ${esc(lost.join(', '))}</p>` : ''}</section>`;
   };
-  const f = r.free, has = f && (f.got || f.coming);
+  const f = r.free, e = r.end, has = e && (e.income || e.out);
   return `<div class="modal-head rs-head"><div><h3>${hi}, Cristhian</h3><p>${now.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}</p></div><button class="m-close" type="button" data-cerrar aria-label="Cerrar">×</button></div>
-    ${has ? `<a class="rs-free" href="/finanzas/"><span>${f.free < 0 ? `En ${month} te faltaría` : `Te queda libre en ${month}`}${f.nextPay ? '<small>cuando cobres y pagues todo lo del mes</small>' : ''}</span><b class="${f.free < 0 ? 'down' : 'up'}">${esc(money(Math.abs(f.free), f.cur))}</b></a>` : ''}
+    ${has ? `<a class="rs-free" href="/finanzas/"><span>A fin de ${month} te quedarías con<small>lo que tienes, más lo que cobrarás, menos lo que gastarás</small></span><b class="${e.end < 0 ? 'down' : 'up'}">${esc((e.end < 0 ? '− ' : '') + money(Math.abs(e.end), f.cur))}${e.other ? `<small>+ ${esc(e.other)}</small>` : ''}</b></a>` : ''}
     <div class="rs-grid">${r.boxes.map(box).join('')}</div>`;
 }

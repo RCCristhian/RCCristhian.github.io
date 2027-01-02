@@ -1,7 +1,7 @@
 // Novedades del centro de control: qué pasó en cada página y qué ya se vio.
 // - Lo visto se guarda en la cuenta (Supabase), así que es lo mismo en la tablet, el celular y la PC.
 // - Si una página no responde se dice; nunca se muestra «Al día» sin haberlo comprobado.
-import { daysLeft, kindOf, leftText } from './cuentas.js?v=1';
+import { daysLeft, kindOf, leftText } from './cuentas.js?v=2';
 const KEY = 'acyz_vistas_v3', OLD = 'acyz_notif_seen_v2', CC17 = 'cc17_visitas_vistas', LAST = 'acyz_recientes', ENTRO = 'acyz_entro', DAY = 864e5;
 const RAYB = 'https://ray-b.com/api/novedades.php';
 export const NAMES = { finanzas: 'Finanzas', cc17: 'CC17', fundo: 'Fundo', plan12: 'Plan 12', rayb: 'Ray-B' };

@@ -10,6 +10,11 @@ function convertCurrency(amount, from, to, settings) {
   const inUsd = amount / fromRate;
   return roundMoney(inUsd * toRate);
 }
+function shiftMonth(monthKey, delta) {
+  const [y, m] = monthKey.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
 function addPeriodToDate(isoDate, frequency) {
   const [y, m, d] = isoDate.split("-").map(Number);
   const date = new Date(y, m - 1, d);
@@ -118,6 +123,51 @@ function freeOfMonth(data, month, today) {
   };
 }
 
+// src/utils/worth.ts
+function worthOf(data, accounts = data.accounts) {
+  const primary = data.settings.primaryCurrency;
+  const toMain = (n, cur) => convertCurrency(n, cur, primary, data.settings);
+  const other = /* @__PURE__ */ new Map();
+  let assets = 0;
+  let debts = 0;
+  for (const a of accounts) {
+    if (a.includeInNetWorth === false) continue;
+    if (a.type === "credit_card") debts += toMain(a.balance, a.currency);
+    else if (a.currency === primary) assets += a.balance;
+    else other.set(a.currency, (other.get(a.currency) || 0) + a.balance);
+  }
+  for (const d of data.debts)
+    if (d.direction === "i_owe") debts += toMain(Math.max(0, d.totalAmount - d.paidAmount), d.currency);
+  return {
+    main: roundMoney(assets - debts),
+    assets: roundMoney(assets),
+    debts: roundMoney(debts),
+    other: [...other].map(([currency, amount]) => ({ currency, amount: roundMoney(amount) })).filter((x) => Math.abs(x.amount) >= 0.01)
+  };
+}
+
+// src/utils/forecast.ts
+function usualDaily(data, month, today) {
+  const first = data.transactions.reduce((a, t) => t.date < a ? t.date : a, "9999");
+  const full = [1, 2, 3].map((n) => shiftMonth(month, -n)).filter((m) => first <= `${m}-03`);
+  const average = full.length ? full.reduce((a, m) => a + freeOfMonth(data, m, today).other, 0) / full.length : 0;
+  return roundMoney(Math.max(average, freeOfMonth(data, month, today).other));
+}
+function forecast(data, netWorth, today) {
+  const month = today.slice(0, 7);
+  const spent = freeOfMonth(data, month, today).other;
+  const own = typeof data.settings.dailyEstimate === "number";
+  const usual = own ? data.settings.dailyEstimate : usualDaily(data, month, today);
+  const build = (key, start, daily) => {
+    const income = freeOfMonth(data, key, today).coming;
+    const { fixed } = freeOfMonth({ ...data, transactions: [] }, key, today);
+    const out = roundMoney(fixed.subs + fixed.fixed + fixed.cuotas + daily);
+    return { month: key, start: roundMoney(start), income, fixed, daily, out, end: roundMoney(start + income - out) };
+  };
+  const a = build(month, netWorth, roundMoney(Math.max(0, usual - spent)));
+  return { months: [a, build(shiftMonth(month, 1), a.end, usual)], spent, usual, own };
+}
+
 // src/utils/autopay.ts
 var SINCE = "2027-01-02";
 var startOf = (b) => b.autoFrom ?? (groupOf(b) === "subs" ? SINCE : "");
@@ -148,8 +198,10 @@ function leftText(d, today) {
 }
 export {
   daysLeft,
+  forecast,
   freeOfMonth,
   kindOf,
   leftText,
-  paysAlone
+  paysAlone,
+  worthOf
 };

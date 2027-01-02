@@ -298,7 +298,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 .rs-head{align-items:flex-start;margin-bottom:16px}.rs-head h3{font-size:26px;line-height:1.2}.rs-head p{color:var(--ink2);margin-top:2px}.rs-head p::first-letter{text-transform:uppercase}
 #dayModal .m-close{width:44px;height:44px;font-size:20px}
 .rs-free{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:16px 20px;border-radius:14px;background:var(--panel-2);font-weight:600}
-.rs-free small{display:block;font-size:14px;font-weight:400;color:var(--ink2)}.rs-free b{font-size:30px;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+.rs-free small{display:block;font-size:14px;font-weight:400;color:var(--ink2)}.rs-free b small{font-size:17px;font-weight:600;letter-spacing:0;text-align:right}.rs-free b{font-size:30px;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
 .rs-grid{display:grid;gap:22px 36px;margin-top:22px}
 .rs-box h4{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;padding-bottom:9px;border-bottom:1px solid var(--line-hi)}
 .rs-box h4 i{font-style:normal;color:var(--acc-soft)}
@@ -308,6 +308,10 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 .rs-box p{padding-top:10px;font-size:14px;color:var(--ink2)}.rs-box .bad{color:#F0B866}
 @media(min-width:760px){.rs-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){#dayModal .modal-box{padding:20px 18px}.rs-head h3{font-size:22px}}
+/* Pronóstico del mes, al pie del círculo */
+#pron{position:fixed;left:50%;bottom:calc(3px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;min-height:44px;display:flex;align-items:center;gap:.5em;padding:0 14px;border:0;background:none;font:inherit;font-size:15px;color:var(--ink2);white-space:nowrap;cursor:pointer;pointer-events:auto;transition:color .2s}
+#pron[hidden]{display:none}#pron b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}#pron:hover{color:var(--ink)}
+.preload-lock #pron{visibility:hidden}
 #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,18px);z-index:260;opacity:0;pointer-events:none;padding:12px 18px;border-radius:11px;background:var(--ink);color:#0B0E14;font-weight:600;font-size:14px;transition:opacity .22s,transform .22s var(--ease)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -405,6 +409,7 @@ main{display:none}
       <section class="hero">
         <h1 class="sr">ACYZ.SPACE</h1>
         <div id="ringSpot"><button class="core" id="coreBtn" type="button"></button></div>
+        <button id="pron" type="button" data-pron title="Ver el resumen del día" hidden></button>
       </section>
 
       <main>
@@ -554,8 +559,9 @@ main{display:none}
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
       import * as acceso from './acceso.js?v=4';
       import * as colores from './colores.js?v=1';
-      import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=7';
-      import * as resumen from './resumen.js?v=1';
+      import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=8';
+      import * as resumen from './resumen.js?v=2';
+      import { forecast, worthOf } from './cuentas.js?v=2';
 
       const cameFromGoogle = acceso.cameFromGoogle(); // se mira antes de que Supabase limpie la dirección
       let createStage = null;
@@ -838,7 +844,7 @@ main{display:none}
       const latest = (src) => notifications.filter((n) => n.src === src);
       // Adelanto de cada proyecto: lo más útil que se sabe de él sin entrar.
       function previewHtml(app) {
-        if (app.id === 'finanzas') return `<b class="val">${badgeMeta.finNetWorth === null ? '…' : fmtPen(badgeMeta.finNetWorth)}</b>
+        if (app.id === 'finanzas') return `<b class="val">${badgeMeta.finNetWorth === null ? '…' : fmtPen(badgeMeta.finMain)}</b>${badgeMeta.finOther ? `<small><i class="up">${esc(badgeMeta.finOther)}</i></small>` : ''}
           <small class="extra">Entró <i class="up">${fmtPen(badgeMeta.finMonthInc)}</i></small><small class="extra">Salió <i class="down">${fmtPen(badgeMeta.finMonthExp)}</i></small>`;
         if (app.id === 'cc17' && badgeMeta.cc17Days) {
           const top = Math.max(1, ...badgeMeta.cc17Days.map((d) => d.n));
@@ -858,7 +864,14 @@ main{display:none}
         const bad = news.failing().map((s) => NEWS_NAMES[s]);
         return bad.length ? `<small class="warn">No responde: ${esc(bad.join(', '))}</small>` : `<small>Revisado ${hhmm(news.lastOk())}</small>`;
       }
+      /** Con cuánto se terminaría el mes. Si en Finanzas los montos están ocultos, aquí también. */
+      function renderPron() {
+        const el = document.getElementById('pron'), e = isUnlocked && badgeMeta.finEnd;
+        el.hidden = !e;
+        el.innerHTML = e ? `A fin de ${esc(e.month)} <b>${e.hide ? 'S/ ••••' : (e.v < 0 ? '− ' : '') + esc(fmtPen(Math.abs(e.v))) + (badgeMeta.finOther ? ` + ${esc(badgeMeta.finOther)}` : '')}</b>` : '';
+      }
       function renderCore() {
+        renderPron();
         const app = apps.find((a) => a.id === openId);
         const n = notifications.length, bad = news.failing().length;
         const state = !news.checked() ? 'Revisando' : n ? `${n} ${n === 1 ? 'novedad' : 'novedades'}` : bad ? 'Sin confirmar' : 'Al día';
@@ -1118,7 +1131,7 @@ main{display:none}
 
       function badgeFor(app) {
         const n = (v, one, many) => (v > 0 ? `${v} ${v === 1 ? one : many}` : '');
-        if (app.id === 'finanzas') return badgeMeta.finNetWorth === null ? '' : fmtPen(badgeMeta.finNetWorth);
+        if (app.id === 'finanzas') return badgeMeta.finNetWorth === null ? '' : [fmtPen(badgeMeta.finMain), badgeMeta.finOther].filter(Boolean).join(' + ');
         if (app.id === 'cc17') return n(badgeMeta.cc17New, 'visita nueva', 'visitas nuevas');
         if (app.id === 'rayb') return n(badgeMeta.raybNew, 'aviso nuevo', 'avisos nuevos');
         if (app.id === 'fundo') return n(badgeMeta.fundoNew, 'cambio nuevo', 'cambios nuevos');
@@ -1278,6 +1291,14 @@ main{display:none}
           });
           const debtOwed = (finData.debts || []).filter((d) => d.direction === 'i_owe').reduce((s, d) => s + toPri(Math.max(0, d.totalAmount - d.paidAmount), d.currency), 0);
           badgeMeta.finNetWorth = Math.round((assets - cardDebt - debtOwed) * 100) / 100;
+          try {
+            const d0 = new Date(), iso0 = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
+            const all = { debts: [], bills: [], transactions: [], incomeSources: [], ...finData, settings: { primaryCurrency: pri, ratesPerUsd: rates, ...finData.settings } };
+            const w = worthOf(all), m = forecast(all, w.main, iso0).months[0];
+            badgeMeta.finMain = w.main;
+            badgeMeta.finOther = w.other.map((o) => `${{ USD: '$', EUR: '€' }[o.currency] || o.currency} ${fmtPen(o.amount).slice(3)}`).join(' + '); // dólares aparte, sin mezclar
+            badgeMeta.finEnd = m.income || m.out ? { v: m.end, month: d0.toLocaleDateString('es-PE', { month: 'long' }).toLowerCase(), hide: !!finData.settings?.privacyMode } : null;
+          } catch { badgeMeta.finEnd = null; badgeMeta.finMain = badgeMeta.finNetWorth; badgeMeta.finOther = ''; }
 
           // Mes de Perú, no de Londres: la noche del 31 todavía es el mismo mes.
           const now = new Date();
@@ -1474,7 +1495,6 @@ main{display:none}
         if (!isUnlocked) return;
         renderNotifications();
         renderApps();
-        morning();
         if (manual) toast(news.failing().length ? 'Hay páginas que no responden' : 'Novedades actualizadas');
       }
 
@@ -1503,7 +1523,6 @@ main{display:none}
 
       // ---------- RESUMEN DEL DÍA ----------
       const dayModal = document.getElementById('dayModal'), dayBox = document.getElementById('dayBox');
-      const DAY_KEY = 'acyz_resumen_visto', dayId = () => new Date().toDateString();
       let dayBusy = false;
       const closeDay = () => dayModal.classList.remove('open');
       async function openDay() {
@@ -1514,24 +1533,13 @@ main{display:none}
         document.getElementById('openDayBtn').classList.remove('refresh-wait');
         dayBusy = false;
         if (!isUnlocked) return;
-        const r = resumen.build({ fin, rayb, recent: news.recent(), failing: news.failing().filter((s) => s !== 'finanzas').map((s) => NEWS_NAMES[s]) });
+        const r = resumen.build({ fin, worth: badgeMeta.finMain, other: badgeMeta.finOther, rayb, recent: news.recent(), failing: news.failing().filter((s) => s !== 'finanzas').map((s) => NEWS_NAMES[s]) });
         dayBox.innerHTML = resumen.html(r, esc);
         dayBox.scrollTop = 0;
         dayModal.classList.add('open');
-        try { localStorage.setItem(DAY_KEY, dayId()); } catch { /* sin memoria */ }
       }
-      /** Sale solo una vez cada mañana, de 5 a 12, si nadie está usando la pantalla para otra cosa. */
-      function morning() {
-        const h = new Date().getHours();
-        if (h >= 12 && dayModal.dataset.auto && dayModal.classList.contains('open')) { delete dayModal.dataset.auto; closeDay(); }
-        let seen = ''; try { seen = localStorage.getItem(DAY_KEY); } catch { return; }
-        if (!isUnlocked || h < 5 || h >= 12 || seen === dayId() || document.visibilityState !== 'visible' || !news.checked() || openId || preloaderBusy) return;
-        if (document.querySelector('.modal-bg.open,#notifDrawer.open,#menu.open,#pinLock.open')) return;
-        dayModal.dataset.auto = '1';
-        openDay();
-      }
-      setInterval(morning, 20000);
       document.getElementById('openDayBtn').addEventListener('click', openDay);
+      document.getElementById('pron').addEventListener('click', () => { focusApp(null); openDay(); }); // el pronóstico abre el resumen del día
       dayModal.addEventListener('click', (e) => { if (e.target === dayModal || e.target.closest('[data-cerrar],a')) closeDay(); });
 
       // ---------- FILTERS & SEARCH ----------
@@ -1629,7 +1637,7 @@ main{display:none}
         pollTimer = setInterval(() => { if (document.visibilityState === 'visible') refreshAllNotifications(false); }, 45000);
       }
       function clearSessionState() {
-        currentSession = null; isUnlocked = false;
+        currentSession = null; isUnlocked = false; badgeMeta.finEnd = null; renderPron();
         acceso.unwatch();
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       }
