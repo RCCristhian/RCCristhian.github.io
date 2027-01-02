@@ -309,8 +309,11 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 @media(min-width:760px){.rs-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){#dayModal .modal-box{padding:20px 18px}.rs-head h3{font-size:22px}}
 /* Pronóstico del mes, al pie del círculo */
-#pron{position:fixed;left:50%;bottom:calc(3px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;min-height:44px;display:flex;align-items:center;gap:.5em;padding:0 14px;border:0;background:none;font:inherit;font-size:15px;color:var(--ink2);white-space:nowrap;cursor:pointer;pointer-events:auto;transition:color .2s}
-#pron[hidden]{display:none}#pron b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}#pron:hover{color:var(--ink)}
+#pron{position:relative;margin:0 auto 0 6px;min-height:44px;display:flex;align-items:center;gap:.5em;padding:0 14px 0 20px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink2);white-space:nowrap;cursor:pointer;pointer-events:auto;transition:color .2s}
+#pron::before{content:'';position:absolute;left:0;top:50%;height:22px;margin-top:-11px;border-left:1px solid var(--line-hi)}
+/* en el celular no cabe junto al logo: va al pie */
+@media(max-width:759px){#pron{position:fixed;left:50%;bottom:calc(3px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;padding:0 14px;font-size:15px}#pron::before{display:none}}
+#pron[hidden]{display:none}#pron{animation:pronIn .3s var(--ease)}@keyframes pronIn{from{opacity:0}}#pron b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}#pron:hover{color:var(--ink)}
 .preload-lock #pron{visibility:hidden}
 #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,18px);z-index:260;opacity:0;pointer-events:none;padding:12px 18px;border-radius:11px;background:var(--ink);color:#0B0E14;font-weight:600;font-size:14px;transition:opacity .22s,transform .22s var(--ease)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -348,7 +351,7 @@ main{display:none}
         ['acyz_portada', 'acyz_tema'].forEach(function (k) { localStorage.removeItem(k); });
       } catch (e) { /* sin memoria */ }
     </script>
-    <link rel="modulepreload" href="./scene.js?v=13" />
+    <link rel="modulepreload" href="./scene.js?v=14" />
   </head>
   <body class="preload-lock">
     <div id="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="tags"></div><div id="wires" hidden></div></div>
@@ -386,6 +389,7 @@ main{display:none}
     <div id="appView">
       <header class="topbar">
         <a class="brand" href="/"><svg  viewBox="40 40 1466 1270" aria-hidden="true"><polygon points="779,58 1125,648 1000,620 957,550 693,550 742,459 905,459 779,241 557,620 433,648" fill="#ff0476"/><polygon points="445,667 565,643 779,766 998,643 1113,667 779,860" fill="#fe2484"/><polygon points="440,694 767,881 767,1260 685,1128 685,925 520,832" fill="#cb025b"/><polygon points="409,690 540,916 460,965 409,877 221,1198 591,1198 545,1113 626,1068 753,1291 60,1291" fill="#cb0259"/><polygon points="791,881 1142,680 1204,787 967,1198 1320,1198 1477,1291 804,1291 1085,804 870,929 870,1128 791,1263" fill="#ffffff"/><polygon points="1218,809 1486,1269 1323,1172 1163,901" fill="#fd68a6"/></svg><span class="wide">ACYZ.SPACE</span></a>
+        <button id="pron" type="button" data-pron title="Ver el resumen del día" hidden></button>
         <div class="top-actions">
           <button class="t-btn" id="openCmdBtn" type="button" aria-label="Buscar proyecto"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></button>
           <button class="t-btn" id="openDayBtn" type="button" aria-label="Resumen del día"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></button>
@@ -409,7 +413,6 @@ main{display:none}
       <section class="hero">
         <h1 class="sr">ACYZ.SPACE</h1>
         <div id="ringSpot"><button class="core" id="coreBtn" type="button"></button></div>
-        <button id="pron" type="button" data-pron title="Ver el resumen del día" hidden></button>
       </section>
 
       <main>
@@ -565,7 +568,7 @@ main{display:none}
 
       const cameFromGoogle = acceso.cameFromGoogle(); // se mira antes de que Supabase limpie la dirección
       let createStage = null;
-      try { ({ createStage } = await import('./scene.js?v=13')); } catch { /* sin dibujo, con lista */ }
+      try { ({ createStage } = await import('./scene.js?v=14')); } catch { /* sin dibujo, con lista */ }
 
       const FUNDO_SUPABASE_URL = 'https://myybakusxjpkvbrrcvmy.supabase.co';
       const FUNDO_SUPABASE_KEY = 'sb_publishable_m7m0tA0rjzV9lte44czjOA_Sp_G9fG2';
@@ -685,7 +688,7 @@ main{display:none}
       let stage = null;
       // Medidas y luz del círculo
       const look = () => ({ view: 1.12, mark: 0, scale: false, dim: 0.5, calm: true, sweep: true, ri: 0.57, panel: 1, glow: 0.12, hot: 0.38, ...pal.stage });
-      try { stage = createStage(canvas); stage.setTheme(look()); } catch { document.body.classList.add('no-3d'); }
+      try { stage = createStage(canvas); stage.fewLines(); stage.setTheme(look()); } catch { document.body.classList.add('no-3d'); }
       const MAX_SLICES = 12;
       const ICONS = {
         finanzas: '<circle cx="12" cy="12" r="9.700"/><text x="11.700" y="15.800" font-size="10.500" letter-spacing="-.3">S/</text>',
@@ -735,7 +738,7 @@ main{display:none}
         const l = document.querySelector(el.id === 'ringSpot' ? '.brand svg' : '.gate-brand svg').getBoundingClientRect();
         // Hasta dónde pueden bajar las líneas de circuito sin pisar el contenido ni el botón
         const phone = innerWidth < 980;
-        const low = el.id === 'ringSpot' ? (phone ? top + b.height : stageEl.clientHeight - 24) : innerHeight - (phone ? 120 : 40);
+        const low = el.id === 'ringSpot' ? stageEl.clientHeight - 24 : innerHeight - (phone ? 120 : 40);
         // 881/… es la altura del eje del logo dentro de su dibujo
         stage?.place(b.left + b.width / 2, top + b.height / 2, Math.min(b.width, b.height) / 2, { x: l.left + l.width / 2, y: l.top + l.height * ((881 - 40) / 1270), w: l.width }, 84, low);
         placeWires(el.id === 'ringSpot' && !phone, b.left + b.width / 2, top + b.height / 2, Math.min(b.width, b.height) / 2);
@@ -864,11 +867,11 @@ main{display:none}
         const bad = news.failing().map((s) => NEWS_NAMES[s]);
         return bad.length ? `<small class="warn">No responde: ${esc(bad.join(', '))}</small>` : `<small>Revisado ${hhmm(news.lastOk())}</small>`;
       }
-      /** Con cuánto se terminaría el mes. Si en Finanzas los montos están ocultos, aquí también. */
+      /** Con cuánto se terminaría el mes: solo al tocar Finanzas. Si en Finanzas los montos están ocultos, aquí también. */
       function renderPron() {
-        const el = document.getElementById('pron'), e = isUnlocked && badgeMeta.finEnd;
+        const el = document.getElementById('pron'), e = isUnlocked && openId === 'finanzas' && badgeMeta.finEnd;
         el.hidden = !e;
-        el.innerHTML = e ? `A fin de ${esc(e.month)} <b>${e.hide ? 'S/ ••••' : (e.v < 0 ? '− ' : '') + esc(fmtPen(Math.abs(e.v))) + (badgeMeta.finOther ? ` + ${esc(badgeMeta.finOther)}` : '')}</b>` : '';
+        el.innerHTML = e ? `Fin de ${esc(e.month)} <b>${e.hide ? 'S/ ••••' : (e.v < 0 ? '− ' : '') + esc(fmtPen(Math.abs(e.v))) + (badgeMeta.finOther ? ` + ${esc(badgeMeta.finOther)}` : '')}</b>` : '';
       }
       function renderCore() {
         renderPron();
@@ -893,6 +896,8 @@ main{display:none}
       });
       coreBtn.addEventListener('pointerenter', () => { clearTimeout(closeTimer); clearTimeout(swapTimer); swapId = null; });
       coreBtn.addEventListener('pointerleave', (e) => { if (openId && e.pointerType === 'mouse') closeSoon(); });
+      document.getElementById('pron').addEventListener('pointerenter', () => clearTimeout(closeTimer)); // no se va mientras el mouse está encima
+      document.getElementById('pron').addEventListener('pointerleave', (e) => { if (openId && e.pointerType === 'mouse') closeSoon(); });
       function focusApp(id) {
         clearTimeout(closeTimer);
         if (id === openId) return;

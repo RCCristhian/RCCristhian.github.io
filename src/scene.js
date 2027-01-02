@@ -145,6 +145,11 @@ const TRACES = {
   1: [[0, 0.66], [1, 1.3, null, [0.5, -1, 0.8]], [2, 0.58], [3, 1.3, [0.62, 1]], [4, 0.44], [5, 1.3, [0.5, 1]], [6, 0.74, null, [0.42, 1, 0.6]], [7, 1.3]],
   '-1': [[0, 1.3], [1, 0.6, null, [0.4, 1, 0.76]], [2, 1.3, [0.56, -1]], [3, 0.5], [4, 1.3, null, [0.44, -1, 0.7]], [5, 0.62], [6, 1.3, [0.64, 1]], [7, 0.7]],
 };
+// Versión con pocas líneas, hacia arriba y hacia abajo, para pantallas verticales
+const FEW = {
+  1: [[0, 0.6], [2, 1.3, [0.6, 1]], [4, 0.46], [6, 0.8, [0.5, 1]]],
+  '-1': [[1, 1.3], [3, 0.42], [5, 0.62, [0.4, 1]], [7, 0.5]],
+};
 function makeCircuit() {
   const uniforms = {
     uTime: { value: 0 }, uGrow: { value: 0 }, uBase: { value: 0 }, uPulse: { value: 0 },
@@ -178,7 +183,7 @@ function makeCircuit() {
   mesh.position.z = -0.4; // detrás del aro
   let longest = 1, filled = false;
   /** px = tamaño de un píxel; box = espacio libre desde el centro hacia cada lado, en unidades. */
-  function rebuild(px, box) {
+  function rebuild(px, box, few) {
     const pos = [], aT = [], aK = [], idx = [];
     longest = 1;
     const HALF = 7 * px; // la cinta es más ancha que la línea para dejar sitio al resplandor
@@ -212,13 +217,13 @@ function makeCircuit() {
       const far = wide ? (dir > 0 ? box.r : box.l) : (dir > 0 ? box.t : box.b);
       if (far < 1.4) return;
       const at = (x, y) => (wide ? [x * dir, y] : [y, x * dir]);
-      TRACES[dir].forEach(([lv, end, step, branch], n) => {
+      (few && !wide ? FEW : TRACES)[dir].forEach(([lv, end, step, branch], n) => {
         const [y0, f] = LEVELS[lv];
         const room = wide ? (y0 > 0 ? box.t : box.b) : (y0 > 0 ? box.r : box.l);
         const seed = ((n * 0.381 + (dir > 0 ? 0.13 : 0.57)) % 1);
         const X = (q) => 1.3 + (far - 1.3) * q;
         const sg = Math.sign(y0), gap = 0.13 * room;
-        let y = sg * Math.max(Math.abs(y0), Math.abs(f) * room);
+        let y = sg * Math.max(Math.abs(y0), Math.abs(f) * room * (few && !wide ? 0.9 : 1));
         const x0 = Math.sqrt(1.2 * 1.2 - y0 * y0);
         const b1 = 1.25 + (1 - Math.abs(y0)) * 0.16;
         const b2 = b1 + Math.abs(y - y0);
@@ -458,14 +463,14 @@ export function createStage(canvas) {
     wake();
   }
   new ResizeObserver(resize).observe(canvas);
-  let circuitKey = '', circuitOn = true;
+  let circuitKey = '', circuitOn = true, few = false;
   function frameCamera() {
     const { x: cx, y: cy, r } = spot;
     const key = [W, H, cx, cy, r, spot.top, spot.bottom].map(Math.round).join();
     if (key !== circuitKey) {
       circuitKey = key;
       const px = T.view / r;
-      circuit.rebuild(px, { l: cx * px, r: (W - cx) * px, t: (cy - spot.top) * px, b: (spot.bottom - cy) * px });
+      circuit.rebuild(px, { l: cx * px, r: (W - cx) * px, t: (cy - spot.top) * px, b: (spot.bottom - cy) * px }, few);
     }
     Object.assign(view, { cx, cy, r });
     camera.position.set(0, 0, ((T.view / r) * (H / 2)) / Math.tan(THREE.MathUtils.degToRad(12)));
@@ -614,6 +619,8 @@ export function createStage(canvas) {
     setHot(ids) { hot = new Set(ids); wake(); },
     /** Apaga las líneas de adorno cuando la página pone las suyas. */
     setCircuit(on) { circuitOn = on; wake(); },
+    /** Menos líneas en pantallas verticales (acyz.space). */
+    fewLines() { few = true; circuitKey = ''; wake(); },
     /** Dónde va el centro del aro y su radio, en píxeles dentro del lienzo. */
     place(x, y, r, logoAt, top = 0, bottom = H) { spot = { x, y, r, top, bottom }; dirty = true; brand = logoAt || null; wake(); },
     /** Tajada bajo el puntero, 'centro' si está sobre el logo, o null. */
