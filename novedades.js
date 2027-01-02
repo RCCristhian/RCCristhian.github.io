@@ -11,6 +11,50 @@ const within = (ms, p) => { let t; return Promise.race([p, new Promise((_, no) =
 const pen = (n) => `S/ ${new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0)}`;
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 
+// ---------- Fundo: quién agregó, editó o eliminó, y qué cambió (sql/fundo-historial.sql) ----------
+const FUNDO = { // uno, varios, tipo, qué lo identifica
+  ventas: ['una venta', 'ventas', 'Venta', (r, x) => x.variedad],
+  compras_productos: ['una compra', 'compras', 'Compra', (r, x) => x.producto],
+  tratamientos: ['un tratamiento', 'tratamientos', 'Tratamiento', (r, x) => [x.producto, x.variedad].filter(Boolean).join(' en ')],
+  gastos_especificos: ['un gasto de cultivo', 'gastos de cultivo', 'Gasto', (r) => r.concepto],
+  gastos_generales: ['un gasto general', 'gastos generales', 'Gasto', (r) => r.concepto],
+  ingresos_financieros: ['un ingreso', 'ingresos', 'Ingreso', (r) => r.concepto],
+  jornales: ['un jornal', 'jornales', 'Jornal', (r, x) => x.trabajador],
+  trabajadores: ['un trabajador', 'trabajadores', 'Trabajador', (r) => r.nombre],
+  productos: ['un producto', 'productos', 'Almacén', (r) => r.nombre],
+  variedades: ['un cultivo', 'cultivos', 'Cultivo', (r) => r.nombre],
+  parcelas: ['una parcela', 'parcelas', 'Parcela', (r) => r.nombre],
+  campanas: ['una campaña', 'campañas', 'Campaña', (r) => r.nombre],
+  alquileres_parcelas: ['un alquiler', 'alquileres', 'Alquiler', (r) => [r.parcela_nombre, r.arrendatario].filter(Boolean).join(' a ')],
+  alquileres_pagos: ['un pago de alquiler', 'pagos de alquiler', 'Alquiler', (r) => r.nro_cuota],
+};
+const DID = { insert: 'agregó', update: 'editó', delete: 'eliminó' };
+const MONEY = /^(total|monto|monto_total|precio\w*|costo\w*)$/;
+const FIELD = { num_arboles: 'árboles', anio_plantacion: 'año de plantación', nro_boleta: 'boleta', nro_factura: 'factura', nro_albaran: 'guía', nro_cuota: 'cuota', nro_comprobante: 'comprobante', precio_kilo: 'precio por kilo', precio_hora: 'precio por hora', costo_hora_defecto: 'pago por hora', hectareas: 'hectáreas', categoria: 'categoría', telefono: 'teléfono', metodo: 'método', variedad_id: 'cultivo', producto_id: 'producto', trabajador_id: 'trabajador', parcela_id: 'parcela' };
+function fundoChanges(a, b) {
+  const show = (k, v) => (v === null || v === undefined || v === '' ? 'vacío' : typeof v === 'boolean' ? (v ? 'sí' : 'no') : MONEY.test(k) ? pen(v) : String(v).slice(0, 40));
+  const keys = Object.keys(b).filter((k) => !['id', 'created_at', 'updated_at'].includes(k) && JSON.stringify(a[k] ?? null) !== JSON.stringify(b[k] ?? null));
+  const said = keys.map((k) => { const n = FIELD[k] || k.replace(/_/g, ' '); return k.endsWith('_id') ? `cambió ${n}` : `${n}: ${show(k, a[k])} → ${show(k, b[k])}`; });
+  return said.length > 3 ? [...said.slice(0, 3), `${said.length - 3} más`] : said;
+}
+/** Lo mismo, hecho por la misma persona en pocos minutos, va en un solo aviso. Lo propio no se avisa. */
+function fundoHistory(rows) {
+  const groups = [];
+  for (const r of rows.filter((x) => !x.propio && FUNDO[x.tabla]).sort((a, b) => a.id - b.id)) {
+    const ts = Date.parse(r.cuando), g = groups.findLast((q) => q.r.tabla === r.tabla && q.r.accion === r.accion && q.r.nombre === r.nombre);
+    if (g && ts - g.ts < 3e5) { g.ts = ts; g.all.push(r); } else groups.push({ r, ts, all: [r] });
+  }
+  return groups.map(({ r, ts, all }) => {
+    const [one, many, label, name] = FUNDO[r.tabla], f = r.despues || r.antes || {}, n = new Set(all.map((x) => (x.despues || x.antes)?.id)).size;
+    const sum = (x) => { const q = x.despues || x.antes || {}; return Number(q.total ?? q.monto ?? q.monto_total) || 0; };
+    const total = r.accion === 'update' ? 0 : all.reduce((t, x) => t + sum(x), 0);
+    const names = [...new Set(all.map((x) => name(x.despues || x.antes || {}, x)).filter(Boolean))];
+    const sub = n > 1 ? [names.slice(0, 3).join(', '), total && pen(total)]
+      : r.accion === 'update' ? fundoChanges(all[0].antes || {}, all[all.length - 1].despues || {}) : [total && pen(total), f.kilos && `${f.kilos} kg`, f.horas && `${f.horas} h`, f.comprador || f.proveedor || f.labor, f.fecha];
+    return { id: `fundo:h:${r.id}`, ts, label: `Fundo · ${label}`, title: `${r.nombre || 'Alguien'} ${DID[r.accion]} ${n > 1 ? `${n} ${many}` : `${one}${names[0] ? ` · ${names[0]}` : ''}`}`, sub: sub.filter(Boolean).join(' · '), href: '/fundoelcastillo/' };
+  });
+}
+
 export function createNews({ supabase, fundo, finance, onVisits }) {
   let seen = { at: {}, d: {} };   // at: hasta cuándo se vio todo, por página; d: vistas sueltas más nuevas que eso
   const raw = Object.fromEntries(SRC.map((s) => [s, []]));
@@ -106,6 +150,9 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
       const { data: { session } } = await fundo.auth.getSession();
       if (!session) return 'login'; // sus datos solo los ve quien entró a Fundo en este equipo
       const iso = new Date(since('fundo')).toISOString();
+      const h = await fundo.rpc('acyz_fundo_novedades', { desde: iso });
+      if (!h.error) return fundoHistory(h.data || []);
+      if (h.error.code !== 'PGRST202') throw h.error; // sin el historial instalado: solo lo agregado, como antes
       const T = [
         ['ventas', 'id,fecha,total,comprador,kilos,created_at', 'Venta', (r) => `Nueva venta · ${pen(r.total)}`, (r) => [r.comprador, r.kilos && `${r.kilos} kg`]],
         ['compras_productos', 'id,fecha,total,proveedor,created_at', 'Compra', (r) => `Nueva compra · ${pen(r.total)}`, (r) => [r.proveedor]],
