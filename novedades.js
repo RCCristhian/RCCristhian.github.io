@@ -1,7 +1,7 @@
 // Novedades del centro de control: qué pasó en cada página y qué ya se vio.
 // - Lo visto se guarda en la cuenta (Supabase), así que es lo mismo en la tablet, el celular y la PC.
 // - Si una página no responde se dice; nunca se muestra «Al día» sin haberlo comprobado.
-const KEY = 'acyz_vistas_v3', OLD = 'acyz_notif_seen_v2', CC17 = 'cc17_visitas_vistas', LAST = 'acyz_recientes', DAY = 864e5;
+const KEY = 'acyz_vistas_v3', OLD = 'acyz_notif_seen_v2', CC17 = 'cc17_visitas_vistas', LAST = 'acyz_recientes', ENTRO = 'acyz_entro', DAY = 864e5;
 const RAYB = 'https://ray-b.com/api/novedades.php';
 export const NAMES = { finanzas: 'Finanzas', cc17: 'CC17', fundo: 'Fundo', plan12: 'Plan 12', rayb: 'Ray-B' };
 const SRC = Object.keys(NAMES);
@@ -61,6 +61,8 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
   const state = Object.fromEntries(SRC.map((s) => [s, { tried: false, ok: false, login: false, at: 0 }]));
 
   // ---------- Lo visto ----------
+  // Si algo siguió cambiando después de verlo, vuelve a ser nuevo
+  const isNew = (s, n) => n.ts > (seen.at[s] ?? Infinity) && !(seen.d[n.id] >= n.ts);
   function load() {
     const v = read(KEY), o = v ? null : read(OLD);
     seen = { at: { ...(v?.at || {}) }, d: { ...(v?.d || {}) } };
@@ -81,7 +83,7 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
     for (const s of SRC) {
       for (const n of [...raw[s]].sort((a, b) => a.ts - b.ts)) {
         if (n.ts <= (seen.at[s] || 0)) continue;
-        if (!seen.d[n.id]) break;
+        if (isNew(s, n)) break;
         seen.at[s] = n.ts;
       }
       const live = new Set(raw[s].filter((n) => n.ts > (seen.at[s] || 0)).map((n) => n.id));
@@ -190,7 +192,6 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
     },
   };
 
-  const isNew = (s, n) => n.ts > (seen.at[s] ?? Infinity) && !seen.d[n.id];
   const list = () => SRC.flatMap((s) => raw[s].filter((n) => isNew(s, n)).map((n) => ({ ...n, src: s }))).sort((a, b) => b.ts - a.ts);
 
   /** Lo último que pasó, visto o no, de los dos últimos días: para tenerlo a la vista. Los pagos salen solo mientras siguen pendientes. */
@@ -205,6 +206,7 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
   return {
     load, state, list, recent,
     async refresh() {
+      let late = false;
       await sync(); // primero lo visto en los otros equipos
       await Promise.all(SRC.map(async (s) => {
         const st = state[s];
@@ -214,13 +216,23 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
           st.login = r === 'login';
           raw[s] = st.login ? [] : r;
           st.ok = !st.login; if (st.ok) st.at = Date.now();
+          const pend = read(ENTRO);
+          if (st.ok && pend?.[s]) {
+            for (const n of r) if (n.ts <= pend[s]) { seen.at[s] = Math.max(seen.at[s] || 0, n.ts); late = true; }
+            delete pend[s]; save(ENTRO, JSON.stringify(pend));
+          }
         } catch { st.ok = false; st.login = false; } // se conserva lo último que se supo
         st.tried = true;
       }));
+      if (late) { compact(); store(); sync(); }
     },
-    dismiss(id) { seen.d[id] = Date.now(); compact(); store(); return sync(); },
+    dismiss(id) { seen.d[id] = Math.max(Date.now(), ...SRC.flatMap((s) => raw[s]).filter((n) => n.id === id).map((n) => n.ts)); compact(); store(); return sync(); },
     /** Entró a la página: todo lo que había de ella queda visto. */
-    entered(s) { for (const n of raw[s]) seen.at[s] = Math.max(seen.at[s] || 0, n.ts); compact(); store(); return sync(); },
+    entered(s) {
+      for (const n of raw[s]) seen.at[s] = Math.max(seen.at[s] || 0, n.ts);
+      save(ENTRO, JSON.stringify({ ...read(ENTRO), [s]: Date.now() })); // lo que aún no se había traído se marca al volver
+      compact(); store(); return sync();
+    },
     /** Solo lo que está a la vista: lo que llegue mientras tanto sigue siendo nuevo. */
     dismissAll() { for (const n of list()) seen.at[n.src] = Math.max(seen.at[n.src] || 0, n.ts); compact(); store(); return sync(); },
     failing: () => SRC.filter((s) => state[s].tried && !state[s].ok && !state[s].login),

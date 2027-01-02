@@ -262,6 +262,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 .n-tab.active{background:var(--panel-2);color:var(--ink)}
 .dr-list{flex:1;overflow-y:auto;padding:4px 20px}
 .n-item{--na:#9DB8F0;display:flex;gap:10px;padding:15px 0;border-bottom:1px solid var(--line);transition:opacity .2s,transform .2s}
+.n-old{margin:22px 0 0;font-size:14px;font-weight:600;color:var(--ink2)}.n-item.old .n-title{font-weight:500;color:var(--ink2)}
 .n-item.dismissing{opacity:0;transform:translateX(18px)}
 .n-link{flex:1;min-width:0}
 .n-top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
@@ -533,7 +534,7 @@ main{display:none}
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
       import * as acceso from './acceso.js?v=4';
       import * as colores from './colores.js?v=1';
-      import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=4';
+      import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=5';
 
       const cameFromGoogle = acceso.cameFromGoogle(); // se mira antes de que Supabase limpie la dirección
       let createStage = null;
@@ -679,16 +680,19 @@ main{display:none}
       let swapTimer = null;
       let swapId = null;
 
-      // Entrar a CC17, por donde sea, da por vistas sus visitas
-      function enteredCc17(href) {
-        if (!isUnlocked || !new URL(href, location.href).pathname.startsWith('/cc17')) return;
-        news.entered('cc17');
+      // Entrar a una página, por donde sea, da por vistas sus novedades; quedan en «Ya vistas»
+      const ENTRY = { cc17: '/cc17', fundo: '/fundoelcastillo', plan12: '/plan12', finanzas: '/finanzas' };
+      function entered(href) {
+        const u = new URL(href, location.href);
+        const src = /(^|\.)ray-b\.com$/.test(u.hostname) ? 'rayb' : u.origin === location.origin && Object.keys(ENTRY).find((k) => u.pathname.startsWith(ENTRY[k]));
+        if (!isUnlocked || !src) return;
+        news.entered(src);
         setTimeout(() => { renderNotifications(); renderApps(); }, 300);
       }
-      document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href]'); if (a) enteredCc17(a.href); }, true);
+      document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href]'); if (a) entered(a.href); });
       function openApp(app) {
         const href = safeUrl(app.url);
-        enteredCc17(href);
+        entered(href);
         if (app.external) window.open(href, '_blank', 'noopener');
         else window.location.href = href;
       }
@@ -766,7 +770,7 @@ main{display:none}
         if (news.failing().includes(id)) return { kind: 'state', title: 'No responde', small: 'Se reintenta solo' };
         if (news.needLogin().includes(id)) return { kind: 'state', title: 'Entra una vez aquí', small: 'para que avise' };
         if (id === 'cc17' && mine[0]) return { kind: 'state', title: 'Sin visitas nuevas', small: `Última: ${when(mine[0])}` };
-        return mine[0] ? { ...mine[0], kind: 'seen', small: when(mine[0]) } : null;
+        return mine[0] ? { ...mine[0], kind: 'seen', small: id === 'finanzas' ? when(mine[0]) : `Visto · ${when(mine[0])}` } : null;
       }
       function renderWires() {
         const list = feed();
@@ -1387,8 +1391,18 @@ main{display:none}
         renderWires();
 
         const filtered = notifications.filter((n) => activeNotifTab === 'all' || n.src === activeNotifTab).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        // Lo visto en los dos últimos días, por si se entró a la página sin leerlo todo
+        const old = (isUnlocked ? news.recent() : []).filter((n) => !n.fresh && (activeNotifTab === 'all' || n.src === activeNotifTab)).slice(0, 30);
+        const oldHtml = old.length ? `<h3 class="n-old">Ya vistas</h3>${old.map((n) => `
+          <div class="n-item old" style="--na:${getAppAccent(appOf(n.src))}">
+            <a class="n-link" href="${esc(safeUrl(n.href))}" ${n.ext ? 'target="_blank" rel="noreferrer"' : ''}>
+              <div class="n-top"><span class="n-src">${esc(n.label)}</span><span class="n-time">${when(n)}</span></div>
+              <div class="n-title">${esc(n.title)}</div>
+              ${n.sub ? `<div class="n-sub">${esc(n.sub)}</div>` : ''}
+            </a>
+          </div>`).join('')}` : '';
         if (!filtered.length) {
-          notifList.innerHTML = `${sourcesHtml()}<div class="n-empty">${news.failing().length ? 'No hay más novedades en las páginas que respondieron.' : 'Todo visto. No hay novedades.'}</div>`;
+          notifList.innerHTML = `${sourcesHtml()}<div class="n-empty">${news.failing().length ? 'No hay más novedades en las páginas que respondieron.' : 'Todo visto. No hay novedades.'}</div>${oldHtml}`;
           return;
         }
         notifList.innerHTML = sourcesHtml() + filtered.map((n) => `
@@ -1403,7 +1417,7 @@ main{display:none}
             </a>
             <button class="n-dismiss" type="button" data-dismiss-id="${esc(n.id)}" title="Marcar vista">✓</button>
           </div>
-        `).join('');
+        `).join('') + oldHtml;
 
         notifList.querySelectorAll('.n-link').forEach((link) => {
           link.addEventListener('click', () => {
