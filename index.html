@@ -77,6 +77,14 @@ a{color:inherit;text-decoration:none}
 .core .clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
 .core em{font-style:normal;font-size:max(12.5px,calc(var(--r)*.046px));font-weight:700;margin-top:calc(var(--r)*.034px);padding:.4em 1.15em;border-radius:99px;background:var(--acc-deep);color:#fff}
 .core:hover em{background:var(--acc-hi)}
+.core .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .6em;text-decoration:none}
+.core em.alt,.core:hover em.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc-soft) 60%,transparent)}
+.core em.alt:hover{background:var(--acc-deep)}
+.core .corto{display:none}
+.core .one{-webkit-line-clamp:1}
+.core .cap{text-transform:capitalize}
+.core .row{font-size:max(13px,calc(var(--r)*.052px));white-space:nowrap}
+.core b.val.txt{font-size:max(16px,calc(var(--r)*.085px));white-space:normal;line-height:1.15;text-wrap:balance}
 .d-bars{width:calc(var(--r)*.42px);height:calc(var(--r)*.13px);display:flex;align-items:flex-end;gap:3px;margin:8px 0 4px;border-bottom:1px solid var(--line-hi)}
 .d-bars i{flex:1;background:var(--ac);border-radius:2px 2px 0 0;transform-origin:bottom}
 .in .d-bars i{animation:up .6s var(--ease) calc(.1s + var(--i)*20ms) backwards}
@@ -309,6 +317,21 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
 @media(min-width:760px){.rs-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){#dayModal .modal-box{padding:20px 18px}.rs-head h3{font-size:22px}}
 /* Pronóstico del mes, al pie del círculo */
+/* Modo noche: la tablet queda casi a oscuras, solo con la hora */
+#scene,#tags{transition:opacity .9s}
+body.noche,.noche #stage{background:#000}
+.noche #scene,.noche #tags{opacity:.13!important}
+.noche #wires,.noche .topbar{opacity:0!important;pointer-events:none}
+.noche .core{background:none;box-shadow:none;opacity:.5}
+.noche .core small:not(.dt):not(.n){display:none}
+.menu .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:4px 0;border:0;background:none;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.menu .sw small{display:block;font-size:12.5px;font-weight:400;color:var(--ink2);margin-top:2px}
+.menu .sw::after{content:"";flex:none;width:44px;height:26px;border-radius:99px;background:radial-gradient(circle 10px at 13px 50%,#fff 96%,transparent) var(--panel-2);box-shadow:inset 0 0 0 1px var(--line-hi);transition:background-color .2s}
+.menu .sw[aria-checked=true]::after{background:radial-gradient(circle 10px at 31px 50%,#fff 96%,transparent) var(--acc-deep)}
+.menu .sw:disabled{opacity:.55;cursor:default}
+.menu .grupo{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}
+.menu .grupo .hijo{padding-left:14px;min-height:42px;font-weight:500}
+.menu .nota{font-size:12.5px;margin:2px 0 6px}
 #pron{position:relative;margin:0 auto 0 6px;min-height:44px;display:flex;align-items:center;gap:.5em;padding:0 14px 0 20px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink2);white-space:nowrap;cursor:pointer;pointer-events:auto;transition:color .2s}
 #pron::before{content:'';position:absolute;left:0;top:50%;height:22px;margin-top:-11px;border-left:1px solid var(--line-hi)}
 /* en el celular no cabe junto al logo: va justo debajo */
@@ -329,7 +352,7 @@ main{position:relative;background:var(--bg);padding:clamp(28px,4vw,56px) var(--p
   /* En celular el aro ocupa todo el ancho */
   .hero{min-height:0;padding:14px 0 6px}
   #ringSpot{height:min(calc(100vw - 8px),calc(100svh - 110px),640px);min-height:0}
-  .core .extra{display:none}
+  .core .extra{display:none}.core .corto{display:block}
   .tag.on b{margin-top:4px;font-stretch:88%}.tag.new::after{width:8px;height:8px;right:-7px;top:-5px;box-shadow:0 0 0 2px var(--bg)}
   #gateSpot{height:min(calc(100vw - 8px),calc(100svh - 190px),640px);min-height:0}
   #gateView{padding:68px 0 96px}
@@ -406,6 +429,12 @@ main{display:none}
             <label class="luz">Oscuro<input id="ruedaLuz" type="range" min="45" max="85" aria-label="Más claro o más oscuro" />Claro</label>
             <div class="par"><button class="mini" id="cancelarBtn" type="button">Cancelar</button><button class="mini pri" id="guardarBtn" type="button">Guardar</button></div>
           </div>
+          <div class="grupo" id="avisosMenu">
+            <button class="sw" id="avisosBtn" type="button" role="switch" aria-checked="false"><span>Avisos en este equipo<small>Llegan aunque la página esté cerrada</small></span></button>
+            <p class="nota" id="avisosNota" role="status" hidden></p>
+            <div id="avisosQue" hidden></div>
+          </div>
+          <div class="grupo" id="nocheMenu" hidden><button class="sw" id="nocheBtn" type="button" role="switch" aria-checked="true"><span>Modo noche<small>De 10 p. m. a 6 a. m. deja solo la hora</small></span></button></div>
           <button class="out" id="logoutBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Salir</button>
         </div>
       </header>
@@ -562,9 +591,11 @@ main{display:none}
       import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
       import * as acceso from './acceso.js?v=4';
       import * as colores from './colores.js?v=1';
-      import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=8';
+      import { createNews, NAMES as NEWS_NAMES } from './novedades.js?v=9';
       import * as resumen from './resumen.js?v=2';
       import { forecast, worthOf } from './cuentas.js?v=2';
+      import * as rebanadas from './rebanadas.js?v=1';
+      import * as avisos from './avisos.js?v=1';
 
       const cameFromGoogle = acceso.cameFromGoogle(); // se mira antes de que Supabase limpie la dirección
       let createStage = null;
@@ -845,6 +876,15 @@ main{display:none}
       });
 
       const latest = (src) => notifications.filter((n) => n.src === src);
+      // Lo que dice el centro al tocar Ray-B, Fundo y Plan 12 (rebanadas.js). Se consulta cada 5 minutos; si una vez falla, queda lo anterior.
+      const side = { at: 0 };
+      async function readSide() {
+        if (!isUnlocked || Date.now() - side.at < 3e5) return;
+        side.at = Date.now();
+        const keep = (k, p) => p.then((v) => { if (isUnlocked) side[k] = v; }, () => {});
+        await Promise.all([keep('rayb', resumen.readRayb(supabase)), keep('fundo', rebanadas.readFundo(fundoSupabase)), keep('plan12', rebanadas.readPlan(supabase))]);
+        if (isUnlocked) renderCore();
+      }
       // Adelanto de cada proyecto: lo más útil que se sabe de él sin entrar.
       function previewHtml(app) {
         if (app.id === 'finanzas') return `<b class="val">${badgeMeta.finNetWorth === null ? '…' : fmtPen(badgeMeta.finMain)}</b>${badgeMeta.finOther ? `<small><i class="up">${esc(badgeMeta.finOther)}</i></small>` : ''}
@@ -854,6 +894,10 @@ main{display:none}
           return `<div class="d-bars" aria-hidden="true">${badgeMeta.cc17Days.map((d, i) => `<i style="--i:${i};height:${Math.max(5, (d.n / top) * 100)}%"></i>`).join('')}</div>
             <small>${badgeMeta.cc17Days.reduce((a, d) => a + d.n, 0)} visitas en 14 días</small>`;
         }
+        const rb = app.id === 'rayb' && side.rayb && rebanadas.raybView(side.rayb), pl = app.id === 'plan12' && side.plan12 && rebanadas.planView(side.plan12);
+        if (rb) return `<b class="val">${esc(rb.big)}</b><small>${esc(rb.note)}</small>${rb.next ? `<small class="clip one extra ${rb.next.late ? 'warn' : ''}">${esc(rb.next.t)}</small><small class="extra ${rb.next.late ? 'warn' : ''}">${esc(rb.next.when)}</small><small class="corto ${rb.next.late ? 'warn' : ''}">${esc(rb.next.when.replace(/^se /, '').replace(/^./, (c) => c.toUpperCase()))}</small>` : ''}`;
+        if (pl) return `<small>${esc(pl.note)}</small><b class="val txt">${esc(pl.big)}</b>${pl.next ? `<small class="clip">${esc(pl.next)}</small>` : ''}`;
+        if (app.id === 'fundo' && side.fundo) return `<small class="cap">${esc(side.fundo.month)}</small><small class="row">Entró <i class="up">${esc(side.fundo.in)}</i></small><small class="row">Salió <i class="down">${esc(side.fundo.out)}</i></small>`;
         const last = latest(app.id)[0];
         if (last) return `<small class="clip">${esc(last.title)}</small><small class="extra">${esc(ago(last.ts))}</small>`;
         return `<small class="clip">${esc(app.sub || '')}</small>`;
@@ -880,8 +924,8 @@ main{display:none}
         const state = !news.checked() ? 'Revisando' : n ? `${n} ${n === 1 ? 'novedad' : 'novedades'}` : bad ? 'Sin confirmar' : 'Al día';
         const note = idleNote(), now = new Date();
         const clock = `<b class="clk">${now.toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/[^\d:]/g, '')}</b><small class="dt">${now.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}</small>`;
-        const html = app ? `<b class="name">${esc(app.title)}</b>${previewHtml(app)}<em>Abrir</em>`
-          : `${clock}<small class="st" style="--dot:var(--${n ? 'acc' : bad ? 'amber' : news.checked() ? 'ok' : 'ink3'})">${state}</small>${note}`;
+        const html = app ? `<b class="name">${esc(innerWidth < 980 && SHORT[app.id] || app.title)}</b>${previewHtml(app)}<u class="acts"><em>Abrir</em>${app.id === 'finanzas' ? '<em class="alt" data-gasto>+ Gasto</em>' : ''}</u>`
+          : `${clock}<small class="st ${n ? 'n' : ''}" style="--dot:var(--${n ? 'acc' : bad ? 'amber' : news.checked() ? 'ok' : 'ink3'})">${state}</small>${note}`;
         const label = app ? `Abrir ${app.title}` : `${state}. ${note.replace(/<[^>]+>/g, '')}`;
         if (coreBtn.getAttribute('aria-label') !== label) coreBtn.setAttribute('aria-label', label);
         stage?.setHot(new Set(notifications.map((q) => q.src)));
@@ -890,8 +934,9 @@ main{display:none}
         if (coreBtn._html !== html) { coreBtn._html = html; coreBtn.innerHTML = `<span class="${coreBtn._id === openId ? '' : 'in'}">${html}</span>`; coreBtn._id = openId; }
       }
       setInterval(() => { if (isUnlocked) { renderCore(); renderWires(); } }, 10000); // la hora y los «hace…»
-      coreBtn.addEventListener('click', () => {
+      coreBtn.addEventListener('click', (e) => {
         const app = apps.find((a) => a.id === openId);
+        if (app && e.target.closest('[data-gasto]')) { window.location.href = '/finanzas/#gasto'; return; } // directo a registrar
         if (app) openApp(app); else toggleDrawer(true);
       });
       coreBtn.addEventListener('pointerenter', () => { clearTimeout(closeTimer); clearTimeout(swapTimer); swapId = null; });
@@ -1493,6 +1538,7 @@ main{display:none}
         refreshing = true;
         const ico = document.getElementById('refreshIco');
         ico.classList.add('refresh-spin');
+        readSide();
         await news.refresh();
         document.getElementById('lastSyncLbl').textContent = `Actualizado ${new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
         ico.classList.remove('refresh-spin');
@@ -1642,7 +1688,7 @@ main{display:none}
         pollTimer = setInterval(() => { if (document.visibilityState === 'visible') refreshAllNotifications(false); }, 45000);
       }
       function clearSessionState() {
-        currentSession = null; isUnlocked = false; badgeMeta.finEnd = null; renderPron();
+        currentSession = null; isUnlocked = false; badgeMeta.finEnd = null; for (const k of Object.keys(side)) delete side[k]; side.at = 0; renderPron();
         acceso.unwatch();
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       }
@@ -1735,6 +1781,25 @@ main{display:none}
       addEventListener('pageshow', (e) => { if (e.persisted) checkVersion(); });
       setInterval(checkVersion, 300000);
       setInterval(update, 5000);
+
+      // ---------- MODO NOCHE (tablet) ----------
+      // De 10 p. m. a 6 a. m., tras 2 minutos sin tocarla, queda solo la hora. El primer toque la enciende y no abre nada.
+      const NOCHE = 'acyz_noche', nocheBtn = document.getElementById('nocheBtn'), opened = Date.now();
+      let woke = 0;
+      const nightOn = () => { try { return localStorage.getItem(NOCHE) !== 'no'; } catch { return true; } };
+      function paintNight() {
+        const h = new Date().getHours(), busy = openId || document.querySelector('.modal-bg.open,#notifDrawer.open,#pinLock.open,#menu.open');
+        document.body.classList.toggle('noche', acceso.isTablet() && isUnlocked && nightOn() && (h >= 22 || h < 6) && !busy && Date.now() - Math.max(lastUse, opened) > 120000);
+      }
+      addEventListener('pointerdown', (e) => { if (document.body.classList.contains('noche')) { document.body.classList.remove('noche'); woke = Date.now(); e.stopPropagation(); } }, true);
+      addEventListener('click', (e) => { if (woke && Date.now() - woke < 1000) { e.stopPropagation(); e.preventDefault(); } woke = 0; }, true);
+      setInterval(paintNight, 5000);
+      document.getElementById('nocheMenu').hidden = !acceso.isTablet();
+      nocheBtn.setAttribute('aria-checked', String(nightOn()));
+      nocheBtn.addEventListener('click', () => { const on = !nightOn(); try { localStorage.setItem(NOCHE, on ? 'si' : 'no'); } catch { /* sin memoria */ } nocheBtn.setAttribute('aria-checked', String(on)); });
+
+      // ---------- AVISOS CON LA PÁGINA CERRADA (avisos.js) ----------
+      avisos.menu({ supabase, btn: document.getElementById('avisosBtn'), note: document.getElementById('avisosNota'), box: document.getElementById('avisosQue'), menuBtn });
 
       loginBtn.addEventListener('click', async () => {
         if (!pinOk) { gateAlert.classList.remove('show'); openPin(); return; }

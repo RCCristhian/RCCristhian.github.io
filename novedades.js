@@ -39,7 +39,7 @@ function fundoChanges(a, b) {
   return said.length > 3 ? [...said.slice(0, 3), `${said.length - 3} más`] : said;
 }
 /** Lo mismo, hecho por la misma persona en pocos minutos, va en un solo aviso. Lo propio no se avisa. */
-function fundoHistory(rows) {
+export function fundoHistory(rows) {
   const groups = [];
   for (const r of rows.filter((x) => !x.propio && FUNDO[x.tabla]).sort((a, b) => a.id - b.id)) {
     const ts = Date.parse(r.cuando), g = groups.findLast((q) => q.r.tabla === r.tabla && q.r.accion === r.accion && q.r.nombre === r.nombre);
@@ -54,6 +54,37 @@ function fundoHistory(rows) {
       : r.accion === 'update' ? fundoChanges(all[0].antes || {}, all[all.length - 1].despues || {}) : [total && pen(total), f.kilos && `${f.kilos} kg`, f.horas && `${f.horas} h`, f.comprador || f.proveedor || f.labor, f.fecha];
     return { id: `fundo:h:${r.id}`, ts, label: `Fundo · ${label}`, title: `${r.nombre || 'Alguien'} ${DID[r.accion]} ${n > 1 ? `${n} ${many}` : `${one}${names[0] ? ` · ${names[0]}` : ''}`}`, sub: sub.filter(Boolean).join(' · '), href: '/fundoelcastillo/' };
   });
+}
+
+/** Pagos y documentos por vencer. day: hoy a medianoche. También la usa el servidor de avisos (supabase/avisos.ts). */
+export function finanzasNews(f, day) {
+  const out = [];
+  for (const b of f.bills || []) {
+    if (b.status !== 'pending' || !/^\d{4}-\d\d-\d\d/.test(b.dueDate || '')) continue;
+    const [y, m, d] = b.dueDate.slice(0, 10).split('-').map(Number), due = new Date(y, m - 1, d), left = Math.round((due - day) / DAY);
+    if (left > 3 || left < -10) continue;
+    // Las suscripciones se pagan solas desde el 2 de enero de 2027, salvo que se apague (igual que en Finanzas: utils/autopay.ts)
+    const from = b.autoFrom ?? (b.categoryId === 'cat_subscriptions' && !(b.remainingInstallments > 0) ? '2027-01-02' : '');
+    const alone = from !== '' && b.dueDate.slice(0, 10) >= from;
+    if (alone && left < 0) continue; // se descuenta al abrir Finanzas
+    const today = left <= 0; // avisa 3 días antes y otra vez el día que vence
+    out.push({ id: `finanzas:${b.id}:${b.dueDate.slice(0, 10)}:${today ? 0 : 3}`, ts: due.getTime() - (today ? 0 : 3 * DAY) + 6e4, label: 'Finanzas · Pago', alone, title: `${b.name} ${alone ? `se paga solo ${left > 1 ? `en ${left} días` : left === 1 ? 'mañana' : 'hoy'}` : left > 1 ? `vence en ${left} días` : left === 1 ? 'vence mañana' : left === 0 ? 'vence hoy' : `venció hace ${plural(-left, 'día', 'días')}`}`, sub: '', href: '/finanzas/' });
+  }
+  // Garantías y documentos: avisa con la anticipación elegida, otra vez a los 7 días y el día que vence
+  const ymd = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+  for (const d of f.documents || []) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(d.expires || '')) continue;
+    const left = daysLeft(d, ymd), step = left <= 0 ? 0 : left <= 7 ? Math.min(7, d.remindDays) : d.remindDays;
+    if (left > d.remindDays || left < -10) continue;
+    const [y, m, dd] = d.expires.split('-').map(Number);
+    out.push({ id: `finanzas:doc:${d.id}:${d.expires}:${step}`, ts: new Date(y, m - 1, dd - step).getTime() + 6e4, label: `Finanzas · ${kindOf(d).label}`, small: kindOf(d).label, title: `${d.name}: ${leftText(d, ymd).toLowerCase()}`, sub: '', href: '/finanzas/#documentos' });
+  }
+  return out;
+}
+
+export function raybNews(list) {
+  const go = { quotes: 'cotizaciones', expenses: 'finanzas', salas: 'salas', accesos: 'accesos', revisiones: 'revisiones', software: 'software' };
+  return list.map((e) => ({ id: `rayb:${e.id}`, ts: e.t * 1000, label: `Ray-B · ${e.q === 'equipo' ? 'Equipo' : 'Cliente'}`, title: e.title, sub: e.sub, href: `https://ray-b.com/admin${go[e.d] ? `#${go[e.d]}` : ''}`, ext: true }));
 }
 
 export function createNews({ supabase, fundo, finance, onVisits }) {
@@ -124,28 +155,7 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
     async finanzas() {
       const f = await finance();
       const day = new Date(); day.setHours(0, 0, 0, 0);
-      const out = [];
-      for (const b of f.bills || []) {
-        if (b.status !== 'pending' || !/^\d{4}-\d\d-\d\d/.test(b.dueDate || '')) continue;
-        const [y, m, d] = b.dueDate.slice(0, 10).split('-').map(Number), due = new Date(y, m - 1, d), left = Math.round((due - day) / DAY);
-        if (left > 3 || left < -10) continue;
-        // Las suscripciones se pagan solas desde el 2 de enero de 2027, salvo que se apague (igual que en Finanzas: utils/autopay.ts)
-        const from = b.autoFrom ?? (b.categoryId === 'cat_subscriptions' && !(b.remainingInstallments > 0) ? '2027-01-02' : '');
-        const alone = from !== '' && b.dueDate.slice(0, 10) >= from;
-        if (alone && left < 0) continue; // se descuenta al abrir Finanzas
-        const today = left <= 0; // avisa 3 días antes y otra vez el día que vence
-        out.push({ id: `finanzas:${b.id}:${b.dueDate.slice(0, 10)}:${today ? 0 : 3}`, ts: due.getTime() - (today ? 0 : 3 * DAY) + 6e4, label: 'Finanzas · Pago', alone, title: `${b.name} ${alone ? `se paga solo ${left > 1 ? `en ${left} días` : left === 1 ? 'mañana' : 'hoy'}` : left > 1 ? `vence en ${left} días` : left === 1 ? 'vence mañana' : left === 0 ? 'vence hoy' : `venció hace ${plural(-left, 'día', 'días')}`}`, sub: '', href: '/finanzas/' });
-      }
-      // Garantías y documentos: avisa con la anticipación elegida, otra vez a los 7 días y el día que vence
-      const ymd = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
-      for (const d of f.documents || []) {
-        if (!/^\d{4}-\d\d-\d\d$/.test(d.expires || '')) continue;
-        const left = daysLeft(d, ymd), step = left <= 0 ? 0 : left <= 7 ? Math.min(7, d.remindDays) : d.remindDays;
-        if (left > d.remindDays || left < -10) continue;
-        const [y, m, dd] = d.expires.split('-').map(Number);
-        out.push({ id: `finanzas:doc:${d.id}:${d.expires}:${step}`, ts: new Date(y, m - 1, dd - step).getTime() + 6e4, label: `Finanzas · ${kindOf(d).label}`, small: kindOf(d).label, title: `${d.name}: ${leftText(d, ymd).toLowerCase()}`, sub: '', href: '/finanzas/#documentos' });
-      }
-      return out;
+      return finanzasNews(f, day);
     },
     async cc17() {
       const { data, error } = await supabase.from('tasks').select('id, description').in('id', ['system_access_logs', 'system_tablero_v2', 'system_visitas_vistas']);
@@ -201,8 +211,7 @@ export function createNews({ supabase, fundo, finance, onVisits }) {
       const r = await fetch(`${RAYB}?desde=${Math.floor(since('rayb') / 1000)}`, { headers: { Authorization: `Bearer ${session.access_token}` }, cache: 'no-store', signal: AbortSignal.timeout(14000) });
       if (!r.ok) throw new Error(String(r.status));
       const j = await r.json();
-      const go = { quotes: 'cotizaciones', expenses: 'finanzas', salas: 'salas', accesos: 'accesos', revisiones: 'revisiones', software: 'software' };
-      return j.list.map((e) => ({ id: `rayb:${e.id}`, ts: e.t * 1000, label: `Ray-B · ${e.q === 'equipo' ? 'Equipo' : 'Cliente'}`, title: e.title, sub: e.sub, href: `https://ray-b.com/admin${go[e.d] ? `#${go[e.d]}` : ''}`, ext: true }));
+      return raybNews(j.list);
     },
   };
 
